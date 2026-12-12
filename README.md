@@ -54,21 +54,165 @@ Bobby 拥有可见状态，例如精力、心情、灵感、耐心，状态影�
 
 ### 1. 界面交互
 
-- 用户点击“伟伟道来”按钮后进入 AI 答疑界面，如果用户尚未接入 API，先弹出填写 API 地址和密钥的窗口，显示在屏幕正中间，API 密钥仅支持 Deepseek 和 Claude，
+- 用户点击“伟伟道来”按钮后进入 AI 答疑界面，如果用户尚未接入 API，先弹出填写 API 密钥的窗口，显示在屏幕正中间，屏幕背景（答疑画面）虚化，窗口最上方显示指示“嘿，您得先把 API 给接上。”，用户需要正确地填写 Base URL 、API Key 和 Model ID，API 密钥仅支持 Deepseek 和 Claude，界面右上角显示“？”按钮，点击后告诉用户什么是 Base URL 、API Key 和 Model ID，以及获取方式和填写示例（以 deepseek v4 flash 为例）。
+- AI 答疑的界面与微信聊天界面类似，右侧显示用户的提问，浅绿色对话框；左侧显示 Bobby 的回答，白色对话框；对话框上方显示 Bobby 或用户的头像与昵称（Bobby 的昵称就是 Bobby）；Bobby 的回答流式输出，对话框也逐步扩大延长。
+- 界面底部为用户的输入框，输入框目前只支持纯文字，目前不支持上传图片、文件、链接等，右下角有“↑”，点击后提交对话，开始生成 Bobby 的回答；Bobby 回答时，文本框上方小字实时显示思考的秒数，格式为“得，我这儿都纳磨xx秒了……”（已深度思考的天津话版本）。
+- 界面最底端（输入框底下）小字实时显示 API 调用次数和 token 用量，方便用户查询。
 
-### 2. 工具选择：RP-Hub
+### 2. 人设定位和语言风格
 
-### 3. 人格实现方式
-
-### 4. 语言风格
+见具体的 system prompt 文档。
 
 ---
 
 ## 四、技术架构
 
+### 1. 技术选型
+
+| 能力 | 工具/方案 |
+|---|---|
+| 页面与逻辑 | 原生 HTML + CSS + JavaScript，无框架、无构建步骤 |
+| 数学公式渲染 | KaTeX，通过 CDN 引入 |
+| 模型调用 | 浏览器 `fetch` 直连 DeepSeek / Claude API |
+| 密钥与状态存储 | 浏览器 `localStorage` |
+| 本地运行 | 双击 `index.html`；特殊情况下用 `python3 -m http.server` |
+| 后端 | 不需要 |
+
+核心约束：
+
+- 纯前端静态文件。
+- 用户自带 API Key，Key 只存 `localStorage`，不上传服务器。
+- 不训练模型，不依赖角色扮演工具。
+- System Prompt 由前端拼接后随请求发送，本文不展开其内容。
+
+### 2. 文件结构
+
+```text
+BobbyAI-digital-pet/
+├── index.html      # 页面结构、KaTeX CDN 引入
+├── app.js          # 对话请求、状态管理、公式渲染
+├── styles.css      # 基础样式与响应式布局
+└── README.md
+```
+
+不需要 package.json、npm、打包工具。
+
+### 3. 总体架构
+
+```text
+浏览器
+├── index.html
+├── app.js
+│   ├── 读取 localStorage：API Key、对话历史、状态值、最后访问日期
+│   ├── 拼接请求 messages
+│   ├── fetch 直连 DeepSeek 或 Claude API
+│   ├── 流式读取回复
+│   ├── 调用 KaTeX 渲染公式
+│   └── 写回 localStorage
+└── localStorage
+    ├── API Key
+    ├── 对话历史
+    ├── 状态值
+    ├── 投喂记录
+    └── 最后访问日期
+```
+
+无业务后端，无数据库。
+
+### 4. localStorage 数据结构
+
+| 键 | 类型 | 说明 |
+|---|---|---|
+| bobby_api_provider | 字符串 | 当前提供商，值为 deepseek 或 claude |
+| bobby_api_key | 字符串 | 用户填写的 API Key，只存本机 |
+| bobby_chat_history | 数组 | 消息列表，每条含 role 和 content，只保留最近若干轮，例如二十轮 |
+| bobby_state | 对象 | 精力、心情、灵感、耐心四个数值，范围 0–10 |
+| bobby_feed_log | 数组 | 最近的投喂记录，每条含投喂物名称和时间 |
+| bobby_last_visit | 字符串 | 最后访问日期，格式为 YYYY-MM-DD，用于判断连续未访问天数 |
+
+状态值在使用前会映射为“低”“一般”“高”等文字描述，不直接把数字暴露给模型。
+
+### 5. 请求消息拼接
+
+每次请求前，前端按以下顺序组装消息数组：
+
+| 顺序 | 角色 | 内容 |
+|---|---|---|
+| 1 | system | 基础人格配置 + 当前状态摘要 + 模式标记，由前端函数拼接 |
+| 2 到 N-1 | 历史消息 | 最近若干轮 user / assistant 消息 |
+| N | user | 用户新输入的问题 |
+
+Claude 的 system 是顶层参数，不放入 messages 数组；DeepSeek 使用 OpenAI 兼容格式，system 作为第一条 role 为 system 的消息。System Prompt 的具体文本不在本文档展开。
+
+### 6. API 调用
+
+#### 6.1 端点与请求头
+
+| 项目 | DeepSeek | Claude |
+|---|---|---|
+| 端点 | api.deepseek.com/chat/completions | api.anthropic.com/v1/messages |
+| 方法 | POST | POST |
+| 内容类型 | application/json | application/json |
+| 鉴权方式 | Authorization: Bearer 加用户 Key | x-api-key 加用户 Key |
+| 额外请求头 | 无 | anthropic-version，以及 anthropic-dangerous-direct-browser-access 设为 true |
+| system 位置 | messages 数组第一条 role 为 system | 顶层 system 字段，不放入 messages |
+
+Claude 的 anthropic-dangerous-direct-browser-access 请求头是浏览器直连所必需的，缺少它会被拦截。
+
+#### 6.2 请求参数
+
+| 参数 | 建议值 | 说明 |
+|---|---|---|
+| temperature | 0.7–0.9 | 平衡稳定性和自然度 |
+| max_tokens | 2048 左右 | 避免单次生成过长 |
+| stream | true | 启用流式输出 |
+
+#### 6.3 流式解析
+
+DeepSeek 的流式响应按行处理：只识别以 data: 开头的行，解析 JSON 后取 choices 数组中第一个元素的 delta.content 作为增量文本，遇到 [DONE] 结束，不完整的 JSON 片段忽略。Claude 的流式响应按 Anthropic 的 SSE 事件格式解析，取内容块增量。
+
+#### 6.4 提供商直连支持
+
+| 提供商 | 纯前端直连 | 说明 |
+|---|---|---|
+| DeepSeek | 支持，有波动风险 | CORS 策略并非永久 SLA |
+| Claude | 支持 | 需加 anthropic-dangerous-direct-browser-access 请求头 |
+| OpenAI / Codex 底层 API | 不支持 | 官方 API 无浏览器 CORS 头，需要代理 |
+| Gemini | 不支持 | 浏览器路径必须经过代理 |
+
+### 7. 数学公式渲染
+
+| 环节 | 做法 |
+|---|---|
+| 引入方式 | 通过 CDN 加载三个资源：katex.min.css、katex.min.js、auto-render.min.js |
+| 样式资源 | katex.min.css 负责公式外观 |
+| 引擎资源 | katex.min.js 是渲染引擎 |
+| 自动渲染 | auto-render.min.js 负责扫描并替换公式 |
+| 调用时机 | 每条模型回复完整结束后，对该消息元素调用渲染函数 |
+| 分隔符顺序 | 双美元符号必须排在单美元符号前面，否则块级公式会被拆成两个行内公式 |
+| 错误处理 | throwOnError 设为 false，公式写错时显示红色原文，不让页面崩溃 |
+| 流式处理 | 流式过程中不渲染，等回复完整结束后统一渲染，避免未闭合公式产生临时错误 |
+| 长公式 | 公式容器设置 overflow-x 为 auto，防止撑破手机页面 |
+
+### 8. 状态更新
+
+前端维护精力、心情、灵感、耐心四个状态值。投喂或交互后，从 localStorage 读取当前状态，合并新的状态补丁，再写回 localStorage。状态值在下一次请求拼接 System Prompt 时使用。具体状态文案和交互细节不在本文展开。
+
+### 9. 连续未访问判断
+
+每次页面加载时，读取 bobby_last_visit，与当天日期比较，计算相差天数。如果相差天数大于等于二，触发连续未访问逻辑。无论是否触发，最后都把 bobby_last_visit 更新为当天日期。
+
 ---
 
 ## 五、预期目标
+
+| 阶段 | 范围与目标 |
+|---|---|
+| 第一版 | 桌面端纯前端页面；用户自带 DeepSeek / Claude API Key；跑通文字答疑、数学公式渲染、首页投喂与状态联动、“伟伟道来”讲题入口 |
+| 后续优化 | 根据使用反馈优化 Bobby 回答：调整 System Prompt、补充真实语料示例、细化状态对语气的影响，减少答非所问和人格漂移 |
+| 功能扩展 | 视效果适配手机端；可能接入识图，让用户拍照上传题目后由 Bobby 讲解 |
+
+**第一版验收标准：** 能稳定完成文字答疑，公式显示正确，Bobby 的说话方式基本符合预期，用户愿意反复使用并继续投喂互动。
 
 ---
 
