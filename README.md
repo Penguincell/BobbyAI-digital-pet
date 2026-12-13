@@ -104,13 +104,7 @@ BobbyAI-digital-pet/
 
 首页的站位关系靠 CSS 百分比实现：整块教室场景锁死成背景图原生的 16:9，立绘底边对齐讲台台面的后沿（`bottom: 41.233%`），桌面上比台沿高的物件（黑板擦）再作为 `z-index: 4` 的独立图层盖回人物身前。改动这几个百分比时，三者的数值要一起调。
 
-**改人设只改 `SYSTEM_PROMPT.md`**：页面是纯静态单文件，运行时没法读 md，所以 prompt 以 JS 字符串形式存在于 `index.html` 的 `SYSTEM_PROMPT_BASE`。改完 md 后跑一次
-
-```bash
-python _work/sync_prompt.py
-```
-
-它会把 md 正文转成转义正确的模板字符串写回 `index.html`（注意 LaTeX 反斜杠必须成对转义），两边就不会走样。`_work/` 是临时目录，可以随时删；需要再改人设时把脚本放回来即可。
+**改人设只改 `SYSTEM_PROMPT.md`**：页面是纯静态单文件，运行时读不了 md，所以 prompt 同时以 JS 字符串的形式存在于 `index.html` 的 `SYSTEM_PROMPT_BASE`。改完 md 需要把正文同步过去——**LaTeX 的反斜杠必须成对转义**，代码围栏的反引号也要转义，手抄容易出错，这一步建议交给 AI 助手来做。
 
 不需要 package.json、npm、打包工具。
 
