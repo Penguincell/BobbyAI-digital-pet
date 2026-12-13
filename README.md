@@ -89,20 +89,29 @@ Bobby 拥有可见状态，例如精力、心情、灵感、耐心，状态影�
 
 ```text
 BobbyAI-digital-pet/
-├── index.html      # 页面结构、样式、配置与全部前端逻辑（单文件）
-├── assets/         # 首页用到的图片资源
+├── index.html       # 页面结构、样式、配置与全部前端逻辑（单文件）
+├── SYSTEM_PROMPT.md # Bobby 的人设 / 语言风格 / 输出格式（唯一来源）
+├── assets/          # 首页用到的图片资源
 │   ├── scene-bg.png      # 教室背景（已去掉右下角 AI 水印）
 │   ├── bobby-figure.png  # Bobby 立绘（白底已抠成透明，站在讲台后）
 │   ├── desk-eraser.png   # 讲台上的黑板擦（独立图层，压在人物身前）
 │   ├── bobby-avatar.png  # 答疑页头像
 │   └── books/            # 《伟伟道来》第 1-11 册封面（由 Pictures/Book*.jpg 缩小而来）
-├── Pictures/       # 原始素材（未改动，保留备查）
+├── Pictures/        # 原始素材（未改动，保留备查）
 └── README.md
 ```
 
 `assets/` 里的图都由 `Pictures/` 的原图处理而来：抠掉白底、去掉「豆包 AI 生成 / AI 生成」水印，原图本身保持原样。
 
 首页的站位关系靠 CSS 百分比实现：整块教室场景锁死成背景图原生的 16:9，立绘底边对齐讲台台面的后沿（`bottom: 41.233%`），桌面上比台沿高的物件（黑板擦）再作为 `z-index: 4` 的独立图层盖回人物身前。改动这几个百分比时，三者的数值要一起调。
+
+**改人设只改 `SYSTEM_PROMPT.md`**：页面是纯静态单文件，运行时没法读 md，所以 prompt 以 JS 字符串形式存在于 `index.html` 的 `SYSTEM_PROMPT_BASE`。改完 md 后跑一次
+
+```bash
+python _work/build_prompt.py
+```
+
+它会把 md 正文转成转义正确的模板字符串写回 `index.html`（注意 LaTeX 反斜杠必须成对转义），两边就不会走样。
 
 不需要 package.json、npm、打包工具。
 
