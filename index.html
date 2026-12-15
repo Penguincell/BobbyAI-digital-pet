@@ -5,6 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>BobbyAI · 教室电子宠物与大学数学答疑</title>
 
+  <!-- 精致人文衬线与等宽字体（离线自动回退系统字体） -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Noto+Serif+SC:wght@500;600;700&display=swap"
+    rel="stylesheet"
+  />
+
   <!-- KaTeX CDN（数学公式渲染） -->
   <link
     rel="stylesheet"
@@ -24,32 +32,38 @@
 
   <style>
 /* =========================================================
-   BobbyAI · 午后暖阳学院风视觉系统
+   BobbyAI · 深中讲台 × 精装数理手账视觉系统（Editorial Stationery）
    ========================================================= */
 :root {
-  --ink: #24211e;
-  --ink-soft: #5c534a;
-  --ink-muted: #84796d;
+  --ink: #1c1917;
+  --ink-soft: #57534e;
+  --ink-muted: #8c857b;
 
-  --pine-deep: #173a2c;
-  --pine: #1f533e;
-  --pine-hover: #174130;
-  --gold-warm: #c9974c;
-  --gold-soft: rgba(201, 151, 76, 0.34);
+  --pine-deep: #182d24;
+  --pine: #1e3a2f;
+  --pine-hover: #142820;
+  --seal-red: #b83b2b;
+  --seal-red-soft: rgba(184, 59, 43, 0.12);
+  --gold-warm: #a67c37;
+  --gold-soft: rgba(166, 124, 55, 0.24);
 
-  --paper-glass: rgba(253, 249, 241, 0.78);
-  --paper-glass-strong: rgba(254, 251, 245, 0.92);
-  --paper-border: rgba(255, 252, 246, 0.85);
-  --paper-line: rgba(120, 96, 70, 0.14);
+  --paper-pure: #faf8f4;
+  --paper-linen: #f2ede3;
+  --paper-card: #ffffff;
+  --paper-glass: rgba(250, 248, 244, 0.86);
+  --paper-glass-strong: rgba(252, 250, 246, 0.96);
+  --paper-border: rgba(28, 25, 23, 0.11);
+  --paper-line: rgba(28, 25, 23, 0.09);
 
-  --chat-canvas: #f2efe9;
-  --chat-user-bubble: #cfeac2;
-  --chat-bobby-bubble: #fffefb;
+  --chat-canvas: #faf8f4;
+  --chat-user-bubble: #ece6da;
+  --chat-bobby-bubble: #ffffff;
 
-  --shadow-soft: 0 12px 32px rgba(28, 22, 14, 0.14);
-  --shadow-deep: 0 22px 52px rgba(20, 16, 10, 0.24);
+  --shadow-soft: 0 8px 28px rgba(20, 17, 14, 0.1);
+  --shadow-deep: 0 20px 50px rgba(18, 15, 12, 0.2);
   --font-sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
-  --font-serif: "Songti SC", "Noto Serif SC", "STSong", Georgia, serif;
+  --font-serif: "Noto Serif SC", "Songti SC", "STSong", Georgia, serif;
+  --font-mono: "JetBrains Mono", "SFMono-Regular", Menlo, Consolas, monospace;
 }
 
 * {
@@ -63,7 +77,7 @@ body {
   height: 100%;
   font-family: var(--font-sans);
   color: var(--ink);
-  background: #231d17;
+  background: #1a1816;
   overflow: hidden;
   -webkit-font-smoothing: antialiased;
 }
@@ -88,7 +102,7 @@ body {
 }
 
 /* =========================================================
-   通用胶囊与按钮
+   通用精简控件（去浮夸渐变，克制线条与材质感）
    ========================================================= */
 .mode-pill {
   display: inline-flex;
@@ -96,8 +110,8 @@ body {
   gap: 6px;
   font-size: 11.5px;
   font-weight: 600;
-  padding: 4px 11px;
-  border-radius: 999px;
+  padding: 4px 10px;
+  border-radius: 6px;
   letter-spacing: 0.2px;
 }
 
@@ -109,104 +123,104 @@ body {
 }
 
 .mode-pill--offline {
-  background: rgba(254, 243, 199, 0.92);
-  color: #8a5308;
-  border: 1px solid rgba(217, 155, 52, 0.35);
+  background: rgba(166, 124, 55, 0.14);
+  color: #7d5a20;
+  border: 1px solid rgba(166, 124, 55, 0.28);
 }
 
 .mode-pill--offline::before {
-  background: #d9822b;
+  background: #b88228;
 }
 
 .mode-pill--online {
-  background: rgba(209, 250, 229, 0.94);
-  color: #0f5132;
-  border: 1px solid rgba(42, 140, 108, 0.35);
+  background: rgba(30, 58, 47, 0.11);
+  color: var(--pine-deep);
+  border: 1px solid rgba(30, 58, 47, 0.24);
 }
 
 .mode-pill--online::before {
-  background: #2a8c6c;
+  background: #2b7a5a;
 }
 
 .glass-btn {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  border: 1px solid rgba(255, 252, 245, 0.55);
-  background: rgba(28, 38, 32, 0.52);
-  backdrop-filter: blur(12px);
-  color: #fdf9f1;
-  padding: 6px 13px;
-  border-radius: 999px;
-  font-size: 12.5px;
-  font-weight: 600;
+  border: 1px solid rgba(250, 248, 244, 0.2);
+  background: rgba(24, 24, 22, 0.62);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  color: #f5f2ec;
+  padding: 6px 12px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.2px;
   cursor: pointer;
-  transition: background 0.2s ease, transform 0.15s ease, border-color 0.2s ease;
+  transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease;
 }
 
 .glass-btn:hover {
-  background: rgba(23, 58, 44, 0.82);
-  border-color: rgba(255, 252, 245, 0.85);
-  transform: translateY(-1px);
+  background: rgba(30, 58, 47, 0.88);
+  border-color: rgba(250, 248, 244, 0.42);
+  color: #ffffff;
 }
 
 .primary-btn {
-  border: none;
-  background: linear-gradient(135deg, var(--pine), var(--pine-deep));
-  color: #fdf9f1;
-  padding: 10px 18px;
-  border-radius: 11px;
-  font-size: 13.5px;
+  border: 1px solid var(--pine-deep);
+  background: var(--pine);
+  color: #faf8f4;
+  padding: 9px 16px;
+  border-radius: 8px;
+  font-size: 13px;
   font-weight: 600;
   cursor: pointer;
-  box-shadow: 0 6px 16px rgba(23, 58, 44, 0.22);
-  transition: transform 0.16s ease, box-shadow 0.2s ease, filter 0.2s ease;
+  transition: background 0.16s ease, transform 0.12s ease;
 }
 
 .primary-btn:hover {
-  filter: brightness(1.08);
-  transform: translateY(-1px);
-  box-shadow: 0 8px 20px rgba(23, 58, 44, 0.3);
+  background: var(--pine-deep);
 }
 
 .primary-btn--sm {
-  padding: 7px 14px;
-  font-size: 12.5px;
-  border-radius: 999px;
+  padding: 6px 13px;
+  font-size: 12px;
+  border-radius: 7px;
 }
 
 .secondary-btn {
-  border: 1px solid #d6cfc3;
-  background: #fffdf9;
+  border: 1px solid rgba(28, 25, 23, 0.18);
+  background: var(--paper-card);
   color: var(--ink);
-  padding: 10px 16px;
-  border-radius: 11px;
-  font-size: 13.5px;
+  padding: 9px 15px;
+  border-radius: 8px;
+  font-size: 13px;
   font-weight: 600;
   cursor: pointer;
-  transition: background 0.2s ease, border-color 0.2s ease;
+  transition: background 0.16s ease, border-color 0.16s ease;
 }
 
 .secondary-btn:hover {
-  background: #f5f0e6;
-  border-color: #bfb5a4;
+  background: var(--paper-linen);
+  border-color: rgba(28, 25, 23, 0.3);
 }
 
 .subtle-btn {
-  border: 1px solid #ddd6ca;
-  background: rgba(255, 253, 249, 0.9);
+  border: 1px solid rgba(28, 25, 23, 0.14);
+  background: transparent;
   color: var(--ink-soft);
-  padding: 6px 13px;
-  border-radius: 999px;
-  font-size: 12.5px;
-  font-weight: 600;
+  padding: 6px 12px;
+  border-radius: 7px;
+  font-size: 12px;
+  font-weight: 500;
   cursor: pointer;
-  transition: background 0.2s ease, color 0.2s ease;
+  transition: background 0.16s ease, color 0.16s ease, border-color 0.16s ease;
 }
 
 .subtle-btn:hover {
-  background: #f3ede2;
+  background: var(--paper-linen);
   color: var(--ink);
+  border-color: rgba(28, 25, 23, 0.24);
 }
 
 .tiny-link-btn {
@@ -221,7 +235,7 @@ body {
 }
 
 .tiny-link-btn:hover {
-  color: var(--pine);
+  color: var(--seal-red);
 }
 
 /* =========================================================
@@ -250,11 +264,67 @@ body {
 .classroom-backdrop {
   position: absolute;
   inset: 0;
-  background-image: url("assets/scene-bg.png");
+  background-image: url("assets/scene-nigang-day.png");
   background-size: 100% 100%;
   background-position: center;
   background-repeat: no-repeat;
   z-index: 0;
+  transition: background-image 0.45s ease, filter 0.45s ease;
+}
+
+.classroom-scene[data-scene-theme="night"] .classroom-vignette {
+  background:
+    linear-gradient(180deg, rgba(10, 14, 26, 0.34) 0%, rgba(12, 16, 28, 0.04) 22%, rgba(12, 16, 28, 0.04) 76%, rgba(10, 14, 24, 0.46) 100%),
+    radial-gradient(ellipse at center, transparent 54%, rgba(10, 14, 26, 0.36) 100%);
+}
+
+.classroom-scene[data-scene-theme="morning"] .classroom-vignette {
+  background:
+    linear-gradient(180deg, rgba(18, 28, 36, 0.16) 0%, rgba(18, 28, 36, 0) 20%, rgba(18, 28, 36, 0) 78%, rgba(20, 26, 24, 0.28) 100%),
+    radial-gradient(ellipse at center, transparent 62%, rgba(20, 28, 34, 0.2) 100%);
+}
+
+/* 教室实时 LED 电子钟（在墙面上，z-index 位于 Bobby 身后绝不遮挡人物） */
+.classroom-led-clock {
+  position: absolute;
+  left: var(--clock-left, 59.3%);
+  top: var(--clock-top, 30.8%);
+  width: var(--clock-width, 6.1%);
+  height: var(--clock-height, 4.8%);
+  display: var(--clock-display, flex);
+  transform: translate(-50%, -50%);
+  z-index: 2;
+  border: 1px solid rgba(255, 108, 92, 0.24);
+  border-radius: 4px;
+  background: linear-gradient(180deg, #1b1716, #282120);
+  box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.72), 0 1px 4px rgba(0, 0, 0, 0.35);
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-mono);
+  font-size: clamp(9px, 1.15vw, 19px);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: #ff5648;
+  text-shadow: 0 0 6px rgba(255, 76, 62, 0.75);
+  cursor: pointer;
+  padding: 0;
+  transition: transform 0.18s ease, box-shadow 0.2s ease;
+}
+
+.classroom-led-clock:hover {
+  transform: translate(-50%, -50%) scale(1.08);
+  box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.72), 0 0 12px rgba(255, 86, 72, 0.45);
+}
+
+.classroom-led-clock .clock-colon {
+  display: inline-block;
+  margin: 0 0.5px;
+  animation: ledBlink 1.4s steps(2, start) infinite;
+}
+
+@keyframes ledBlink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.32; }
 }
 
 .classroom-vignette {
@@ -537,6 +607,8 @@ body {
 }
 
 .status-sidebar {
+  top: auto;
+  bottom: 20px;
   right: 20px;
 }
 
@@ -1703,6 +1775,7 @@ body {
   .status-sidebar {
     position: relative;
     top: auto;
+    bottom: auto;
     left: auto;
     right: auto;
     width: auto;
@@ -1724,6 +1797,1894 @@ body {
   }
 }
 
+/* =========================================================
+   新增样式：场景切换器、音效开关、人物点击动效、历史边栏、提问模式开关
+   ========================================================= */
+.scene-switcher-wrap {
+  position: relative;
+}
+
+.scene-menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  width: 214px;
+  padding: 6px;
+  border-radius: 14px;
+  background: rgba(255, 252, 246, 0.96);
+  backdrop-filter: blur(16px);
+  border: 1px solid rgba(201, 151, 76, 0.38);
+  box-shadow: 0 16px 36px rgba(15, 22, 18, 0.28);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  z-index: 40;
+  animation: bubblePop 0.18s ease-out;
+}
+
+.scene-menu.hidden {
+  display: none;
+}
+
+.scene-menu-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  padding: 8px 10px;
+  border: none;
+  border-radius: 10px;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+  color: var(--ink);
+  transition: background 0.16s ease;
+}
+
+.scene-menu-item:hover {
+  background: rgba(31, 83, 62, 0.08);
+}
+
+.scene-menu-item.active {
+  background: rgba(31, 83, 62, 0.13);
+  color: var(--pine-deep);
+}
+
+.scene-menu-item-main {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.scene-menu-item-title {
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.scene-menu-item-desc {
+  font-size: 11px;
+  color: var(--ink-muted);
+}
+
+.scene-menu-check {
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--pine);
+  opacity: 0;
+}
+
+.scene-menu-item.active .scene-menu-check {
+  opacity: 1;
+}
+
+.sound-btn--muted {
+  opacity: 0.72;
+}
+
+/* Bobby 额外点击反馈动画 & 漂浮粒子 */
+.bobby-character.bobby-shake {
+  animation: bobbyShake 0.44s cubic-bezier(0.36, 0.07, 0.19, 0.97);
+}
+
+.bobby-character.bobby-nod {
+  animation: bobbyNod 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes bobbyShake {
+  0%, 100% { transform: translateX(0) rotate(0deg); }
+  20% { transform: translateX(-4px) rotate(-1.6deg); }
+  40% { transform: translateX(4px) rotate(1.6deg); }
+  60% { transform: translateX(-3px) rotate(-1deg); }
+  80% { transform: translateX(3px) rotate(1deg); }
+}
+
+@keyframes bobbyNod {
+  0% { transform: scale(1) translateY(0); }
+  35% { transform: scale(1.04, 0.96) translateY(3px); }
+  70% { transform: scale(0.99, 1.03) translateY(-2px); }
+  100% { transform: scale(1) translateY(0); }
+}
+
+.bobby-fx-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 6;
+  overflow: visible;
+}
+
+.bobby-float-fx {
+  position: absolute;
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--pine-deep);
+  text-shadow: 0 2px 6px rgba(255, 252, 246, 0.95);
+  pointer-events: none;
+  user-select: none;
+  animation: bobbyFloatUp 0.95s ease-out forwards;
+}
+
+.bobby-float-fx--warn {
+  color: #c2353b;
+}
+
+.bobby-float-fx--gold {
+  color: #b57b24;
+}
+
+@keyframes bobbyFloatUp {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, 4px) scale(0.7);
+  }
+  20% {
+    opacity: 1;
+    transform: translate(-50%, -8px) scale(1.12);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -44px) scale(0.96);
+  }
+}
+
+.speech-bubble.speech-bubble--happy {
+  border-color: rgba(214, 154, 48, 0.72);
+  background: rgba(255, 251, 238, 0.97);
+  box-shadow:
+    0 14px 32px rgba(180, 128, 36, 0.2),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95);
+}
+
+/* =========================================================
+   AI 答疑页：左侧历史会话边栏 + 右侧聊天主区
+   ========================================================= */
+.chat-shell {
+  max-width: 1180px;
+  flex-direction: row;
+  position: relative;
+}
+
+.chat-sidebar {
+  width: 268px;
+  flex: 0 0 268px;
+  background: linear-gradient(180deg, #f6f2e8 0%, #efe9dc 100%);
+  border-right: 1px solid var(--paper-line);
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  transition: width 0.24s ease, flex-basis 0.24s ease, opacity 0.2s ease, transform 0.24s ease;
+  z-index: 12;
+}
+
+.chat-shell.chat-shell--sidebar-collapsed .chat-sidebar {
+  width: 0;
+  flex-basis: 0;
+  opacity: 0;
+  overflow: hidden;
+  border-right-width: 0;
+}
+
+.chat-sidebar-header {
+  padding: 15px 14px 12px;
+  border-bottom: 1px solid rgba(155, 134, 104, 0.2);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.chat-sidebar-title {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-family: var(--font-serif);
+  font-size: 14.5px;
+  font-weight: 700;
+  color: var(--pine-deep);
+}
+
+.session-count-badge {
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--pine);
+  background: rgba(31, 83, 62, 0.11);
+  padding: 1px 7px;
+  border-radius: 999px;
+}
+
+.sidebar-new-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 11px;
+  border-radius: 999px;
+  border: 1px solid rgba(31, 83, 62, 0.26);
+  background: #fffdf8;
+  color: var(--pine-deep);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.16s ease, border-color 0.16s ease, transform 0.14s ease;
+}
+
+.sidebar-new-btn:hover {
+  background: #eaf4ef;
+  border-color: var(--pine);
+  transform: translateY(-1px);
+}
+
+.session-list {
+  flex: 1;
+  overflow-y: auto;
+  padding: 10px 10px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.session-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 11px;
+  border-radius: 12px;
+  border: 1px solid transparent;
+  background: rgba(255, 253, 248, 0.56);
+  cursor: pointer;
+  text-align: left;
+  transition: background 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.session-item:hover {
+  background: rgba(255, 253, 248, 0.92);
+  border-color: rgba(155, 134, 104, 0.28);
+}
+
+.session-item.active {
+  background: #ffffff;
+  border-color: rgba(31, 83, 62, 0.34);
+  box-shadow: 0 4px 12px rgba(24, 52, 40, 0.08);
+}
+
+.session-item.active::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 8px;
+  bottom: 8px;
+  width: 3.5px;
+  border-radius: 0 4px 4px 0;
+  background: linear-gradient(180deg, var(--pine), var(--gold-warm));
+}
+
+.session-item-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.session-item-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.session-item.active .session-item-title {
+  color: var(--pine-deep);
+  font-weight: 700;
+}
+
+.session-item-title--generating {
+  color: var(--pine);
+  font-style: italic;
+}
+
+.session-item-meta {
+  font-size: 11px;
+  color: var(--ink-muted);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.session-item-actions {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  opacity: 0;
+  transition: opacity 0.15s ease;
+}
+
+.session-item:hover .session-item-actions,
+.session-item.active .session-item-actions {
+  opacity: 1;
+}
+
+.session-icon-btn {
+  width: 24px;
+  height: 24px;
+  border: none;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--ink-muted);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  transition: background 0.14s ease, color 0.14s ease;
+}
+
+.session-icon-btn:hover {
+  background: rgba(31, 83, 62, 0.1);
+  color: var(--pine-deep);
+}
+
+.session-icon-btn--danger:hover {
+  background: rgba(196, 56, 62, 0.12);
+  color: #b43238;
+}
+
+.chat-sidebar-footer {
+  padding: 10px 14px;
+  border-top: 1px solid rgba(155, 134, 104, 0.18);
+  font-size: 11px;
+  color: var(--ink-muted);
+  text-align: center;
+}
+
+.chat-sidebar-backdrop {
+  display: none;
+}
+
+.chat-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.sidebar-toggle-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  border: 1px solid #ddd5c7;
+  background: #fffdf9;
+  color: var(--ink-soft);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+}
+
+.sidebar-toggle-btn:hover {
+  background: #f2ece0;
+  color: var(--pine-deep);
+  border-color: var(--pine);
+}
+
+/* Bobby 消息一键复制按钮 */
+.msg-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 2px;
+  padding-left: 4px;
+  opacity: 0;
+  transition: opacity 0.16s ease;
+}
+
+.msg-row--bobby:hover .msg-actions,
+.msg-actions:focus-within {
+  opacity: 1;
+}
+
+.msg-copy-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border: 1px solid rgba(155, 134, 104, 0.28);
+  background: rgba(255, 253, 249, 0.9);
+  color: var(--ink-muted);
+  font-size: 11px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+}
+
+.msg-copy-btn:hover {
+  border-color: var(--pine);
+  color: var(--pine-deep);
+  background: #f2f8f5;
+}
+
+.msg-copy-btn--done {
+  border-color: #2a8c6c;
+  color: #217257;
+  background: #eaf6f0;
+}
+
+/* =========================================================
+   提问模式二选一开关（「继续追问」 / 「开启新问题」）
+   ========================================================= */
+.ask-mode-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.ask-mode-switch {
+  display: inline-grid;
+  grid-template-columns: 1fr 1fr;
+  padding: 3px;
+  border-radius: 999px;
+  background: #ede7da;
+  border: 1.5px solid #d9cfbe;
+  box-shadow: inset 0 1px 3px rgba(32, 24, 14, 0.08);
+  gap: 3px;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.ask-mode-switch.ask-mode-switch--unselected {
+  border-color: rgba(201, 136, 46, 0.65);
+  box-shadow: 0 0 0 3px rgba(214, 154, 48, 0.14);
+}
+
+.ask-mode-switch.ask-mode-switch--shake {
+  animation: askSwitchShake 0.4s ease;
+}
+
+@keyframes askSwitchShake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-5px); }
+  40% { transform: translateX(5px); }
+  60% { transform: translateX(-4px); }
+  80% { transform: translateX(4px); }
+}
+
+.ask-mode-option {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: none;
+  background: transparent;
+  color: var(--ink-soft);
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.18s ease, color 0.18s ease, box-shadow 0.18s ease, opacity 0.18s ease;
+}
+
+.ask-mode-option:hover:not(:disabled):not(.active) {
+  background: rgba(255, 253, 248, 0.72);
+  color: var(--ink);
+}
+
+.ask-mode-option.active[data-mode="followup"] {
+  background: linear-gradient(135deg, #276e52, #1b4d3a);
+  color: #fdf9f1;
+  box-shadow: 0 2px 8px rgba(23, 58, 44, 0.28);
+}
+
+.ask-mode-option.active[data-mode="new"] {
+  background: linear-gradient(135deg, #c98c36, #a86c1e);
+  color: #fffdf8;
+  box-shadow: 0 2px 8px rgba(168, 108, 30, 0.28);
+}
+
+.ask-mode-option:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+}
+
+.ask-mode-hint {
+  font-size: 12px;
+  color: var(--ink-muted);
+  transition: color 0.18s ease;
+}
+
+.ask-mode-hint--warn {
+  color: #b46a16;
+  font-weight: 600;
+}
+
+@media (max-width: 920px) {
+  .chat-sidebar {
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 268px !important;
+    flex-basis: 268px !important;
+    transform: translateX(-100%);
+    opacity: 1 !important;
+    box-shadow: 12px 0 32px rgba(18, 20, 18, 0.22);
+    z-index: 30;
+  }
+  .chat-shell.chat-shell--mobile-drawer .chat-sidebar {
+    transform: translateX(0);
+  }
+  .chat-shell.chat-shell--mobile-drawer .chat-sidebar-backdrop {
+    display: block;
+    position: absolute;
+    inset: 0;
+    background: rgba(20, 18, 14, 0.34);
+    backdrop-filter: blur(2px);
+    z-index: 25;
+  }
+  .ask-mode-bar {
+    gap: 6px;
+  }
+  .ask-mode-hint {
+    font-size: 11px;
+  }
+}
+
+/* =========================================================
+   深中讲台 × 精装数理手账 — 全面视觉重塑（去模板化 / 高级编辑风）
+   ========================================================= */
+.home-topbar {
+  padding: 16px 22px 0;
+  z-index: 45;
+}
+
+.brand-pill {
+  padding: 7px 14px 7px 8px;
+  border-radius: 10px;
+  background: rgba(250, 248, 244, 0.9);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(28, 25, 23, 0.12);
+  box-shadow: 0 4px 18px rgba(18, 16, 14, 0.14);
+  color: var(--ink);
+}
+
+/* 朱砂方印（传统藏书章质感，取代廉价金色圆点） */
+.brand-seal {
+  width: 28px;
+  height: 28px;
+  border-radius: 5px;
+  background: var(--seal-red);
+  color: #faf8f4;
+  font-family: var(--font-serif);
+  font-weight: 700;
+  font-size: 15px;
+  box-shadow: inset 0 0 0 1px rgba(255, 248, 240, 0.28);
+}
+
+.brand-text strong {
+  font-family: var(--font-serif);
+  font-size: 14.5px;
+  font-weight: 700;
+  color: var(--ink);
+  letter-spacing: 0.3px;
+}
+
+.brand-text span {
+  font-size: 10.5px;
+  color: var(--ink-muted);
+  letter-spacing: 0.6px;
+}
+
+.home-topbar-actions {
+  gap: 7px;
+}
+
+/* 首页左右面板：更克制的和纸手账卡片（窄而挺括，不抢背景插画风头） */
+.feed-sidebar,
+.status-sidebar {
+  width: 228px;
+  background: rgba(250, 248, 244, 0.86);
+  backdrop-filter: blur(16px) saturate(1.1);
+  -webkit-backdrop-filter: blur(16px) saturate(1.1);
+  border-radius: 12px;
+  padding: 15px 14px;
+  border: 1px solid rgba(28, 25, 23, 0.11);
+  box-shadow: 0 10px 30px rgba(18, 16, 14, 0.14);
+}
+
+.feed-sidebar {
+  top: 78px;
+}
+
+.status-sidebar {
+  top: auto;
+  bottom: 20px;
+  right: 20px;
+}
+
+.panel-header {
+  padding-bottom: 9px;
+  margin-bottom: 11px;
+  border-bottom: 1px solid rgba(28, 25, 23, 0.09);
+}
+
+.panel-header h2 {
+  font-family: var(--font-serif);
+  font-size: 15.5px;
+  font-weight: 700;
+  color: var(--ink);
+  letter-spacing: 0.6px;
+}
+
+.feed-card-list {
+  gap: 7px;
+}
+
+.feed-card {
+  padding: 7px 8px;
+  gap: 10px;
+  border-radius: 9px;
+  border: 1px solid rgba(28, 25, 23, 0.08);
+  background: rgba(255, 255, 255, 0.78);
+}
+
+.feed-card:hover:not(:disabled) {
+  transform: translateX(3px);
+  background: #ffffff;
+  border-color: rgba(184, 59, 43, 0.36);
+  box-shadow: 0 4px 14px rgba(28, 25, 23, 0.08);
+}
+
+.feed-card-img {
+  width: 50px;
+  height: 50px;
+  border-radius: 8px;
+  border: 1px solid rgba(28, 25, 23, 0.08);
+  box-shadow: 0 2px 6px rgba(20, 17, 14, 0.1);
+}
+
+.feed-card-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.feed-card-sub {
+  font-size: 11px;
+  color: var(--ink-muted);
+  margin-top: 2px;
+}
+
+/* 状态栏：精密手账刻度感 */
+.status-bars-list {
+  gap: 13px;
+}
+
+.status-item-head {
+  margin-bottom: 6px;
+}
+
+.status-item-label {
+  gap: 7px;
+  font-size: 13.5px;
+  font-weight: 600;
+}
+
+.status-icon-badge {
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  box-shadow: none;
+}
+
+.status-svg-icon {
+  width: 15px;
+  height: 15px;
+}
+
+.status-item-val {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--ink-muted);
+}
+
+.status-track {
+  height: 5px;
+  border-radius: 3px;
+  background: rgba(28, 25, 23, 0.09);
+  box-shadow: none;
+}
+
+.status-fill {
+  border-radius: 3px;
+  box-shadow: none;
+}
+
+.status-footer-note {
+  margin-top: 12px;
+  padding-top: 9px;
+  font-size: 10.5px;
+  color: var(--ink-muted);
+}
+
+/* 对话气泡：紧贴 Bobby 头部右侧（左指小尾巴对准人物，完全避开黑板板书与上方电子钟） */
+.speech-bubble {
+  position: absolute;
+  left: calc(100% + 10px);
+  right: auto;
+  top: 2%;
+  bottom: auto;
+  z-index: 26;
+  width: min(244px, 18vw);
+  min-width: 196px;
+  background: rgba(252, 250, 246, 0.96);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-radius: 11px;
+  border: 1px solid rgba(28, 25, 23, 0.14);
+  border-left: 3.5px solid var(--pine);
+  padding: 10px 14px;
+  box-shadow: 0 12px 28px rgba(16, 14, 12, 0.2);
+  opacity: 0;
+  transform: translate(-6px, 4px) scale(0.92);
+  transform-origin: left top;
+  pointer-events: none;
+}
+
+.speech-bubble.speech-bubble--show {
+  opacity: 1;
+  transform: translate(0, 0) scale(1);
+  animation: speechBarPop 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+  pointer-events: auto;
+}
+
+@keyframes speechBarPop {
+  0% { opacity: 0; transform: translate(-8px, 4px) scale(0.9); }
+  100% { opacity: 1; transform: translate(0, 0) scale(1); }
+}
+
+.speech-tail {
+  position: absolute;
+  left: -8px;
+  right: auto;
+  top: 20px;
+  bottom: auto;
+  width: 12px;
+  height: 12px;
+  background: rgba(252, 250, 246, 0.96);
+  border-left: 1px solid rgba(28, 25, 23, 0.14);
+  border-bottom: 1px solid rgba(28, 25, 23, 0.14);
+  border-top: none;
+  border-right: none;
+  transform: rotate(45deg);
+  border-radius: 0 0 0 2px;
+}
+
+.speech-bubble.speech-bubble--warning {
+  background: rgba(254, 246, 245, 0.97);
+  border-color: rgba(184, 59, 43, 0.36);
+  border-left: 3.5px solid var(--seal-red);
+}
+
+.speech-bubble.speech-bubble--warning .speech-tail {
+  background: rgba(254, 246, 245, 0.97);
+  border-left-color: rgba(184, 59, 43, 0.36);
+  border-bottom-color: rgba(184, 59, 43, 0.36);
+}
+
+.speech-bubble.speech-bubble--happy {
+  background: rgba(254, 251, 242, 0.97);
+  border-color: rgba(166, 124, 55, 0.38);
+  border-left: 3.5px solid var(--gold-warm);
+}
+
+.speech-bubble.speech-bubble--happy .speech-tail {
+  background: rgba(254, 251, 242, 0.97);
+  border-left-color: rgba(166, 124, 55, 0.38);
+  border-bottom-color: rgba(166, 124, 55, 0.38);
+}
+
+.speech-text {
+  font-family: var(--font-serif);
+  font-size: 13.5px;
+  line-height: 1.58;
+  color: var(--ink);
+}
+
+@media (max-width: 920px) {
+  .speech-bubble {
+    left: 50%;
+    top: auto;
+    bottom: calc(100% + 10px);
+    transform: translate(-50%, 0);
+    width: min(260px, 68vw);
+    padding: 10px 13px;
+  }
+  .speech-tail {
+    display: none;
+  }
+}
+
+/* 底部“伟伟道来”入口：黑板石板色 + 朱砂方章 + 细铜线框 */
+.weiwei-entry-btn {
+  border: 1px solid rgba(214, 182, 126, 0.52);
+  background: #182d24;
+  color: #faf8f4;
+  padding: 11px 24px;
+  border-radius: 10px;
+  box-shadow: 0 12px 30px rgba(14, 24, 19, 0.42);
+}
+
+.weiwei-entry-btn:hover {
+  background: #1f3a2f;
+  border-color: rgba(226, 196, 144, 0.8);
+  transform: translateY(-2px);
+}
+
+.weiwei-btn-seal {
+  border-radius: 4px;
+  background: var(--seal-red);
+  color: #faf8f4;
+  font-size: 10.5px;
+  padding: 2.5px 7px;
+  letter-spacing: 0.8px;
+}
+
+.weiwei-btn-title {
+  font-family: var(--font-serif);
+  font-size: 18px;
+  letter-spacing: 4px;
+}
+
+.weiwei-btn-arrow {
+  color: #d6b67e;
+}
+
+/* =========================================================
+   AI 答疑页：全屏数理手账工作台（去浮动大圆角盒子、去微信绿）
+   ========================================================= */
+#chat-view {
+  background: var(--paper-pure);
+  padding: 0;
+}
+
+.chat-shell {
+  max-width: none;
+  width: 100%;
+  height: 100%;
+  border-radius: 0;
+  border: none;
+  box-shadow: none;
+  background: var(--paper-pure);
+}
+
+/* 左侧历史目录：亚麻装帧本质感 */
+.chat-sidebar {
+  width: 274px;
+  flex: 0 0 274px;
+  background: var(--paper-linen);
+  border-right: 1px solid rgba(28, 25, 23, 0.09);
+}
+
+.chat-sidebar-header {
+  height: 58px;
+  padding: 0 14px 0 16px;
+  border-bottom: 1px solid rgba(28, 25, 23, 0.08);
+}
+
+.chat-sidebar-title {
+  font-family: var(--font-serif);
+  font-size: 14.5px;
+  color: var(--ink);
+  letter-spacing: 0.4px;
+}
+
+.session-count-badge {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  background: rgba(28, 25, 23, 0.07);
+  color: var(--ink-soft);
+  padding: 1px 6px;
+  border-radius: 4px;
+}
+
+.sidebar-new-btn {
+  border-radius: 7px;
+  border: 1px solid rgba(28, 25, 23, 0.16);
+  background: var(--paper-pure);
+  color: var(--ink);
+  padding: 5px 10px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.sidebar-new-btn:hover {
+  background: var(--pine);
+  border-color: var(--pine);
+  color: #faf8f4;
+  transform: none;
+}
+
+.session-list {
+  padding: 10px 10px 16px;
+  gap: 4px;
+}
+
+.session-item {
+  padding: 10px 11px 10px 13px;
+  border-radius: 8px;
+  background: transparent;
+  border: 1px solid transparent;
+}
+
+.session-item:hover {
+  background: rgba(250, 248, 244, 0.72);
+  border-color: rgba(28, 25, 23, 0.07);
+}
+
+.session-item.active {
+  background: var(--paper-card);
+  border-color: rgba(28, 25, 23, 0.1);
+  box-shadow: 0 2px 8px rgba(20, 17, 14, 0.05);
+}
+
+.session-item.active::before {
+  width: 3px;
+  top: 7px;
+  bottom: 7px;
+  border-radius: 0 2px 2px 0;
+  background: var(--seal-red);
+}
+
+.session-item-title {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ink);
+}
+
+.session-item.active .session-item-title {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.session-item-meta {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: var(--ink-muted);
+}
+
+.chat-sidebar-footer {
+  padding: 10px 14px;
+  border-top: 1px solid rgba(28, 25, 23, 0.07);
+  font-size: 10.5px;
+  color: var(--ink-muted);
+}
+
+/* 右侧答疑纸面：极细 24px 数学手账点阵 */
+.chat-main {
+  background-color: var(--paper-pure);
+  background-image: radial-gradient(rgba(28, 25, 23, 0.068) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+.chat-header {
+  height: 58px;
+  padding: 0 22px;
+  background: rgba(250, 248, 244, 0.88);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid rgba(28, 25, 23, 0.08);
+}
+
+.sidebar-toggle-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 7px;
+  border: 1px solid rgba(28, 25, 23, 0.12);
+  background: var(--paper-card);
+  color: var(--ink-soft);
+}
+
+.sidebar-toggle-btn:hover {
+  background: var(--paper-linen);
+  color: var(--ink);
+  border-color: rgba(28, 25, 23, 0.24);
+}
+
+.back-btn {
+  border-radius: 7px;
+  border: 1px solid rgba(28, 25, 23, 0.12);
+  background: var(--paper-card);
+  padding: 5px 11px;
+  font-size: 12.5px;
+  font-weight: 500;
+}
+
+.back-btn:hover {
+  background: var(--paper-linen);
+  transform: none;
+}
+
+.chat-header-avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 7px;
+  border: 1px solid rgba(28, 25, 23, 0.12);
+}
+
+.chat-title-group h1 {
+  font-family: var(--font-serif);
+  font-size: 15.5px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.chat-mini-status {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--ink-soft);
+  background: rgba(242, 237, 227, 0.85);
+  border: 1px solid rgba(28, 25, 23, 0.09);
+  padding: 4px 10px;
+  border-radius: 6px;
+}
+
+/* 消息流：居中 820px 阅读栏，纸张与批注感 */
+.chat-messages {
+  padding: 26px 24px 18px;
+  gap: 22px;
+}
+
+.chat-messages > .msg-row {
+  width: 100%;
+  max-width: 820px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.msg-row--bobby .msg-body {
+  max-width: 84%;
+}
+
+.msg-row--user .msg-body {
+  max-width: 74%;
+}
+
+.msg-avatar {
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  box-shadow: 0 2px 6px rgba(20, 17, 14, 0.1);
+}
+
+.msg-avatar--user {
+  background: var(--pine);
+  color: #faf8f4;
+  font-family: var(--font-serif);
+  font-size: 13px;
+}
+
+.msg-nick {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.3px;
+  color: var(--ink-muted);
+}
+
+.msg-bubble {
+  padding: 14px 18px;
+  border-radius: 12px;
+  font-size: 14.5px;
+  line-height: 1.8;
+}
+
+.msg-row--bobby .msg-bubble {
+  background: var(--paper-card);
+  color: var(--ink);
+  border-top-left-radius: 3px;
+  border: 1px solid rgba(28, 25, 23, 0.09);
+  box-shadow: 0 2px 12px rgba(20, 17, 14, 0.04);
+}
+
+.msg-row--user .msg-bubble {
+  background: var(--chat-user-bubble);
+  color: var(--ink);
+  border-top-right-radius: 3px;
+  border: 1px solid rgba(28, 25, 23, 0.08);
+  box-shadow: none;
+}
+
+/* 重点定理/结论：老师红笔轻划质感 */
+.msg-row--bobby .msg-bubble strong {
+  color: var(--ink);
+  font-weight: 700;
+  background: linear-gradient(transparent 68%, rgba(184, 59, 43, 0.16) 68%);
+  padding: 0 1px;
+}
+
+.msg-bubble .katex-display {
+  background: rgba(242, 237, 227, 0.5);
+  border-left: 2.5px solid var(--pine);
+  border-radius: 0 6px 6px 0;
+  padding: 10px 14px;
+  margin: 10px 0;
+}
+
+/* 底部输入区：居中对齐阅读栏，干净轻盈 */
+.chat-composer-area {
+  background: linear-gradient(180deg, rgba(250, 248, 244, 0) 0%, rgba(250, 248, 244, 0.94) 18%, var(--paper-pure) 100%);
+  border-top: none;
+  padding: 10px 24px 12px;
+  align-items: center;
+}
+
+.chat-composer-area > * {
+  width: 100%;
+  max-width: 820px;
+}
+
+.quick-chip {
+  border-radius: 7px;
+  border: 1px solid rgba(28, 25, 23, 0.11);
+  background: rgba(255, 255, 255, 0.85);
+  color: var(--ink-soft);
+  font-size: 12px;
+  padding: 4px 10px;
+}
+
+.quick-chip:hover {
+  border-color: var(--pine);
+  color: var(--pine-deep);
+  background: #ffffff;
+}
+
+/* 提问模式二选一开关：克制的机械分段拨片质感 */
+.ask-mode-bar {
+  margin-top: 2px;
+}
+
+.ask-mode-switch {
+  padding: 3px;
+  border-radius: 9px;
+  background: var(--paper-linen);
+  border: 1px solid rgba(28, 25, 23, 0.12);
+  box-shadow: inset 0 1px 2px rgba(20, 17, 14, 0.05);
+}
+
+.ask-mode-switch.ask-mode-switch--unselected {
+  border-color: rgba(184, 59, 43, 0.55);
+  box-shadow: 0 0 0 3px rgba(184, 59, 43, 0.1);
+}
+
+.ask-mode-option {
+  padding: 5px 13px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink-soft);
+}
+
+.ask-mode-option.active[data-mode="followup"] {
+  background: var(--pine);
+  color: #faf8f4;
+  box-shadow: 0 1px 4px rgba(24, 45, 36, 0.24);
+}
+
+.ask-mode-option.active[data-mode="new"] {
+  background: var(--seal-red);
+  color: #faf8f4;
+  box-shadow: 0 1px 4px rgba(184, 59, 43, 0.26);
+}
+
+.ask-mode-hint {
+  font-size: 11.5px;
+  color: var(--ink-muted);
+}
+
+.ask-mode-hint--warn {
+  color: var(--seal-red);
+}
+
+.composer-box {
+  background: var(--paper-card);
+  border: 1px solid rgba(28, 25, 23, 0.15);
+  border-radius: 12px;
+  padding: 11px 52px 11px 15px;
+  box-shadow: 0 4px 18px rgba(20, 17, 14, 0.05);
+}
+
+.composer-box:focus-within {
+  border-color: var(--pine);
+  box-shadow: 0 4px 20px rgba(30, 58, 47, 0.1);
+}
+
+.send-btn {
+  border-radius: 8px;
+  width: 34px;
+  height: 34px;
+  right: 9px;
+  bottom: 9px;
+  background: var(--pine);
+  box-shadow: none;
+}
+
+.send-btn:hover:not(:disabled) {
+  background: var(--pine-deep);
+  filter: none;
+  transform: none;
+}
+
+.send-btn--stop {
+  background: var(--seal-red);
+}
+
+.send-btn:disabled {
+  background: #d8d2c6;
+  color: #faf8f4;
+}
+
+.usage-stats-bar {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: var(--ink-muted);
+}
+
+.api-modal {
+  border-radius: 14px;
+  border: 1px solid rgba(28, 25, 23, 0.12);
+  background: var(--paper-pure);
+}
+
+/* =========================================================
+   动态黑板粉笔动画层 & Bobby Live2D 质感持续动效
+   ========================================================= */
+.classroom-scene {
+  --board-left: 34.2%;
+  --board-top: 27.2%;
+  --board-width: 24.5%;
+  --board-height: 27.5%;
+  --podium-left: 63.5254%;
+  --podium-bottom: 41.233%;
+  --podium-height: 28.646%;
+}
+
+.bobby-stage-anchor {
+  left: var(--podium-left);
+  bottom: var(--podium-bottom);
+  height: var(--podium-height);
+}
+
+/* 动态黑板板书层（覆盖在黑板左半区，支持逐笔书写动画与粉笔擦拭切换） */
+.chalkboard-live {
+  position: absolute;
+  left: var(--board-left);
+  top: var(--board-top);
+  width: var(--board-width);
+  height: var(--board-height);
+  z-index: 2;
+  pointer-events: auto;
+  cursor: pointer;
+  overflow: hidden;
+  border-radius: 3px;
+}
+
+.chalkboard-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  filter: drop-shadow(0 0 1.4px rgba(255, 255, 250, 0.25));
+}
+
+.chalk-stroke {
+  fill: none;
+  stroke: rgba(246, 245, 238, 0.9);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 600;
+  stroke-dashoffset: 600;
+  animation: chalkDraw 1.55s cubic-bezier(0.22, 0.61, 0.36, 1) forwards;
+}
+
+.chalk-stroke--yellow {
+  stroke: rgba(255, 230, 148, 0.92);
+}
+
+.chalk-stroke--coral {
+  stroke: rgba(255, 166, 152, 0.92);
+}
+
+.chalk-stroke--cyan {
+  stroke: rgba(162, 232, 214, 0.88);
+}
+
+.chalk-fill-fade {
+  opacity: 0;
+  animation: chalkFadeIn 0.85s ease forwards;
+}
+
+.chalk-text {
+  font-family: "Noto Serif SC", "Kaiti SC", "STKaiti", Georgia, serif;
+  fill: rgba(248, 247, 240, 0.92);
+  opacity: 0;
+  animation: chalkTextIn 0.75s ease forwards;
+}
+
+.chalk-text--yellow {
+  fill: rgba(255, 232, 154, 0.95);
+}
+
+.chalk-text--coral {
+  fill: rgba(255, 174, 158, 0.95);
+}
+
+.chalk-text--mono {
+  font-family: var(--font-mono);
+}
+
+@keyframes chalkDraw {
+  to { stroke-dashoffset: 0; }
+}
+
+@keyframes chalkFadeIn {
+  to { opacity: 1; }
+}
+
+@keyframes chalkTextIn {
+  0% { opacity: 0; transform: translateY(3px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+
+/* 换板书时的粉笔灰擦拭波纹 */
+.chalkboard-wipe {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  background: linear-gradient(
+    105deg,
+    transparent 0%,
+    rgba(244, 246, 240, 0.14) 36%,
+    rgba(255, 255, 250, 0.34) 50%,
+    rgba(244, 246, 240, 0.12) 64%,
+    transparent 100%
+  );
+  transform: translateX(-120%);
+}
+
+.chalkboard-live.is-wiping .chalkboard-wipe {
+  animation: chalkWipeSweep 0.62s ease-in-out;
+}
+
+.chalkboard-live.is-wiping .chalkboard-svg {
+  opacity: 0.18;
+  transition: opacity 0.25s ease;
+}
+
+@keyframes chalkWipeSweep {
+  0% { opacity: 0; transform: translateX(-110%); }
+  25% { opacity: 1; }
+  85% { opacity: 0.9; }
+  100% { opacity: 0; transform: translateX(115%); }
+}
+
+.chalkboard-badge {
+  position: absolute;
+  right: 6px;
+  bottom: 5px;
+  padding: 2px 7px;
+  border-radius: 4px;
+  background: rgba(16, 30, 24, 0.62);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  color: rgba(248, 246, 238, 0.86);
+  font-size: 10px;
+  letter-spacing: 0.3px;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+  pointer-events: none;
+}
+
+.chalkboard-live:hover .chalkboard-badge {
+  opacity: 1;
+}
+
+/* Bobby Live2D 风格常驻呼吸、微晃、鼠标视差、写板书与说话动效 */
+.bobby-character {
+  --bobby-tilt: 0deg;
+  --bobby-shift: 0px;
+  transform: translateX(var(--bobby-shift)) rotate(var(--bobby-tilt));
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.bobby-character:hover,
+.bobby-character:focus-visible {
+  transform: translateX(var(--bobby-shift)) rotate(var(--bobby-tilt)) scale(1.045);
+}
+
+.bobby-portrait {
+  transform-origin: bottom center;
+  animation: bobbyIdleBreathe 3.8s ease-in-out infinite;
+}
+
+.bobby-character[data-mood-posture="sleepy"] .bobby-portrait {
+  animation: bobbySleepyBob 4.6s ease-in-out infinite;
+}
+
+.bobby-character[data-mood-posture="inspired"] .bobby-portrait {
+  filter: drop-shadow(0 10px 22px rgba(12, 20, 15, 0.28)) drop-shadow(0 0 12px rgba(235, 198, 118, 0.36));
+}
+
+.bobby-character[data-mood-posture="tense"] .bobby-portrait {
+  animation: bobbyTenseIdle 2.2s ease-in-out infinite;
+}
+
+.bobby-character.bobby-write .bobby-portrait {
+  animation: bobbyWriteGesture 0.9s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.bobby-character.bobby-speak .bobby-portrait {
+  animation: bobbySpeakBob 0.55s ease-in-out;
+}
+
+@keyframes bobbyIdleBreathe {
+  0%, 100% { transform: scaleY(1) scaleX(1) rotate(0deg); }
+  50% { transform: scaleY(1.018) scaleX(0.994) rotate(0.55deg); }
+}
+
+@keyframes bobbySleepyBob {
+  0%, 100% { transform: scaleY(0.99) rotate(-1.2deg); }
+  55% { transform: scaleY(0.972) rotate(1.5deg); }
+  75% { transform: scaleY(1.008) rotate(-0.3deg); }
+}
+
+@keyframes bobbyTenseIdle {
+  0%, 100% { transform: scaleY(1) rotate(0deg); }
+  25% { transform: scaleY(1.012) rotate(-0.8deg); }
+  75% { transform: scaleY(1.012) rotate(0.8deg); }
+}
+
+@keyframes bobbyWriteGesture {
+  0% { transform: rotate(0deg) scale(1); }
+  28% { transform: rotate(-2.4deg) scale(1.02, 0.99); }
+  58% { transform: rotate(1.4deg) scale(0.99, 1.02); }
+  100% { transform: rotate(0deg) scale(1); }
+}
+
+@keyframes bobbySpeakBob {
+  0%, 100% { transform: scaleY(1); }
+  30% { transform: scaleY(1.025) scaleX(0.988); }
+  65% { transform: scaleY(0.992) scaleX(1.006); }
+}
+
+/* 经典原版图自带固定粉笔字与旧木桌黑板擦；新泥岗校区场景隐藏旧黑板擦并启用动态板书 */
+.classroom-scene[data-scene-id="classic"] .chalkboard-live {
+  display: none;
+}
+
+.classroom-scene:not([data-scene-id="classic"]) .desk-object--eraser {
+  display: none;
+}
+
+/* =========================================================
+   屏幕顶部居中「课堂整活」悬停向下扇形弹出 8 张完整卡片（彻底远离底部“伟伟道来”）
+   ========================================================= */
+.weiwei-dock-inner {
+  width: auto;
+  max-width: 1040px;
+}
+
+.prank-dock {
+  position: fixed;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  height: 68px;
+  z-index: 36;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  pointer-events: none;
+  transition: height 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.prank-dock:hover,
+.prank-dock.prank-dock--open {
+  left: 0;
+  right: 0;
+  transform: none;
+  height: 318px;
+}
+
+.prank-gradient-mask {
+  position: fixed;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 336px;
+  background: linear-gradient(
+    to top,
+    rgba(250, 248, 244, 0) 0%,
+    rgba(250, 248, 244, 0.72) 24%,
+    rgba(250, 248, 244, 0.96) 56%,
+    rgba(250, 248, 244, 0.99) 100%
+  );
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.32s ease;
+  z-index: 0;
+}
+
+.prank-dock:hover .prank-gradient-mask,
+.prank-dock.prank-dock--open .prank-gradient-mask {
+  opacity: 1;
+  pointer-events: none;
+}
+
+.prank-dock-inner {
+  position: relative;
+  z-index: 2;
+  padding: 14px 4px 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  pointer-events: none;
+}
+
+.prank-entry-btn,
+.prank-dock:hover .prank-shelf,
+.prank-dock.prank-dock--open .prank-shelf {
+  pointer-events: auto;
+}
+
+.prank-entry-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid rgba(28, 25, 23, 0.16);
+  background: rgba(250, 248, 244, 0.94);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  color: var(--ink);
+  padding: 8px 16px;
+  border-radius: 10px;
+  cursor: pointer;
+  box-shadow: 0 8px 22px rgba(18, 16, 14, 0.16);
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), background 0.18s ease, border-color 0.18s ease, box-shadow 0.2s ease;
+}
+
+.prank-dock:hover .prank-entry-btn,
+.prank-dock.prank-dock--open .prank-entry-btn {
+  background: #ffffff;
+  border-color: var(--seal-red);
+  box-shadow: 0 10px 26px rgba(184, 59, 43, 0.16);
+}
+
+.prank-btn-tag {
+  font-size: 10px;
+  font-weight: 700;
+  color: #faf8f4;
+  background: var(--seal-red);
+  padding: 2px 6px;
+  border-radius: 4px;
+  letter-spacing: 0.4px;
+}
+
+.prank-btn-title {
+  font-family: var(--font-serif);
+  font-size: 15.5px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  color: var(--ink);
+}
+
+.prank-btn-chevron {
+  font-size: 10px;
+  color: var(--ink-muted);
+  transition: transform 0.28s ease, color 0.2s ease;
+}
+
+.prank-dock:hover .prank-btn-chevron,
+.prank-dock.prank-dock--open .prank-btn-chevron {
+  transform: rotate(180deg);
+  color: var(--seal-red);
+}
+
+/* 八张完整显示的精装藏书票风格「课堂整活」扇形卡片（从顶部向下展开） */
+.prank-shelf {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 0;
+  padding-top: 0;
+  max-height: 0;
+  opacity: 0;
+  overflow: visible;
+  pointer-events: none;
+  transition: max-height 0.34s ease, padding-top 0.34s ease, opacity 0.24s ease;
+}
+
+.prank-dock:hover .prank-shelf,
+.prank-dock.prank-dock--open .prank-shelf {
+  max-height: 224px;
+  padding-top: 14px;
+  padding-bottom: 10px;
+  opacity: 1;
+  pointer-events: auto;
+  transition-delay: 0.08s;
+}
+
+.prank-card {
+  position: relative;
+  width: 126px;
+  min-height: 158px;
+  padding: 0;
+  border-radius: 9px;
+  border: 2px solid #ffffff;
+  background: #fffefb;
+  box-shadow: 0 10px 22px rgba(24, 18, 12, 0.16), 0 0 0 1px rgba(28, 25, 23, 0.08);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  text-align: center;
+  cursor: pointer;
+  transform-origin: 50% 0%;
+  transform: scale(0.45) translateY(-18px);
+  z-index: var(--zi, 1);
+  opacity: 0;
+  transition:
+    transform 0.42s cubic-bezier(0.34, 1.56, 0.64, 1),
+    opacity 0.3s ease,
+    box-shadow 0.22s ease;
+}
+
+.prank-dock:hover .prank-card,
+.prank-dock.prank-dock--open .prank-card {
+  transform: scale(1) translateY(var(--dy, 0px)) rotate(var(--tilt, 0deg));
+  opacity: 1;
+}
+
+.prank-card:hover {
+  transform: scale(1.09) translateY(12px) rotate(0deg) !important;
+  box-shadow: 0 18px 34px rgba(20, 18, 14, 0.26), 0 0 0 1.5px var(--card-accent, var(--seal-red));
+  z-index: 60 !important;
+}
+
+.prank-card-top {
+  height: 58px;
+  background: var(--card-accent, #1e3a2f);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  padding-top: 10px;
+}
+
+.prank-card-tag {
+  position: absolute;
+  top: 5px;
+  right: 6px;
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.2px;
+  color: rgba(255, 252, 246, 0.94);
+  background: rgba(0, 0, 0, 0.24);
+  padding: 1px 5px;
+  border-radius: 3px;
+}
+
+.prank-card-icon {
+  font-size: 24px;
+  line-height: 1;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.2));
+}
+
+.prank-card-body {
+  flex: 1;
+  padding: 8px 8px 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 5px;
+  background:
+    radial-gradient(rgba(28, 25, 23, 0.045) 1px, transparent 1px),
+    #fffefb;
+  background-size: 10px 10px;
+}
+
+.prank-card-title {
+  font-family: var(--font-serif);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink);
+  line-height: 1.25;
+}
+
+.prank-card-desc {
+  font-size: 10.5px;
+  color: var(--ink-soft);
+  line-height: 1.42;
+}
+
+.prank-tagline {
+  margin-top: 0;
+  max-height: 0;
+  overflow: hidden;
+  font-family: var(--font-serif);
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--ink);
+  letter-spacing: 0.5px;
+  opacity: 0;
+  transform: translateY(-4px);
+  transition: opacity 0.3s ease, transform 0.3s ease, max-height 0.3s ease, margin-top 0.3s ease;
+}
+
+.prank-dock:hover .prank-tagline,
+.prank-dock.prank-dock--open .prank-tagline {
+  max-height: 32px;
+  margin-top: 6px;
+  opacity: 1;
+  transform: translateY(0);
+  transition-delay: 0.28s;
+}
+
+/* =========================================================
+   Bobby 整活专属人物变化（头饰道具 + 滤镜变身 + 专属动画，持续数秒自动还原）
+   ========================================================= */
+.bobby-prop-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 7;
+  overflow: visible;
+}
+
+.bobby-head-prop {
+  position: absolute;
+  left: 50%;
+  top: -12%;
+  transform: translateX(-50%);
+  font-size: clamp(22px, 2.6vw, 42px);
+  filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.28));
+  animation: propPopIn 0.38s cubic-bezier(0.34, 1.56, 0.64, 1), propBob 2s ease-in-out infinite 0.38s;
+}
+
+.bobby-halo-ring {
+  position: absolute;
+  left: 50%;
+  top: 2%;
+  width: 68%;
+  height: 22%;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  border: 3px solid rgba(255, 224, 128, 0.92);
+  box-shadow: 0 0 18px rgba(255, 210, 86, 0.85), inset 0 0 10px rgba(255, 224, 128, 0.6);
+  animation: haloSpinPulse 2.2s ease-in-out infinite;
+}
+
+@keyframes propPopIn {
+  0% { opacity: 0; transform: translateX(-50%) translateY(-16px) scale(0.4) rotate(-14deg); }
+  100% { opacity: 1; transform: translateX(-50%) translateY(0) scale(1) rotate(0deg); }
+}
+
+@keyframes propBob {
+  0%, 100% { transform: translateX(-50%) translateY(0) rotate(-3deg); }
+  50% { transform: translateX(-50%) translateY(-4px) rotate(3deg); }
+}
+
+@keyframes haloSpinPulse {
+  0%, 100% { opacity: 0.75; transform: translateX(-50%) scale(0.96); }
+  50% { opacity: 1; transform: translateX(-50%) scale(1.06); }
+}
+
+/* 8 种整活专属人物滤镜 & 动作变化 */
+.bobby-character.bobby-fx-disco .bobby-portrait {
+  animation: bobbyDiscoDance 0.55s ease-in-out infinite;
+  filter: saturate(1.35) drop-shadow(0 0 16px rgba(130, 92, 255, 0.55));
+}
+
+.bobby-character.bobby-fx-blush .bobby-portrait {
+  animation: bobbySquirm 0.42s ease-in-out 4;
+  filter: sepia(0.24) hue-rotate(-32deg) saturate(1.65) drop-shadow(0 0 14px rgba(224, 72, 72, 0.45));
+}
+
+.bobby-character.bobby-fx-gold .bobby-portrait {
+  animation: bobbyIdleBreathe 1.4s ease-in-out infinite;
+  filter: brightness(1.08) saturate(1.2) drop-shadow(0 0 18px rgba(235, 178, 56, 0.72));
+}
+
+.bobby-character.bobby-fx-zen .bobby-portrait {
+  animation: bobbyZenFloat 2.4s ease-in-out infinite;
+  filter: brightness(1.06) drop-shadow(0 0 20px rgba(255, 226, 134, 0.78));
+}
+
+.bobby-character.bobby-fx-steam .bobby-portrait {
+  animation: bobbyShake 0.28s linear infinite;
+  filter: sepia(0.32) hue-rotate(-40deg) saturate(1.85) contrast(1.08) drop-shadow(0 0 18px rgba(212, 46, 46, 0.6));
+}
+
+.bobby-character.bobby-fx-divine .bobby-portrait {
+  animation: bobbyZenFloat 2.6s ease-in-out infinite;
+  filter: brightness(1.12) contrast(1.04) drop-shadow(0 0 24px rgba(255, 214, 102, 0.85));
+}
+
+.bobby-character.bobby-fx-birthday .bobby-portrait {
+  animation: bobbySquirm 0.48s ease-in-out 5;
+  filter: saturate(1.22) drop-shadow(0 0 14px rgba(235, 140, 88, 0.5));
+}
+
+.bobby-character.bobby-fx-shocked .bobby-portrait {
+  animation: bobbyShockFreeze 2.2s ease-in-out 1;
+  filter: grayscale(0.88) contrast(1.22) drop-shadow(0 0 12px rgba(72, 132, 198, 0.55));
+}
+
+@keyframes bobbyDiscoDance {
+  0%, 100% { transform: rotate(-3.2deg) scaleY(1.02); }
+  50% { transform: rotate(3.2deg) scaleY(0.97); }
+}
+
+@keyframes bobbySquirm {
+  0%, 100% { transform: rotate(0deg) scale(1); }
+  25% { transform: rotate(-2.5deg) scale(0.98, 1.02); }
+  75% { transform: rotate(2.5deg) scale(1.02, 0.98); }
+}
+
+@keyframes bobbyZenFloat {
+  0%, 100% { transform: translateY(0) scaleY(1); }
+  50% { transform: translateY(-6px) scaleY(1.015); }
+}
+
+@keyframes bobbyShockFreeze {
+  0% { transform: scale(1.06); }
+  12% { transform: translateX(-4px) scale(0.97); }
+  24% { transform: translateX(4px) scale(0.97); }
+  36% { transform: translateX(-2px) scale(0.98); }
+  100% { transform: translateX(0) scale(1); }
+}
+
+@media (max-width: 1120px) {
+  .prank-shelf {
+    flex-wrap: wrap;
+    max-width: 96vw;
+  }
+  .prank-card {
+    width: 108px;
+    min-height: 138px;
+  }
+}
+
 </style>
 </head>
 <body>
@@ -1742,6 +3703,29 @@ body {
       </div>
 
       <div class="home-topbar-actions">
+        <div class="scene-switcher-wrap">
+          <button id="scene-switcher-btn" class="glass-btn" type="button" title="切换教室背景场景" aria-haspopup="true" aria-expanded="false">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+              <circle cx="8.5" cy="8.5" r="1.5"></circle>
+              <polyline points="21 15 16 10 5 21"></polyline>
+            </svg>
+            <span id="scene-switcher-label">晴朗午后</span>
+          </button>
+          <div id="scene-menu" class="scene-menu hidden" role="menu" aria-label="教室场景切换"></div>
+        </div>
+        <button id="sound-toggle-btn" class="glass-btn" type="button" title="切换互动音效">
+          <svg id="sound-icon-on" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+          </svg>
+          <svg id="sound-icon-off" class="hidden" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <line x1="23" y1="9" x2="17" y2="15"></line>
+            <line x1="17" y1="9" x2="23" y2="15"></line>
+          </svg>
+          <span id="sound-toggle-label">音效开</span>
+        </button>
         <span id="home-api-pill" class="mode-pill mode-pill--offline">离线对话模式</span>
         <button id="home-open-settings-btn" class="glass-btn" type="button" title="配置 API 密钥">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -1754,20 +3738,36 @@ body {
     </header>
 
     <!-- 教室场景层：背景 + 站在讲台后的 Bobby（只露上半身，台沿压住他） -->
-    <main class="classroom-scene" aria-label="教室场景">
+    <main id="classroom-scene" class="classroom-scene" data-scene-theme="afternoon" aria-label="教室场景">
       <!-- 全屏 2D 校园教室背景层 -->
-      <div class="classroom-backdrop" aria-hidden="true"></div>
+      <div id="classroom-backdrop" class="classroom-backdrop" aria-hidden="true"></div>
       <div class="classroom-vignette" aria-hidden="true"></div>
 
+      <!-- 黑板上方实时 LED 电子钟 -->
+      <button id="classroom-led-clock" class="classroom-led-clock" type="button" title="教室实时电子钟（点一下看看 Bobby 拖不拖堂）">
+        <span id="clock-hh">16</span><span class="clock-colon">:</span><span id="clock-mm">25</span>
+      </button>
+
+      <!-- 动态黑板粉笔板书层（点击可切换下一板，每 14 秒自动擦写更新） -->
+      <div id="chalkboard-live" class="chalkboard-live" role="button" tabindex="0" title="点击切换黑板数学板书">
+        <div id="chalkboard-svg-host" style="width:100%;height:100%;"></div>
+        <div class="chalkboard-wipe" aria-hidden="true"></div>
+        <span id="chalkboard-badge" class="chalkboard-badge">点击换板书 ↻</span>
+      </div>
+
       <div class="bobby-stage-anchor">
-        <!-- 自适应弹出的长条形对话框（位于 Bobby 头部左侧，不压黑板左侧的高数图像） -->
+        <!-- 紧贴 Bobby 头顶上方的精装对话气泡（下指小尾巴，绝不遮挡左侧动态黑板） -->
         <div id="bobby-speech-bubble" class="speech-bubble" role="status" aria-live="polite">
           <div id="bobby-speech-text" class="speech-text"></div>
           <div class="speech-tail"></div>
         </div>
 
-        <!-- Bobby 漫画立绘（可点击轻互动；鼠标靠近会微微放大） -->
-        <button id="bobby-character-btn" class="bobby-character" type="button" title="点一点 Bobby 互动">
+        <!-- 点击人物后的漂浮小动效层 & 整活专属头饰/光环道具层 -->
+        <div id="bobby-prop-layer" class="bobby-prop-layer" aria-hidden="true"></div>
+        <div id="bobby-fx-layer" class="bobby-fx-layer" aria-hidden="true"></div>
+
+        <!-- Bobby 漫画立绘（可分部位点击互动 & 连点彩蛋；鼠标靠近会微微放大） -->
+        <button id="bobby-character-btn" class="bobby-character" type="button" title="戳一戳 Bobby（头部、粉笔、T恤、书本各有彩蛋！）">
           <img
             src="assets/bobby-figure.png"
             alt="Bobby 老师漫画形象"
@@ -1809,7 +3809,7 @@ body {
       </div>
     </aside>
 
-    <!-- 底部：“伟伟道来”悬停上浮 + 暖雾渐显遮罩 + 七本书立体陈列 -->
+    <!-- 底部居中：“伟伟道来”悬停上浮 + 暖雾渐显遮罩 + 十一本书立体陈列 -->
     <div id="weiwei-dock" class="weiwei-dock">
       <div class="weiwei-gradient-mask" aria-hidden="true"></div>
 
@@ -1820,13 +3820,27 @@ body {
           <span class="weiwei-btn-arrow">→</span>
         </button>
 
-        <!-- 七本《伟伟道来》封面（按钮上浮后从小变大依次渐显） -->
-        <div id="weiwei-books-shelf" class="weiwei-books-shelf" aria-label="七本伟伟道来封面展示">
+        <!-- 十一本《伟伟道来》封面（悬停“伟伟道来”时扇形渐显） -->
+        <div id="weiwei-books-shelf" class="weiwei-books-shelf" aria-label="伟伟道来封面展示">
           <!-- 由 app.js 动态渲染 -->
         </div>
-
-        <!-- 图片显示完全后浮现的引导文案 -->
         <p class="weiwei-tagline">“有嘛不会的，点‘伟伟道来’，我给你娓娓道来。”</p>
+      </div>
+    </div>
+
+    <!-- 独立屏幕上部居中：「课堂整活」悬停向下扇形弹出 8 张完整藏书票互动卡 -->
+    <div id="prank-dock" class="prank-dock">
+      <div class="prank-gradient-mask" aria-hidden="true"></div>
+
+      <div class="prank-dock-inner">
+        <button id="prank-toggle-btn" class="prank-entry-btn" type="button" aria-expanded="false" title="鼠标悬停或点击展开 8 项 Bobby 课堂整活">
+          <span class="prank-btn-tag">8项整活</span>
+          <span class="prank-btn-title">课堂整活</span>
+          <span class="prank-btn-chevron">▼</span>
+        </button>
+
+        <div id="prank-shelf" class="prank-shelf" aria-label="Bobby 课堂互动整活扇形卡片"></div>
+        <p class="prank-tagline">“这帮小兔崽子，下课就知道拿老师整活——抽一张看看我啥反应？”</p>
       </div>
     </div>
   </section>
@@ -1836,79 +3850,140 @@ body {
        ========================================================= -->
   <section id="chat-view" class="view" aria-label="伟伟道来 AI 答疑窗口">
     <div id="chat-shell" class="chat-shell">
-      <!-- 顶部导航栏 -->
-      <header class="chat-header">
-        <div class="chat-header-left">
-          <button id="back-home-btn" class="back-btn" type="button">
-            <span>←</span>
-            <span>回教室</span>
+      <!-- 左侧：历史会话边栏（AI 自动生成标题，支持切换/重命名/删除） -->
+      <aside id="chat-sidebar" class="chat-sidebar" aria-label="历史会话列表">
+        <div class="chat-sidebar-header">
+          <div class="chat-sidebar-title">
+            <span>历史会话</span>
+            <span id="session-count-badge" class="session-count-badge">1</span>
+          </div>
+          <button id="new-session-btn" class="sidebar-new-btn" type="button" title="开启新的空白会话窗口">
+            <span>+</span>
+            <span>新对话</span>
           </button>
-          <div class="chat-title-group">
-            <img src="assets/bobby-avatar.png" alt="Bobby" class="chat-header-avatar" />
-            <div>
-              <h1>Bobby · 伟伟道来</h1>
-              <div class="chat-subtitle-row">
-                <span id="chat-mode-badge" class="mode-pill mode-pill--offline">离线对话模式</span>
+        </div>
+        <div id="session-list" class="session-list" role="list"></div>
+        <div class="chat-sidebar-footer">
+          会话仅保存在本机浏览器 · AI 自动起标题
+        </div>
+      </aside>
+      <div id="chat-sidebar-backdrop" class="chat-sidebar-backdrop" aria-hidden="true"></div>
+
+      <!-- 右侧：主聊天区 -->
+      <div class="chat-main">
+        <!-- 顶部导航栏 -->
+        <header class="chat-header">
+          <div class="chat-header-left">
+            <button id="toggle-sidebar-btn" class="sidebar-toggle-btn" type="button" title="展开/收起历史会话边栏" aria-label="展开或收起历史会话边栏">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="3" width="18" height="18" rx="2"></rect>
+                <line x1="9" y1="3" x2="9" y2="21"></line>
+              </svg>
+            </button>
+            <button id="back-home-btn" class="back-btn" type="button">
+              <span>←</span>
+              <span>回教室</span>
+            </button>
+            <div class="chat-title-group">
+              <img src="assets/bobby-avatar.png" alt="Bobby" class="chat-header-avatar" />
+              <div>
+                <h1 id="chat-session-heading">Bobby · 伟伟道来</h1>
+                <div class="chat-subtitle-row">
+                  <span id="chat-mode-badge" class="mode-pill mode-pill--offline">离线对话模式</span>
+                </div>
               </div>
             </div>
           </div>
-        </div>
 
-        <div class="chat-header-right">
-          <button id="clear-chat-btn" class="subtle-btn" type="button" title="清空历史记录">
-            清空记录
-          </button>
-          <button id="open-api-modal-btn" class="primary-btn primary-btn--sm" type="button">
-            API 设置
-          </button>
-        </div>
-      </header>
+          <div class="chat-header-right">
+            <div id="chat-mini-status" class="chat-mini-status" title="Bobby 当前情绪状态（在教室首页投喂可实时影响答疑语气）"></div>
+            <button id="clear-chat-btn" class="subtle-btn" type="button" title="清空当前窗口的聊天记录">
+              清空本窗
+            </button>
+            <button id="open-api-modal-btn" class="primary-btn primary-btn--sm" type="button">
+              API 设置
+            </button>
+          </div>
+        </header>
 
-      <!-- 微信风格消息流 -->
-      <div id="chat-messages" class="chat-messages" role="log" aria-live="polite"></div>
+        <!-- 微信风格消息流 -->
+        <div id="chat-messages" class="chat-messages" role="log" aria-live="polite"></div>
 
-      <!-- 底部输入区 -->
-      <footer class="chat-composer-area">
-        <!-- 思考计时提示 -->
-        <div id="thinking-bar" class="thinking-bar hidden">
-          <span class="thinking-dot"></span>
-          <span id="thinking-text">得，我这儿都纳磨0秒了……</span>
-        </div>
+        <!-- 底部输入区 -->
+        <footer class="chat-composer-area">
+          <!-- 思考计时提示 -->
+          <div id="thinking-bar" class="thinking-bar hidden">
+            <span class="thinking-dot"></span>
+            <span id="thinking-text">得，我这儿都纳磨0秒了……</span>
+          </div>
 
-        <!-- 快捷示例提问（横向滚动） -->
-        <div class="quick-prompts-wrap">
-          <button id="quick-prompts-left" class="quick-scroll-btn" type="button" aria-label="向左看" title="向左看">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
-          </button>
-          <div id="quick-prompts-bar" class="quick-prompts-bar"></div>
-          <button id="quick-prompts-right" class="quick-scroll-btn" type="button" aria-label="向右看" title="向右看">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg>
-          </button>
-        </div>
+          <!-- 快捷示例提问（横向滚动） -->
+          <div class="quick-prompts-wrap">
+            <button id="quick-prompts-left" class="quick-scroll-btn" type="button" aria-label="向左看" title="向左看">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
+            </button>
+            <div id="quick-prompts-bar" class="quick-prompts-bar"></div>
+            <button id="quick-prompts-right" class="quick-scroll-btn" type="button" aria-label="向右看" title="向右看">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg>
+            </button>
+          </div>
 
-        <!-- 纯文字输入框 + 右下角 ↑ 提交按钮（生成中变成红色停止键） -->
-        <div class="composer-box">
-          <textarea
-            id="chat-input"
-            class="chat-input"
-            rows="2"
-            placeholder="输入你的微积分、线性代数问题，或随便和 Bobby 唠两句……（Enter 发送，Shift+Enter 换行）"
-          ></textarea>
-          <button id="send-msg-btn" class="send-btn" type="button" aria-label="发送消息" title="发送（Enter）">
-            <svg class="send-icon send-icon--arrow" viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M12 19V5M5.5 11.5L12 5l6.5 6.5" />
-            </svg>
-            <svg class="send-icon send-icon--stop" viewBox="0 0 24 24" aria-hidden="true">
-              <rect x="7" y="7" width="10" height="10" rx="1.6" />
-            </svg>
-          </button>
-        </div>
+          <!-- 提问模式二选一开关：左边“继续追问”，右边“开启新问题” -->
+          <div class="ask-mode-bar">
+            <div id="ask-mode-switch" class="ask-mode-switch" role="group" aria-label="选择提问模式">
+              <button
+                id="ask-mode-followup-btn"
+                class="ask-mode-option"
+                type="button"
+                data-mode="followup"
+                aria-pressed="false"
+              >
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+                </svg>
+                <span>继续追问</span>
+              </button>
+              <button
+                id="ask-mode-new-btn"
+                class="ask-mode-option"
+                type="button"
+                data-mode="new"
+                aria-pressed="false"
+              >
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <line x1="12" y1="5" x2="12" y2="19"></line>
+                  <line x1="5" y1="12" x2="19" y2="12"></line>
+                </svg>
+                <span>开启新问题</span>
+              </button>
+            </div>
+            <span id="ask-mode-hint" class="ask-mode-hint">当前为新窗口，将开启新问题</span>
+          </div>
 
-        <!-- 最底端：实时 API 调用次数和 Token 用量 -->
-        <div id="usage-stats-bar" class="usage-stats-bar">
-          API 调用：0 次 · Token 用量：0（输入 0 / 输出 0） · 当前：离线对话模式
-        </div>
-      </footer>
+          <!-- 纯文字输入框 + 右下角 ↑ 提交按钮（生成中变成红色停止键） -->
+          <div class="composer-box">
+            <textarea
+              id="chat-input"
+              class="chat-input"
+              rows="2"
+              placeholder="输入你的微积分、线性代数问题，或随便和 Bobby 唠两句……（Enter 发送，Shift+Enter 换行）"
+            ></textarea>
+            <button id="send-msg-btn" class="send-btn" type="button" aria-label="发送消息" title="发送（Enter）">
+              <svg class="send-icon send-icon--arrow" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 19V5M5.5 11.5L12 5l6.5 6.5" />
+              </svg>
+              <svg class="send-icon send-icon--stop" viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="7" y="7" width="10" height="10" rx="1.6" />
+              </svg>
+            </button>
+          </div>
+
+          <!-- 最底端：实时 API 调用次数和 Token 用量 -->
+          <div id="usage-stats-bar" class="usage-stats-bar">
+            API 调用：0 次 · Token 用量：0（输入 0 / 输出 0） · 当前：离线对话模式
+          </div>
+        </footer>
+      </div>
     </div>
   </section>
 
@@ -2152,7 +4227,93 @@ window.BobbyConfig = {
     delta: { mood: -1, energy: 1 }
   },
 
-  // 5. 预留扩展：点击 Bobby 漫画立绘的轻量互动文案（后续可继续扩充）
+  // 5. 深圳中学泥岗校区实景还原场景 + 点击 Bobby 多维互动语料库
+  SCENES: [
+    {
+      id: "nigang-day",
+      label: "深中泥岗 · 晴朗教室",
+      desc: "红砖连廊窗景 · 现代纳米黑板",
+      image: "assets/scene-nigang-day.png",
+      theme: "morning",
+      layout: {
+        "--board-left": "39.8%",
+        "--board-top": "37.2%",
+        "--board-width": "19.2%",
+        "--board-height": "20.0%",
+        "--podium-left": "61.2%",
+        "--podium-bottom": "42.5%",
+        "--podium-height": "23.6%",
+        "--clock-left": "59.3%",
+        "--clock-top": "30.8%",
+        "--clock-width": "6.1%",
+        "--clock-height": "4.8%",
+        "--clock-display": "flex"
+      }
+    },
+    {
+      id: "nigang-night",
+      label: "深中泥岗 · 晚自习",
+      desc: "星夜红砖楼 · 暖灯教室",
+      image: "assets/scene-nigang-night.png",
+      theme: "night",
+      layout: {
+        "--board-left": "37.2%",
+        "--board-top": "39.8%",
+        "--board-width": "22.6%",
+        "--board-height": "24.8%",
+        "--podium-left": "66.1%",
+        "--podium-bottom": "33.5%",
+        "--podium-height": "28.8%",
+        "--clock-left": "60.4%",
+        "--clock-top": "30.0%",
+        "--clock-width": "6.8%",
+        "--clock-height": "5.2%",
+        "--clock-display": "flex"
+      }
+    },
+    {
+      id: "nigang-courtyard",
+      label: "深中泥岗 · 钟楼连廊",
+      desc: "红砖灰瓦拱廊 · 户外研讨",
+      image: "assets/scene-nigang-courtyard.png",
+      theme: "afternoon",
+      layout: {
+        "--board-left": "47.6%",
+        "--board-top": "44.8%",
+        "--board-width": "18.8%",
+        "--board-height": "22.5%",
+        "--podium-left": "67.2%",
+        "--podium-bottom": "27.6%",
+        "--podium-height": "28.5%",
+        "--clock-display": "none"
+      }
+    },
+    {
+      id: "classic",
+      label: "经典原版教室",
+      desc: "最初的教室记忆",
+      image: "assets/scene-bg.png",
+      theme: "classic",
+      layout: {
+        "--podium-left": "63.5254%",
+        "--podium-bottom": "41.233%",
+        "--podium-height": "28.646%",
+        "--clock-left": "54.82%",
+        "--clock-top": "21.08%",
+        "--clock-width": "4.55%",
+        "--clock-height": "4.15%",
+        "--clock-display": "flex"
+      }
+    },
+    {
+      id: "auto",
+      label: "随时间自动",
+      desc: "日间/晚自习自动切换",
+      image: null,
+      theme: "auto"
+    }
+  ],
+
   PET_CLICK_LINES: [
     "别光戳我啊，作业写完了吗？写不完晚上补习班见。",
     "干嘛呢干嘛呢，讲台上认真听讲！",
@@ -2163,7 +4324,274 @@ window.BobbyConfig = {
     "想当年我在清华，这种题闭着眼都能算，你们还在这儿卡着。",
     "我在这儿站一上午了，怎么着也得给我来瓶元气森林吧？我控糖，就喝一口。",
     "别闹，我正琢磨昨晚那把麻将呢——马尔科夫链一算，我又是个必输的命。",
-    "您瞧瞧您瞧瞧，戳我还不如把这道极限自个儿算一遍。"
+    "您瞧瞧您瞧瞧，戳我还不如把这道极限自个儿算一遍。",
+    "昨儿打麻将又输两百……天天输两百，这概率分布绝对有问题！",
+    "谁把我班里电脑桌面又换成知乎翻出来的丑照了？这又是谁拍的啊~",
+    "上回用 Classin，那帮小兔崽子整了个 ClassOut，连着六次给我跳《Never Gonna Give You Up》！",
+    "往“小Bobby远端养殖场”发了个 200 大红包，手速快自个儿抢了手气最佳——嘿，怎么了嘛！",
+    "听说有人跑北京天文馆门口给我摆牌子“深圳中学赵志伟征婚啦”？今晚每人加一张卷子！",
+    "小测前课代表敲木鱼，我拿过来试了两下挺上瘾——“这谁的？嘿~现在是我的了！”",
+    "过生日被一帮小出生架到大食堂唱生日歌，我脚趾头当场抠穿地心……",
+    "我都佛系了，以前骂人能骂一节课不带重样，现在还得酝酿情绪。",
+    "真正的看不起不是骂你，是根本不管你了，这可不是好现象~",
+    "我从未水课啊！每天都在讲课，要是天天让你们上自习，像什么话？欸~没别的意思啊！",
+    "高三 12 点 15 下课，我回回都讲到 12 点 40~ 拖堂押中四校联考原题你们都做不出来！",
+    "寒假别去外头找补习班了，导数跟着我好好学就行了~ 不然这钱还不如给我！",
+    "这数列题不可能错选，只可能少选~ 谁错选了，期末回来两节课，虐待你绝对够了！",
+    "考前拿我照片烧香求逢考必过？有那工夫不如把泰勒展开背利索了！",
+    "6 月 6 号给你讲高考原题，6 月 7 号你都做不对，菜就多练！",
+    "分不高说明考试策略没到位~ 下次复数题再错我可真不客气了！",
+    "可别忘了，我当年还是清华大学马克思主义研究会副会长，政治觉悟高着呢。"
+  ],
+
+  PET_CLICK_BY_STATE: {
+    lowEnergy: [
+      "别睡~ 你困我也困，昨晚打麻将两点才睡……之前高三 10 点多的课我都睡到 9 点 45。",
+      "学校排课真不好，别的理重都是下午数学课，就我们是第一节课，都困死了~",
+      "感冒了照样炫元气森林，一节课一瓶，连堂课再开新的……缓口气，甭戳了。"
+    ],
+    highMood: [
+      "好棒呀~ 太厉害了~ 我就是要鼓励式教学~（别得意，回头把卷子写了！）",
+      "今儿心情倍儿好，问嘛我都乐意讲——先声明，不许拿弱智 er 题敷衍我！",
+      "嚯，算你有点眼力见儿，今儿这课咱争取早两分钟放你们吃饭去。"
+    ],
+    lowPatience: [
+      "上帝把智慧撒满了人间，偏给您了打了把伞。",
+      "建议学学人家天线宝宝，脑袋上装个天线，时刻清晰一下自己的定位。",
+      "您这辈子甭吃素了，人本身就够菜的了。",
+      "装 GPS 了嘛？自个儿定位清楚嘛？快去看题！",
+      "是金子总得发光，您了这玻璃碴子老反光。"
+    ]
+  },
+
+  PET_CLICK_ZONES: {
+    head: [
+      "别戳我眼镜啊，刚擦干净！……不是，你们又从哪找的我的丑照当桌面呀~",
+      "戳我脑门儿干嘛？您以为戳两下清华的数学功底就能传您脑子里啦？",
+      "有人问我“老师还没女朋友，怎么不算年轻老师”——今晚给他加一张卷子！",
+      "天冷没人暖被子？我要人暖被子干嘛！……行吧，可以用热水袋~"
+    ],
+    chalk: [
+      "粉笔掉了！低头一瞅值日生是自己课代表，我上去又多踩两脚——台下全喊“好没素质~”",
+      "笔拿起来，别光看我拿粉笔！这破导还求不出来？自个儿动手算算！",
+      "来，往这儿瞅！这题不用空间向量你就被筛选了，求了 M 点坐标你又被筛选一次！"
+    ],
+    shirt: [
+      "瞅见我胸口这行字没？“你完全不学数学的吗 / Don't you ever study math?”——说的就是你！",
+      "盯我 T 恤干嘛，买同款可不能让你高数及格！先去把《考前必读》复数那章背了。",
+      "复数题要是错了就枪毙，你看这帮人——大题宁愿不做，都要反复查复数题！"
+    ],
+    book: [
+      "翻书！这之前讲过的呀——《伟伟道来》翻烂了都记不住，唉，教育的本质就是重复。",
+      "《伟伟道来》前七本是我一笔一笔编的，后头 8 到 11 册大学高数线代是这帮小兔崽子恶搞加上去的！",
+      "《考前必读》里我亲手写的：错复数题我剁了你！……会了吗？最好是吧~"
+    ]
+  },
+
+  PET_CLICK_COMBO: {
+    mid: [
+      "嘿！还戳上瘾了是吧？当我是课代表的木鱼呢？",
+      "跟人沾边儿的事儿，您那是样样不干啊——快停手看黑板！",
+      "您了是阿基米德的后人吧，整天就知道抬杠戳老师！",
+      "眼睛是心灵的窗户，我觉得你窗户该擦擦了，黑板上题不看光戳我！"
+    ],
+    high: [
+      "诶~ 气笑了！我已经没什么能说的了……（耐心 -1）",
+      "不说脏话挑战彻底失败！这不典型的 M 吗？作业再加一套卷子！（耐心 -1）",
+      "我说怎么不下雨了，好嘛，原来是您了把我给整无语了！（耐心 -1）",
+      "如果有哪句话伤害到你了，请告诉我，我再说一遍——赶紧做题去！（耐心 -1）"
+    ]
+  },
+
+  // 5.5 底部「课堂整活」隐藏可展开互动栏目（深度取材自 Bobby 二三事语料库）
+  INTERACT_EVENTS: [
+    {
+      id: "classout_prank",
+      icon: "🎵",
+      title: "偷装 ClassOut",
+      tag: "50% 摇人",
+      desc: "把上课软件换成 ClassOut，赌一半概率跳神曲",
+      run() {
+        const rickrolled = Math.random() < 0.55;
+        if (rickrolled) {
+          return {
+            text: "♪ Never Gonna Give You Up~ ……不儿！又被 ClassOut 骗了？！这都第六次了！台下别笑了，谁装的自己站后头听课去！",
+            delta: { patience: -1, mood: 1 },
+            anim: "bobby-shake",
+            fx: "🎵 Rickroll!",
+            fxVariant: "warn",
+            isWarning: true,
+            sound: "combo"
+          };
+        }
+        return {
+          text: "哼，这回真把 Classin 打开了！想拿 ClassOut 耍我？门儿都没有！赶紧看屏幕记笔记。",
+          delta: { mood: 1 },
+          anim: "bobby-nod",
+          fx: "✓ 识破!",
+          fxVariant: "gold",
+          isHappy: true,
+          sound: "feed"
+        };
+      }
+    },
+    {
+      id: "ugly_wallpaper",
+      icon: "💻",
+      title: "换桌面丑照",
+      tag: "整蛊",
+      desc: "把教室电脑壁纸换成知乎翻出来的 Bobby 丑照",
+      run() {
+        return {
+          text: "……这啥呀？不是，你们从哪儿找的图呀~ 这又是谁拍的啊？！赶紧给我换回去，不然今晚全班多加一套导数压轴卷！",
+          delta: { mood: -1, patience: -1 },
+          anim: "bobby-shake",
+          fx: "📸 社死!",
+          fxVariant: "warn",
+          isWarning: true,
+          sound: "combo"
+        };
+      }
+    },
+    {
+      id: "red_packet",
+      icon: "🧧",
+      title: "群里蹲大红包",
+      tag: "养殖场",
+      desc: "去「小Bobby远端养殖场」抢 200 元大红包",
+      run() {
+        const lucky = Math.random() < 0.25;
+        if (lucky) {
+          return {
+            text: "嚯，你手速居然抢到 0.01 元了？不过您瞧瞧手气最佳——还是我自个儿！这叫肥水不流外人田。",
+            delta: { mood: 1, energy: 1 },
+            anim: "bobby-bounce",
+            fx: "🧧 +0.01",
+            fxVariant: "gold",
+            isHappy: true,
+            sound: "feed"
+          };
+        }
+        return {
+          text: "【手慢无】哈哈哈哈！200 大红包发完秒抢，手气最佳依然是我自个儿！菜就多练，抢红包也得讲策略~",
+          delta: { mood: 1 },
+          anim: "bobby-bounce",
+          fx: "🧧 手慢无",
+          fxVariant: "gold",
+          isHappy: true,
+          sound: "feed"
+        };
+      }
+    },
+    {
+      id: "wooden_fish",
+      icon: "🪵",
+      title: "敲课代表木鱼",
+      tag: "功德+1",
+      desc: "小测前敲木鱼求不挂科，看 Bobby 啥反应",
+      run() {
+        return {
+          text: "咚、咚、咚……哟，这玩意儿敲着还挺上瘾哈！这谁的木鱼？——嘿~ 现在是我的了！（台下齐喊：好没素质——）",
+          delta: { mood: 1, inspiration: 1 },
+          anim: "bobby-nod",
+          fx: "🪵 功德+1",
+          fxVariant: "gold",
+          isHappy: true,
+          sound: "poke"
+        };
+      }
+    },
+    {
+      id: "no_swear_challenge",
+      icon: "🤐",
+      title: "不说脏话挑战",
+      tag: "高危",
+      desc: "请 Bobby 挑战整节课文明用语，顺便汇报错题",
+      run() {
+        return {
+          text: "行，今儿我绝对文明！……啥？第一题集合错了？第二题复数也错了？！……（深吸一口气）这不典型的 M 吗？！",
+          delta: { patience: -1, inspiration: 1 },
+          anim: "bobby-shake",
+          fx: "💢 破功!",
+          fxVariant: "warn",
+          isWarning: true,
+          sound: "combo"
+        };
+      }
+    },
+    {
+      id: "burn_incense",
+      icon: "🕯️",
+      title: "考前烧香求过",
+      tag: "抽签",
+      desc: "掏出 Bobby 照片虔诚上香，抽一支考前数学签",
+      run() {
+        const fortunes = [
+          {
+            text: "【上上签 · 逢考必过】行吧，看你这么虔诚，今儿给你开个光！记住：选填复数别算错，大题泰勒直接秒！",
+            fx: "✨ 上上签",
+            isHappy: true
+          },
+          {
+            text: "【中平签 · 稳住别浪】香我收了，但分不高说明考试策略没到位~ 把《伟伟道来》错题本再翻一遍保平安！",
+            fx: "📜 中平签",
+            isHappy: false
+          },
+          {
+            text: "【筛选警告签】光烧香不动笔，6 月 6 号给你讲原题 6 月 7 号你都做不对！赶紧去把洛必达条件背三遍！",
+            fx: "⚠️ 警告签",
+            isWarning: true
+          }
+        ];
+        const f = fortunes[Math.floor(Math.random() * fortunes.length)];
+        return {
+          text: f.text,
+          delta: { inspiration: 1, mood: 1 },
+          anim: "bobby-nod",
+          fx: f.fx,
+          fxVariant: f.isWarning ? "warn" : "gold",
+          isHappy: f.isHappy,
+          isWarning: f.isWarning,
+          sound: "feed"
+        };
+      }
+    },
+    {
+      id: "canteen_birthday",
+      icon: "🎂",
+      title: "食堂唱生日歌",
+      tag: "社死",
+      desc: "联合全班把 Bobby 架到大食堂齐唱生日快乐",
+      run() {
+        return {
+          text: "停停停！别唱了！全食堂都瞅这儿呢，我脚趾头已经抠穿泥岗校区地心了……得得得，晚上请你们喝无糖元气森林行了吧！",
+          delta: { mood: 2, patience: -1 },
+          anim: "bobby-shake",
+          fx: "🎂 脚趾抠地",
+          fxVariant: "gold",
+          isHappy: true,
+          sound: "feed"
+        };
+      }
+    },
+    {
+      id: "faster_solution",
+      icon: "⚡",
+      title: "秀更快神解法",
+      tag: "反杀",
+      desc: "举手打断：“老师，我这有个更快的解法！”",
+      run() {
+        return {
+          text: "啊？……哦。……哦~ ……哦——！行啊，这步居然比我的还快两行！好嘛，今天轮到“Bobby 被筛选了”！奖励你上黑板给全班讲一遍！",
+          delta: { inspiration: 2, mood: 1 },
+          anim: "bobby-write",
+          fx: "⚡ 被筛选了!",
+          fxVariant: "gold",
+          isHappy: true,
+          sound: "feed"
+        };
+      }
+    }
   ],
 
   // 6. 底部“伟伟道来”上浮展示的 11 本书封面（扇形陈列，图源 Pictures/Book1-11）
@@ -2843,13 +5271,18 @@ window.BobbyStorage = (function () {
     API_MODEL: "bobby_api_model",
     API_THINKING: "bobby_api_thinking",
     CHAT_HISTORY: "bobby_chat_history",
+    CHAT_SESSIONS: "bobby_chat_sessions",
+    ACTIVE_SESSION_ID: "bobby_active_session_id",
+    SCENE_ID: "bobby_scene_id",
+    SOUND_ENABLED: "bobby_sound_enabled",
     STATE: "bobby_state",
     FEED_LOG: "bobby_feed_log",
     LAST_VISIT: "bobby_last_visit",
     USAGE_STATS: "bobby_usage_stats"
   };
 
-  const MAX_HISTORY_MESSAGES = 40; // 保留最近 20 轮（user + assistant）
+  const MAX_HISTORY_MESSAGES = 40; // 单会话保留最近 20 轮（user + assistant）
+  const MAX_SESSIONS = 50;         // 最多保存 50 条历史会话
   const MAX_FEED_LOG = 50;
 
   function safeParse(raw, fallback) {
@@ -3007,20 +5440,202 @@ window.BobbyStorage = (function () {
     localStorage.removeItem(KEYS.API_KEY);
   }
 
-  // ---------- 对话历史 ----------
-  function getChatHistory() {
-    const list = safeParse(localStorage.getItem(KEYS.CHAT_HISTORY), []);
-    return Array.isArray(list) ? list : [];
+  // ---------- 多会话历史管理（兼容迁移旧单会话记录） ----------
+  function makeSessionId() {
+    return `sess_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
   }
 
-  function saveChatHistory(messages) {
-    const trimmed = messages.slice(-MAX_HISTORY_MESSAGES);
-    localStorage.setItem(KEYS.CHAT_HISTORY, JSON.stringify(trimmed));
+  function makeFallbackTitle(text) {
+    const cleaned = String(text || "")
+      .replace(/\$+/g, "")
+      .replace(/\\(frac|lim|int|sum|left|right|cdot|times|mathrm|mathbf|det|sin|cos|tan|ln|log)/g, "$1")
+      .replace(/[{}]/g, "")
+      .replace(/\s+/g, " ")
+      .trim();
+    if (!cleaned) return "新对话";
+    return cleaned.length > 16 ? `${cleaned.slice(0, 15)}…` : cleaned;
+  }
+
+  function getSessions() {
+    let list = safeParse(localStorage.getItem(KEYS.CHAT_SESSIONS), null);
+    if (!Array.isArray(list)) {
+      list = [];
+      // 兼容迁移旧版 bobby_chat_history
+      const legacy = safeParse(localStorage.getItem(KEYS.CHAT_HISTORY), []);
+      if (Array.isArray(legacy) && legacy.length > 0) {
+        const firstUser = legacy.find((m) => m.role === "user");
+        const migrated = {
+          id: makeSessionId(),
+          title: makeFallbackTitle(firstUser ? firstUser.content : "历史答疑记录"),
+          titleGenerated: true,
+          createdAt: Date.now() - 1000,
+          updatedAt: Date.now(),
+          messages: legacy.slice(-MAX_HISTORY_MESSAGES)
+        };
+        list.push(migrated);
+        localStorage.setItem(KEYS.CHAT_SESSIONS, JSON.stringify(list));
+        localStorage.setItem(KEYS.ACTIVE_SESSION_ID, migrated.id);
+      }
+    }
+    return list.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+  }
+
+  function saveSessions(sessions) {
+    const trimmed = (sessions || [])
+      .slice(0, MAX_SESSIONS)
+      .map((s) => ({
+        ...s,
+        messages: Array.isArray(s.messages) ? s.messages.slice(-MAX_HISTORY_MESSAGES) : []
+      }));
+    localStorage.setItem(KEYS.CHAT_SESSIONS, JSON.stringify(trimmed));
     return trimmed;
   }
 
+  function getActiveSessionId() {
+    const saved = localStorage.getItem(KEYS.ACTIVE_SESSION_ID);
+    const sessions = getSessions();
+    if (saved && sessions.some((s) => s.id === saved)) {
+      return saved;
+    }
+    if (sessions.length > 0) {
+      localStorage.setItem(KEYS.ACTIVE_SESSION_ID, sessions[0].id);
+      return sessions[0].id;
+    }
+    const created = createSession();
+    return created.id;
+  }
+
+  function setActiveSessionId(id) {
+    if (id) {
+      localStorage.setItem(KEYS.ACTIVE_SESSION_ID, id);
+    }
+  }
+
+  function getSession(id) {
+    const sessions = getSessions();
+    return sessions.find((s) => s.id === id) || null;
+  }
+
+  function createSession({ title = "新对话" } = {}) {
+    const sessions = getSessions();
+    const now = Date.now();
+    const sess = {
+      id: makeSessionId(),
+      title,
+      titleGenerated: false,
+      createdAt: now,
+      updatedAt: now,
+      messages: []
+    };
+    sessions.unshift(sess);
+    saveSessions(sessions);
+    setActiveSessionId(sess.id);
+    return sess;
+  }
+
+  function updateSessionMessages(id, messages) {
+    const sessions = getSessions();
+    const idx = sessions.findIndex((s) => s.id === id);
+    const trimmedMsgs = (messages || []).slice(-MAX_HISTORY_MESSAGES);
+    if (idx === -1) {
+      const now = Date.now();
+      const firstUser = trimmedMsgs.find((m) => m.role === "user");
+      const created = {
+        id: id || makeSessionId(),
+        title: makeFallbackTitle(firstUser ? firstUser.content : "新对话"),
+        titleGenerated: false,
+        createdAt: now,
+        updatedAt: now,
+        messages: trimmedMsgs
+      };
+      sessions.unshift(created);
+      saveSessions(sessions);
+      setActiveSessionId(created.id);
+      return created;
+    }
+    const target = sessions[idx];
+    target.messages = trimmedMsgs;
+    target.updatedAt = Date.now();
+    if (!target.titleGenerated && target.title === "新对话") {
+      const firstUser = trimmedMsgs.find((m) => m.role === "user");
+      if (firstUser) {
+        target.title = makeFallbackTitle(firstUser.content);
+      }
+    }
+    sessions.splice(idx, 1);
+    sessions.unshift(target);
+    saveSessions(sessions);
+    return target;
+  }
+
+  function updateSessionTitle(id, title, { generated = true } = {}) {
+    const cleanTitle = String(title || "").trim();
+    if (!cleanTitle) return null;
+    const sessions = getSessions();
+    const target = sessions.find((s) => s.id === id);
+    if (!target) return null;
+    target.title = cleanTitle.slice(0, 24);
+    target.titleGenerated = generated;
+    saveSessions(sessions);
+    return target;
+  }
+
+  function deleteSession(id) {
+    let sessions = getSessions().filter((s) => s.id !== id);
+    saveSessions(sessions);
+    const activeId = localStorage.getItem(KEYS.ACTIVE_SESSION_ID);
+    if (activeId === id || !sessions.some((s) => s.id === activeId)) {
+      if (sessions.length > 0) {
+        setActiveSessionId(sessions[0].id);
+        return sessions[0];
+      }
+      return createSession();
+    }
+    return getSession(activeId);
+  }
+
+  // 兼容旧单会话接口（默认指向当前活动会话）
+  function getChatHistory() {
+    const active = getSession(getActiveSessionId());
+    return active && Array.isArray(active.messages) ? active.messages : [];
+  }
+
+  function saveChatHistory(messages) {
+    const updated = updateSessionMessages(getActiveSessionId(), messages);
+    return updated ? updated.messages : [];
+  }
+
   function clearChatHistory() {
-    localStorage.removeItem(KEYS.CHAT_HISTORY);
+    const id = getActiveSessionId();
+    const sessions = getSessions();
+    const target = sessions.find((s) => s.id === id);
+    if (target) {
+      target.messages = [];
+      target.title = "新对话";
+      target.titleGenerated = false;
+      target.updatedAt = Date.now();
+      saveSessions(sessions);
+    }
+  }
+
+  // ---------- 场景与音效偏好 ----------
+  function getScenePreference() {
+    const saved = localStorage.getItem(KEYS.SCENE_ID);
+    const valid = ["nigang-day", "nigang-night", "nigang-courtyard", "classic", "auto"];
+    return valid.includes(saved) ? saved : "nigang-day";
+  }
+
+  function setScenePreference(sceneId) {
+    localStorage.setItem(KEYS.SCENE_ID, sceneId || "nigang-day");
+  }
+
+  function getSoundEnabled() {
+    const raw = localStorage.getItem(KEYS.SOUND_ENABLED);
+    return raw === null ? true : raw === "true";
+  }
+
+  function setSoundEnabled(enabled) {
+    localStorage.setItem(KEYS.SOUND_ENABLED, enabled ? "true" : "false");
   }
 
   // ---------- API 调用与 Token 用量统计 ----------
@@ -3061,6 +5676,19 @@ window.BobbyStorage = (function () {
     getChatHistory,
     saveChatHistory,
     clearChatHistory,
+    getSessions,
+    getActiveSessionId,
+    setActiveSessionId,
+    getSession,
+    createSession,
+    updateSessionMessages,
+    updateSessionTitle,
+    deleteSession,
+    makeFallbackTitle,
+    getScenePreference,
+    setScenePreference,
+    getSoundEnabled,
+    setSoundEnabled,
     getUsageStats,
     recordUsage
   };
@@ -3350,15 +5978,19 @@ window.BobbyChatEngine = (function () {
   }
 
   // ---------- 构造 System Prompt ----------
-  function buildSystemPrompt(state) {
+  function buildSystemPrompt(state, askMode = "new") {
     const base = window.BobbyConfig.SYSTEM_PROMPT_BASE;
     const summary = window.BobbyStorage.buildStateSummaryText(state);
-    return `${base}\n\n【当前状态摘要】\n${summary}\n\n【当前模式】\n伟伟道来 · 大学数学答疑与日常互动`;
+    const modeNote =
+      askMode === "followup"
+        ? "伟伟道来 · 继续追问（承接上文思路推进，不必硬套新经历）"
+        : "伟伟道来 · 开启新问题（新题开场，可按规则随手带一条「Bobby二三事」与高情商开场）";
+    return `${base}\n\n【当前状态摘要】\n${summary}\n\n【当前模式】\n${modeNote}`;
   }
 
   // ---------- 在线流式 API 调用（DeepSeek / Claude） ----------
-  async function streamOnlineReply({ apiConfig, history, userText, state, onChunk, signal }) {
-    const systemPrompt = buildSystemPrompt(state);
+  async function streamOnlineReply({ apiConfig, history, userText, state, askMode = "new", onChunk, signal }) {
+    const systemPrompt = buildSystemPrompt(state, askMode);
     const cleanHistory = history
       .filter((m) => m.role === "user" || m.role === "assistant")
       .slice(-20)
@@ -3538,11 +6170,191 @@ window.BobbyChatEngine = (function () {
     };
   }
 
+  // ---------- AI 自动生成简洁会话标题 ----------
+  function makeOfflineSmartTitle(userText) {
+    const t = String(userText || "").trim();
+    const presets = [
+      [/洛必达|l'?hospital/i, "洛必达法则答疑"],
+      [/分部积分|反对幂指三/i, "分部积分与选 u 技巧"],
+      [/泰勒|麦克劳林|taylor/i, "泰勒展开公式应用"],
+      [/等价无穷小/i, "等价无穷小替换易错点"],
+      [/特征值|特征向量|eigen/i, "特征值与特征向量直觉"],
+      [/行列式|降阶/i, "行列式与降阶公式"],
+      [/矩阵|线性无关|秩/i, "矩阵与线性空间概念"],
+      [/麻将|马尔科夫|马尔可夫/i, "麻将与马尔科夫链"],
+      [/煎饼|天津/i, "天津煎饼果子唠嗑"],
+      [/减肥|控糖|胖/i, "Bobby 的减肥控糖日常"],
+      [/结婚|多大|年龄|对象/i, "打听 Bobby 的年龄与婚恋"],
+      [/伟伟道来/i, "关于《伟伟道来》讲义"]
+    ];
+    for (const [re, label] of presets) {
+      if (re.test(t)) return label;
+    }
+    return window.BobbyStorage.makeFallbackTitle(t);
+  }
+
+  async function generateSessionTitle({ apiConfig, userText, assistantReply }) {
+    if (!apiConfig || !apiConfig.isConfigured) {
+      return { title: makeOfflineSmartTitle(userText), usage: null };
+    }
+
+    const promptSys =
+      "你是会话标题生成器。请根据用户的提问和老师回答，提炼一个简洁准确的中文会话标题（6到14个字，例如“洛必达与泰勒精度对比”“秩为1矩阵特征多项式”）。不要加引号、书名号、句号、序号或任何前缀，只输出标题本身。";
+    const promptUser = `学生提问：${String(userText || "").slice(0, 300)}\n老师回复摘要：${String(assistantReply || "").slice(0, 260)}`;
+
+    try {
+      let rawTitle = "";
+      let usage = null;
+
+      if (apiConfig.provider === "claude") {
+        const version = window.BobbyConfig.API_PROVIDERS.claude.anthropicVersion || "2023-06-01";
+        const resp = await fetch(apiConfig.baseUrl, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "x-api-key": apiConfig.apiKey,
+            "anthropic-version": version,
+            "anthropic-dangerous-direct-browser-access": "true"
+          },
+          body: JSON.stringify({
+            model: apiConfig.model,
+            system: promptSys,
+            messages: [{ role: "user", content: promptUser }],
+            temperature: 0.3,
+            max_tokens: 48,
+            stream: false
+          })
+        });
+        if (resp.ok) {
+          const data = await resp.json();
+          rawTitle = (data?.content || []).map((b) => b.text || "").join("");
+          if (data?.usage) {
+            const p = data.usage.input_tokens || 0;
+            const c = data.usage.output_tokens || 0;
+            usage = { promptTokens: p, completionTokens: c, totalTokens: p + c };
+          }
+        }
+      } else {
+        const resp = await fetch(apiConfig.baseUrl, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${apiConfig.apiKey}`
+          },
+          body: JSON.stringify({
+            model: apiConfig.model,
+            messages: [
+              { role: "system", content: promptSys },
+              { role: "user", content: promptUser }
+            ],
+            temperature: 0.3,
+            max_tokens: 48,
+            stream: false,
+            thinking: { type: "disabled" }
+          })
+        });
+        if (resp.ok) {
+          const data = await resp.json();
+          rawTitle = data?.choices?.[0]?.message?.content || "";
+          if (data?.usage) {
+            usage = {
+              promptTokens: data.usage.prompt_tokens || 0,
+              completionTokens: data.usage.completion_tokens || 0,
+              totalTokens: data.usage.total_tokens || 0
+            };
+          }
+        }
+      }
+
+      const cleaned = String(rawTitle || "")
+        .replace(/[\r\n]+/g, " ")
+        .replace(/^(标题[:：]\s*)/, "")
+        .replace(/^["'“”‘’《》【】]+|["'“”‘’《》【】。.!！?？]+$/g, "")
+        .trim();
+
+      if (cleaned && cleaned.length >= 2) {
+        return { title: cleaned.slice(0, 20), usage };
+      }
+      return { title: makeOfflineSmartTitle(userText), usage };
+    } catch (_) {
+      return { title: makeOfflineSmartTitle(userText), usage: null };
+    }
+  }
+
   return {
     renderMath,
     formatBubbleContent,
     streamOfflineReply,
-    streamOnlineReply
+    streamOnlineReply,
+    generateSessionTitle
+  };
+})();
+
+
+/* ===== js/sound.js ===== */
+/**
+ * 极轻拟物 Web Audio 音效（纯前端合成，无需外部音频文件，支持一键静音）
+ */
+window.BobbySound = (function () {
+  let ctx = null;
+
+  function getCtx() {
+    if (!window.BobbyStorage.getSoundEnabled()) return null;
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    if (!ctx) {
+      ctx = new AC();
+    }
+    if (ctx.state === "suspended") {
+      ctx.resume().catch(() => {});
+    }
+    return ctx;
+  }
+
+  function playTone({ freq = 440, endFreq = null, duration = 0.08, type = "sine", gain = 0.045, delay = 0 }) {
+    const c = getCtx();
+    if (!c) return;
+    try {
+      const now = c.currentTime + delay;
+      const osc = c.createOscillator();
+      const g = c.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now);
+      if (endFreq && endFreq !== freq) {
+        osc.frequency.exponentialRampToValueAtTime(endFreq, now + duration);
+      }
+      g.gain.setValueAtTime(0.0001, now);
+      g.gain.exponentialRampToValueAtTime(gain, now + 0.012);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+      osc.connect(g);
+      g.connect(c.destination);
+      osc.start(now);
+      osc.stop(now + duration + 0.015);
+    } catch (_) {
+      // 忽略自动播放策略限制
+    }
+  }
+
+  return {
+    poke() {
+      playTone({ freq: 520, endFreq: 680, duration: 0.065, type: "triangle", gain: 0.045 });
+    },
+    combo() {
+      playTone({ freq: 240, endFreq: 165, duration: 0.11, type: "sawtooth", gain: 0.032 });
+    },
+    feed() {
+      playTone({ freq: 523, endFreq: 587, duration: 0.08, type: "sine", gain: 0.045, delay: 0 });
+      playTone({ freq: 659, endFreq: 784, duration: 0.11, type: "sine", gain: 0.045, delay: 0.07 });
+    },
+    toggle() {
+      playTone({ freq: 640, endFreq: 820, duration: 0.05, type: "triangle", gain: 0.04 });
+    },
+    send() {
+      playTone({ freq: 440, endFreq: 720, duration: 0.09, type: "sine", gain: 0.04 });
+    },
+    clock() {
+      playTone({ freq: 880, endFreq: 880, duration: 0.055, type: "sine", gain: 0.035 });
+    }
   };
 })();
 
@@ -3550,14 +6362,15 @@ window.BobbyChatEngine = (function () {
 /* ===== js/app.js ===== */
 /**
  * BobbyAI 主控逻辑：
- * - 教室首页（投喂卡片、状态进度条、防刷上限、空闲 5 秒状态文案、Bobby 点击互动、伟伟道来七本书动效）
- * - AI 答疑页（API 弹窗与背景虚化、微信风格聊天、思考秒数计时、流式输出与 KaTeX 渲染、Token 统计）
+ * - 教室首页（多场景切换、实时 LED 电子钟、投喂卡片、状态进度条、分部位+连点彩蛋、伟伟道来书架）
+ * - AI 答疑页（左侧历史会话边栏 + AI 自动起标题、继续追问/开启新问题开关、流式输出与 KaTeX 渲染）
  */
 (function () {
   const Config = window.BobbyConfig;
   const Storage = window.BobbyStorage;
   const Engine = window.BobbyChatEngine;
   const Dialogue = window.BobbyDialogue;
+  const Sound = window.BobbySound;
 
   // ---------- 运行时状态 ----------
   const runtime = {
@@ -3574,7 +6387,24 @@ window.BobbyChatEngine = (function () {
     thinkingTimer: null,
     thinkingSeconds: 0,
     selectedProvider: "deepseek",
-    selectedThinking: "enabled"
+    selectedThinking: "enabled",
+    // 多会话 & 提问模式开关
+    activeSessionId: null,
+    previousSessionId: null,    // 刚从哪个非空会话切到“开启新问题”，方便点回“继续追问”时秒切回去
+    askMode: "new",             // "followup" | "new" | null（空窗口默认开启新问题；保持上次选择）
+    lastChosenAskMode: null,    // 记录用户最近一次主动选择的模式
+    titleGeneratingIds: new Set(),
+    // Bobby 点击连击与去重
+    bobbyClickCombo: 0,
+    bobbyLastClickAt: 0,
+    lastBobbyLine: "",
+    // 动态黑板 & 氛围动效
+    chalkboardIdx: 0,
+    chalkboardTimer: null,
+    bobbyAmbientTimer: null,
+    bobbyTransformTimer: null,
+    // 时钟定时器
+    clockTimer: null
   };
 
   // ---------- DOM 引用 ----------
@@ -3586,9 +6416,27 @@ window.BobbyChatEngine = (function () {
     dom.homeApiPill = document.getElementById("home-api-pill");
     dom.homeOpenSettingsBtn = document.getElementById("home-open-settings-btn");
 
+    dom.classroomScene = document.getElementById("classroom-scene");
+    dom.classroomBackdrop = document.getElementById("classroom-backdrop");
+    dom.sceneSwitcherBtn = document.getElementById("scene-switcher-btn");
+    dom.sceneSwitcherLabel = document.getElementById("scene-switcher-label");
+    dom.sceneMenu = document.getElementById("scene-menu");
+    dom.soundToggleBtn = document.getElementById("sound-toggle-btn");
+    dom.soundIconOn = document.getElementById("sound-icon-on");
+    dom.soundIconOff = document.getElementById("sound-icon-off");
+    dom.soundToggleLabel = document.getElementById("sound-toggle-label");
+    dom.classroomLedClock = document.getElementById("classroom-led-clock");
+    dom.clockHh = document.getElementById("clock-hh");
+    dom.clockMm = document.getElementById("clock-mm");
+    dom.chalkboardLive = document.getElementById("chalkboard-live");
+    dom.chalkboardSvgHost = document.getElementById("chalkboard-svg-host");
+    dom.chalkboardBadge = document.getElementById("chalkboard-badge");
+
     dom.speechBubble = document.getElementById("bobby-speech-bubble");
     dom.speechText = document.getElementById("bobby-speech-text");
     dom.bobbyCharacterBtn = document.getElementById("bobby-character-btn");
+    dom.bobbyPropLayer = document.getElementById("bobby-prop-layer");
+    dom.bobbyFxLayer = document.getElementById("bobby-fx-layer");
 
     dom.feedCardList = document.getElementById("feed-card-list");
     dom.statusBarsList = document.getElementById("status-bars-list");
@@ -3598,8 +6446,19 @@ window.BobbyChatEngine = (function () {
     dom.weiweiDock = document.getElementById("weiwei-dock");
     dom.weiweiEntryBtn = document.getElementById("weiwei-entry-btn");
     dom.weiweiBooksShelf = document.getElementById("weiwei-books-shelf");
+    dom.prankDock = document.getElementById("prank-dock");
+    dom.prankToggleBtn = document.getElementById("prank-toggle-btn");
+    dom.prankShelf = document.getElementById("prank-shelf");
 
     dom.chatShell = document.getElementById("chat-shell");
+    dom.chatSidebar = document.getElementById("chat-sidebar");
+    dom.chatSidebarBackdrop = document.getElementById("chat-sidebar-backdrop");
+    dom.toggleSidebarBtn = document.getElementById("toggle-sidebar-btn");
+    dom.newSessionBtn = document.getElementById("new-session-btn");
+    dom.sessionList = document.getElementById("session-list");
+    dom.sessionCountBadge = document.getElementById("session-count-badge");
+    dom.chatSessionHeading = document.getElementById("chat-session-heading");
+
     dom.backHomeBtn = document.getElementById("back-home-btn");
     dom.chatModeBadge = document.getElementById("chat-mode-badge");
     dom.chatMiniStatus = document.getElementById("chat-mini-status");
@@ -3611,6 +6470,12 @@ window.BobbyChatEngine = (function () {
     dom.quickPromptsBar = document.getElementById("quick-prompts-bar");
     dom.quickPromptsLeft = document.getElementById("quick-prompts-left");
     dom.quickPromptsRight = document.getElementById("quick-prompts-right");
+
+    dom.askModeSwitch = document.getElementById("ask-mode-switch");
+    dom.askModeFollowupBtn = document.getElementById("ask-mode-followup-btn");
+    dom.askModeNewBtn = document.getElementById("ask-mode-new-btn");
+    dom.askModeHint = document.getElementById("ask-mode-hint");
+
     dom.chatInput = document.getElementById("chat-input");
     dom.sendMsgBtn = document.getElementById("send-msg-btn");
     dom.usageStatsBar = document.getElementById("usage-stats-bar");
@@ -3690,6 +6555,7 @@ window.BobbyChatEngine = (function () {
     });
 
     renderChatMiniStatus(state);
+    syncBobbyMoodPosture(state);
   }
 
   function renderChatMiniStatus(state) {
@@ -3721,11 +6587,169 @@ window.BobbyChatEngine = (function () {
     });
   }
 
-  function showSpeechBubble(text, { isThinking = false, isWarning = false } = {}) {
+  function setPrankDrawerOpen(open) {
+    if (!dom.prankDock || !dom.prankToggleBtn) return;
+    dom.prankDock.classList.toggle("prank-dock--open", Boolean(open));
+    dom.prankToggleBtn.setAttribute("aria-expanded", String(Boolean(open)));
+  }
+
+  function renderPrankShelf() {
+    if (!dom.prankShelf) return;
+    dom.prankShelf.innerHTML = "";
+    const list = Config.INTERACT_EVENTS || [];
+    const total = list.length;
+    const mid = (total - 1) / 2;
+    const accents = [
+      "#294866", // 靛蓝 ClassOut
+      "#6e473b", // 焦糖棕 丑照
+      "#b83b2b", // 朱砂红 红包
+      "#8c6a32", // 古铜金 木鱼
+      "#5c3a58", // 绛紫 不说脏话
+      "#235347", // 松烟绿 烧香
+      "#a65341", // 砖红 生日歌
+      "#1e3a2f"  // 黑板绿 神解法
+    ];
+
+    list.forEach((act, idx) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "prank-card";
+      const offset = idx - mid;
+      btn.style.setProperty("--tilt", `${(offset * 2.6).toFixed(2)}deg`);
+      btn.style.setProperty("--dy", `${(Math.abs(offset) * 2.2).toFixed(1)}px`);
+      btn.style.setProperty("--zi", String(20 - Math.round(Math.abs(offset))));
+      btn.style.setProperty("--card-accent", accents[idx % accents.length]);
+      btn.style.transitionDelay = `${0.08 + idx * 0.035}s`;
+      btn.innerHTML = `
+        <span class="prank-card-top">
+          <span class="prank-card-tag">${act.tag}</span>
+          <span class="prank-card-icon" aria-hidden="true">${act.icon}</span>
+        </span>
+        <span class="prank-card-body">
+          <span class="prank-card-title">${act.title}</span>
+          <span class="prank-card-desc">${act.desc}</span>
+        </span>
+      `;
+      btn.addEventListener("click", () => handlePrankClick(act));
+      dom.prankShelf.appendChild(btn);
+    });
+  }
+
+  const BOBBY_FX_CLASSES = [
+    "bobby-fx-disco",
+    "bobby-fx-blush",
+    "bobby-fx-gold",
+    "bobby-fx-zen",
+    "bobby-fx-steam",
+    "bobby-fx-divine",
+    "bobby-fx-birthday",
+    "bobby-fx-shocked"
+  ];
+
+  function clearBobbyTransform() {
+    clearTimeout(runtime.bobbyTransformTimer);
+    runtime.bobbyTransformTimer = null;
+    if (dom.bobbyCharacterBtn) {
+      dom.bobbyCharacterBtn.classList.remove(...BOBBY_FX_CLASSES);
+    }
+    if (dom.bobbyPropLayer) {
+      dom.bobbyPropLayer.innerHTML = "";
+    }
+  }
+
+  function applyBobbyTransform({ fxClass = "", headProp = "", halo = false, burst = [], durationMs = 5500 } = {}) {
+    clearBobbyTransform();
+    if (dom.bobbyCharacterBtn && fxClass) {
+      void dom.bobbyCharacterBtn.offsetWidth;
+      dom.bobbyCharacterBtn.classList.add(fxClass);
+    }
+    if (dom.bobbyPropLayer) {
+      if (halo) {
+        const ring = document.createElement("div");
+        ring.className = "bobby-halo-ring";
+        dom.bobbyPropLayer.appendChild(ring);
+      }
+      if (headProp) {
+        const prop = document.createElement("div");
+        prop.className = "bobby-head-prop";
+        prop.textContent = headProp;
+        dom.bobbyPropLayer.appendChild(prop);
+      }
+    }
+    if (Array.isArray(burst) && burst.length > 0) {
+      burst.forEach((sym, i) => {
+        setTimeout(() => {
+          spawnBobbyFx(sym, {
+            xPct: 18 + Math.random() * 64,
+            yPct: 10 + Math.random() * 28,
+            variant: fxClass === "bobby-fx-steam" || fxClass === "bobby-fx-blush" ? "warn" : "gold"
+          });
+        }, i * 160);
+      });
+    }
+    runtime.bobbyTransformTimer = setTimeout(clearBobbyTransform, durationMs);
+  }
+
+  function handlePrankClick(act) {
+    if (runtime.isFeeding || !act || typeof act.run !== "function") return;
+    const outcome = act.run();
+    if (!outcome) return;
+
+    if (outcome.sound && typeof Sound[outcome.sound] === "function") {
+      Sound[outcome.sound]();
+    } else {
+      Sound.poke();
+    }
+
+    if (outcome.delta) {
+      const { appliedDelta } = Storage.updateState(outcome.delta);
+      renderStatusBars(appliedDelta);
+    }
+
+    showSpeechBubble(outcome.text, {
+      isWarning: Boolean(outcome.isWarning),
+      isHappy: Boolean(outcome.isHappy)
+    });
+    triggerBobbyAnim(outcome.anim || "bobby-bounce");
+
+    // 针对 8 个整活项触发不同的 Bobby 视觉变身（头饰、光环、滤镜、专属动效与粒子雨）
+    const transformMap = {
+      classout_prank: outcome.isWarning
+        ? { fxClass: "bobby-fx-disco", headProp: "🎧", burst: ["♪", "♫", "🎵", "🕺", "🎶"], durationMs: 6000 }
+        : { fxClass: "bobby-fx-gold", headProp: "🕶️", burst: ["✓", "✨", "😎"], durationMs: 4500 },
+      ugly_wallpaper: { fxClass: "bobby-fx-blush", headProp: "💦", burst: ["📸", "😳", "💢", "💦"], durationMs: 5500 },
+      red_packet: { fxClass: "bobby-fx-gold", headProp: "👑", burst: ["🧧", "💰", "🧧", "✨", "💰"], durationMs: 6000 },
+      wooden_fish: { fxClass: "bobby-fx-zen", halo: true, burst: ["功德+1", "🪵", "功德+1", "✨"], durationMs: 6000 },
+      no_swear_challenge: { fxClass: "bobby-fx-steam", headProp: "💢", burst: ["💨", "💢", "🔥", "💨"], durationMs: 5200 },
+      burn_incense: { fxClass: "bobby-fx-divine", halo: true, headProp: "🕯️", burst: ["✨", "📜", "✨", "🌟"], durationMs: 6200 },
+      canteen_birthday: { fxClass: "bobby-fx-birthday", headProp: "🎉", burst: ["🎂", "🎊", "🎈", "✨", "🎉"], durationMs: 6000 },
+      faster_solution: { fxClass: "bobby-fx-shocked", headProp: "⚡", burst: ["啊？", "哦。", "哦——", "⚡"], durationMs: 5500 }
+    };
+    const tf = transformMap[act.id];
+    if (tf) {
+      applyBobbyTransform(tf);
+    }
+
+    if (outcome.fx) {
+      spawnBobbyFx(outcome.fx, {
+        xPct: 50,
+        yPct: 12,
+        variant: outcome.fxVariant || ""
+      });
+    }
+
+    // 触发后收起顶部抽屉，让用户完整欣赏 Bobby 的变身反应
+    setPrankDrawerOpen(false);
+    runtime.hasShownIdleSinceLastFeed = false;
+    scheduleIdleStateLine();
+  }
+
+  function showSpeechBubble(text, { isThinking = false, isWarning = false, isHappy = false } = {}) {
     dom.speechBubble.classList.remove(
       "speech-bubble--show",
       "speech-bubble--thinking",
-      "speech-bubble--warning"
+      "speech-bubble--warning",
+      "speech-bubble--happy"
     );
     // 强制重排以重新触发弹出动画
     void dom.speechBubble.offsetWidth;
@@ -3736,8 +6760,15 @@ window.BobbyChatEngine = (function () {
     if (isWarning) {
       dom.speechBubble.classList.add("speech-bubble--warning");
       flashStatusAlarm();
+    } else if (isHappy) {
+      dom.speechBubble.classList.add("speech-bubble--happy");
     }
     dom.speechBubble.classList.add("speech-bubble--show");
+    if (!isThinking && dom.bobbyCharacterBtn) {
+      dom.bobbyCharacterBtn.classList.remove("bobby-speak");
+      void dom.bobbyCharacterBtn.offsetWidth;
+      dom.bobbyCharacterBtn.classList.add("bobby-speak");
+    }
   }
 
   // 被 Bobby 训话时，右侧情绪卡片边框闪一次红光
@@ -3749,10 +6780,291 @@ window.BobbyChatEngine = (function () {
     card.classList.add("status-sidebar--alarm");
   }
 
-  function triggerBobbyBounce() {
-    dom.bobbyCharacterBtn.classList.remove("bobby-bounce");
+  function triggerBobbyAnim(animClass = "bobby-bounce") {
+    dom.bobbyCharacterBtn.classList.remove("bobby-bounce", "bobby-shake", "bobby-nod", "bobby-write", "bobby-speak");
     void dom.bobbyCharacterBtn.offsetWidth;
-    dom.bobbyCharacterBtn.classList.add("bobby-bounce");
+    dom.bobbyCharacterBtn.classList.add(animClass);
+  }
+
+  function triggerBobbyBounce() {
+    triggerBobbyAnim("bobby-bounce");
+  }
+
+  function syncBobbyMoodPosture(state) {
+    if (!dom.bobbyCharacterBtn) return;
+    const s = state || Storage.getState();
+    let posture = "normal";
+    if (s.energy <= 3) posture = "sleepy";
+    else if (s.patience <= 3) posture = "tense";
+    else if (s.inspiration >= 8) posture = "inspired";
+    dom.bobbyCharacterBtn.dataset.moodPosture = posture;
+  }
+
+  function startBobbyAmbientLoop() {
+    clearInterval(runtime.bobbyAmbientTimer);
+    runtime.bobbyAmbientTimer = setInterval(() => {
+      if (runtime.currentView !== "home" || runtime.isFeeding) return;
+      const s = Storage.getState();
+      if (s.energy <= 3) {
+        spawnBobbyFx(Math.random() > 0.5 ? "z" : "Z", { xPct: 58 + Math.random() * 16, yPct: 12 });
+      } else if (s.patience <= 3) {
+        if (Math.random() < 0.65) spawnBobbyFx("💢", { xPct: 62, yPct: 14, variant: "warn" });
+      } else if (s.inspiration >= 8) {
+        const syms = ["∫", "∑", "✦", "λ"];
+        spawnBobbyFx(syms[Math.floor(Math.random() * syms.length)], {
+          xPct: 24 + Math.random() * 52,
+          yPct: 14 + Math.random() * 14,
+          variant: "gold"
+        });
+      } else if (s.mood >= 8 && Math.random() < 0.55) {
+        spawnBobbyFx(Math.random() > 0.5 ? "✨" : "♪", {
+          xPct: 30 + Math.random() * 42,
+          yPct: 14,
+          variant: "gold"
+        });
+      }
+    }, 3200);
+  }
+
+  // ---------- 动态黑板粉笔板书（逐笔书写动画 + 擦拭切换） ----------
+  const CHALKBOARDS = [
+    {
+      name: "微积分 · 牛顿-莱布尼茨",
+      svg: `
+        <svg class="chalkboard-svg" viewBox="0 0 420 240" aria-hidden="true">
+          <path class="chalk-stroke" style="stroke-width:1.8;animation-delay:0s" d="M 28 118 L 195 118 M 44 134 L 44 24" />
+          <path class="chalk-stroke" style="stroke-width:1.6;animation-delay:0.15s" d="M 190 114 L 197 118 L 190 122 M 40 30 L 44 22 L 48 30" />
+          <path class="chalk-fill-fade" style="fill:rgba(246,245,238,0.16);animation-delay:0.9s" d="M 76 118 L 76 62 C 102 42, 130 88, 158 46 L 158 118 Z" />
+          <path class="chalk-stroke chalk-stroke--yellow" style="stroke-width:2.3;animation-delay:0.35s" d="M 48 92 C 74 44, 118 96, 174 34" />
+          <path class="chalk-stroke" style="stroke-width:1.3;stroke-dasharray:4 4;animation:chalkFadeIn 0.6s 0.8s forwards;opacity:0" d="M 76 62 L 76 118 M 158 46 L 158 118" />
+          <text class="chalk-text chalk-text--yellow" x="148" y="28" font-size="13" style="animation-delay:0.75s">y = f(x)</text>
+          <text class="chalk-text" x="72" y="133" font-size="12" style="animation-delay:0.85s">a</text>
+          <text class="chalk-text" x="154" y="133" font-size="12" style="animation-delay:0.95s">b</text>
+          <text class="chalk-text" x="220" y="58" font-size="19" style="animation-delay:1.05s">∫ f(x) dx = F(b) − F(a)</text>
+          <text class="chalk-text chalk-text--mono" x="225" y="38" font-size="10" style="animation-delay:1.1s">b</text>
+          <text class="chalk-text chalk-text--mono" x="222" y="72" font-size="10" style="animation-delay:1.1s">a</text>
+          <text class="chalk-text chalk-text--yellow" x="222" y="108" font-size="15" style="animation-delay:1.35s">lim (sin x / x) = 1</text>
+          <text class="chalk-text chalk-text--mono" x="222" y="122" font-size="10" style="animation-delay:1.4s">x→0</text>
+          <path class="chalk-stroke chalk-stroke--coral" style="stroke-width:1.6;animation-delay:1.55s" d="M 32 162 L 386 162" />
+          <text class="chalk-text chalk-text--coral" x="34" y="192" font-size="14" style="animation-delay:1.65s">★ 积分别漏 dx！洛必达之前先看 0/0 型</text>
+          <text class="chalk-text" x="34" y="218" font-size="12.5" style="animation-delay:1.85s">—— 《伟伟道来》微积分速通笔记</text>
+        </svg>
+      `
+    },
+    {
+      name: "泰勒展开 · 精度压制",
+      svg: `
+        <svg class="chalkboard-svg" viewBox="0 0 420 240" aria-hidden="true">
+          <text class="chalk-text chalk-text--yellow" x="26" y="34" font-size="16" style="animation-delay:0.1s">Taylor 展开（x → 0 杀器）</text>
+          <path class="chalk-stroke chalk-stroke--yellow" style="stroke-width:1.4;animation-delay:0.25s" d="M 26 42 L 222 42" />
+          <text class="chalk-text" x="28" y="74" font-size="16" style="animation-delay:0.45s">eˣ = 1 + x + x²/2! + x³/3! + o(x³)</text>
+          <text class="chalk-text" x="28" y="106" font-size="16" style="animation-delay:0.75s">sin x = x − x³/6 + o(x³)</text>
+          <text class="chalk-text" x="28" y="138" font-size="16" style="animation-delay:1.05s">cos x = 1 − x²/2 + x⁴/24 + o(x⁴)</text>
+          <path class="chalk-stroke chalk-stroke--cyan" style="stroke-width:2;animation-delay:1.25s" d="M 288 156 Q 332 148 390 48" />
+          <path class="chalk-stroke chalk-stroke--coral" style="stroke-width:1.7;stroke-dasharray:6 4;animation:chalkFadeIn 0.7s 1.45s forwards;opacity:0" d="M 288 156 L 386 92" />
+          <text class="chalk-text chalk-text--cyan" x="346" y="42" font-size="12" style="animation-delay:1.4s">eˣ</text>
+          <text class="chalk-text chalk-text--coral" x="340" y="114" font-size="11.5" style="animation-delay:1.55s">1+x</text>
+          <text class="chalk-text chalk-text--coral" x="28" y="186" font-size="14.5" style="animation-delay:1.65s">“这题还洛两次？你就被筛选了！”</text>
+          <text class="chalk-text" x="28" y="214" font-size="12.5" style="animation-delay:1.85s">精度不够就展开到抵消不掉的那一阶 →</text>
+        </svg>
+      `
+    },
+    {
+      name: "线性代数 · 特征值与面积",
+      svg: `
+        <svg class="chalkboard-svg" viewBox="0 0 420 240" aria-hidden="true">
+          <path class="chalk-stroke" style="stroke-width:1.6;animation-delay:0s" d="M 34 148 L 194 148 M 52 162 L 52 34" />
+          <path class="chalk-fill-fade" style="fill:rgba(162,232,214,0.16);animation-delay:0.55s" d="M 52 148 L 104 148 L 104 96 L 52 96 Z" />
+          <path class="chalk-stroke chalk-stroke--cyan" style="stroke-width:1.6;animation-delay:0.35s" d="M 52 148 L 104 148 L 104 96 L 52 96 Z" />
+          <path class="chalk-fill-fade" style="fill:rgba(255,230,148,0.18);animation-delay:0.95s" d="M 52 148 L 142 124 L 176 56 L 86 80 Z" />
+          <path class="chalk-stroke chalk-stroke--yellow" style="stroke-width:2.2;animation-delay:0.75s" d="M 52 148 L 142 124 L 176 56 L 86 80 Z" />
+          <text class="chalk-text chalk-text--yellow" x="214" y="54" font-size="18" style="animation-delay:0.95s">A v = λ v</text>
+          <text class="chalk-text" x="214" y="90" font-size="16" style="animation-delay:1.2s">|λE − A| = 0</text>
+          <text class="chalk-text chalk-text--cyan" x="214" y="126" font-size="14" style="animation-delay:1.4s">R(A)=1 ⇒ A = UVᵀ</text>
+          <text class="chalk-text" x="34" y="192" font-size="14" style="animation-delay:1.6s">几何直觉：det(A) = 面积/体积缩放倍数</text>
+          <text class="chalk-text chalk-text--coral" x="34" y="218" font-size="13" style="animation-delay:1.8s">“这题降阶公式得全文背诵！”</text>
+        </svg>
+      `
+    },
+    {
+      name: "概率统计 · 马尔科夫链 & 考前必读",
+      svg: `
+        <svg class="chalkboard-svg" viewBox="0 0 420 240" aria-hidden="true">
+          <text class="chalk-text chalk-text--yellow" x="26" y="34" font-size="15.5" style="animation-delay:0.1s">Markov Chain（麻将必输模型）</text>
+          <circle class="chalk-stroke chalk-stroke--cyan" cx="76" cy="96" r="24" style="stroke-width:2;animation-delay:0.3s" />
+          <text class="chalk-text" x="62" y="101" font-size="13" style="animation-delay:0.45s">手顺</text>
+          <circle class="chalk-stroke chalk-stroke--yellow" cx="206" cy="96" r="24" style="stroke-width:2;animation-delay:0.55s" />
+          <text class="chalk-text chalk-text--yellow" x="187" y="101" font-size="12.5" style="animation-delay:0.7s">输200</text>
+          <circle class="chalk-stroke chalk-stroke--coral" cx="340" cy="96" r="24" style="stroke-width:2;animation-delay:0.8s" />
+          <text class="chalk-text chalk-text--coral" x="321" y="101" font-size="12.5" style="animation-delay:0.95s">输500</text>
+          <path class="chalk-stroke" style="stroke-width:1.7;animation-delay:0.95s" d="M 102 84 Q 140 60 180 84" />
+          <path class="chalk-stroke chalk-stroke--coral" style="stroke-width:1.7;animation-delay:1.15s" d="M 232 84 Q 272 60 314 84" />
+          <text class="chalk-text chalk-text--mono" x="128" y="64" font-size="11" style="animation-delay:1.05s">p=0.8</text>
+          <text class="chalk-text chalk-text--mono chalk-text--coral" x="256" y="64" font-size="11" style="animation-delay:1.25s">p=0.9</text>
+          <text class="chalk-text" x="28" y="156" font-size="14.5" style="animation-delay:1.4s">P(Xₙ₊₁ = j | Xₙ = i)  —— 久赌必输！</text>
+          <text class="chalk-text chalk-text--coral" x="28" y="192" font-size="15.5" style="animation-delay:1.65s">【考前必读】错复数题我剁了你！</text>
+          <text class="chalk-text" x="28" y="218" font-size="12.5" style="animation-delay:1.85s">教育的本质就是重复 · 深圳中学数学组</text>
+        </svg>
+      `
+    }
+  ];
+
+  function renderChalkboard(idx, { animateWipe = false } = {}) {
+    if (!dom.chalkboardLive || !dom.chalkboardSvgHost) return;
+    const total = CHALKBOARDS.length;
+    const nextIdx = ((idx % total) + total) % total;
+    runtime.chalkboardIdx = nextIdx;
+    const board = CHALKBOARDS[nextIdx];
+
+    const mountSvg = () => {
+      dom.chalkboardSvgHost.innerHTML = board.svg;
+      if (dom.chalkboardBadge) {
+        dom.chalkboardBadge.textContent = `${board.name} · 换一板 ↻`;
+      }
+      // 换板书时让 Bobby 做个写板书小动作 + 飘一点粉笔星光
+      if (runtime.currentView === "home" && !runtime.isFeeding) {
+        triggerBobbyAnim("bobby-write");
+        spawnBobbyFx("✏️", { xPct: 14, yPct: 48, variant: "gold" });
+      }
+    };
+
+    if (animateWipe) {
+      dom.chalkboardLive.classList.remove("is-wiping");
+      void dom.chalkboardLive.offsetWidth;
+      dom.chalkboardLive.classList.add("is-wiping");
+      setTimeout(() => {
+        mountSvg();
+      }, 240);
+      setTimeout(() => {
+        dom.chalkboardLive.classList.remove("is-wiping");
+      }, 660);
+    } else {
+      mountSvg();
+    }
+  }
+
+  function startChalkboardAutoCycle() {
+    clearInterval(runtime.chalkboardTimer);
+    runtime.chalkboardTimer = setInterval(() => {
+      if (runtime.currentView !== "home") return;
+      if (dom.classroomScene && dom.classroomScene.dataset.sceneId === "classic") return;
+      renderChalkboard(runtime.chalkboardIdx + 1, { animateWipe: true });
+    }, 14000);
+  }
+
+  function spawnBobbyFx(label, { xPct = 50, yPct = 28, variant = "" } = {}) {
+    if (!dom.bobbyFxLayer) return;
+    const fx = document.createElement("span");
+    fx.className = `bobby-float-fx ${variant ? `bobby-float-fx--${variant}` : ""}`;
+    fx.textContent = label;
+    fx.style.left = `${xPct}%`;
+    fx.style.top = `${yPct}%`;
+    dom.bobbyFxLayer.appendChild(fx);
+    setTimeout(() => fx.remove(), 980);
+  }
+
+  // ---------- 场景切换与实时 LED 电子钟 ----------
+  function resolveSceneByTime() {
+    const hour = new Date().getHours();
+    if (hour >= 18 || hour < 6) return "nigang-night";
+    if (hour >= 11 && hour < 14) return "nigang-courtyard";
+    return "nigang-day";
+  }
+
+  function applyScene(prefId) {
+    const scenes = Config.SCENES || [];
+    const pref = scenes.find((s) => s.id === prefId) || scenes[0];
+    if (!pref) return;
+
+    const effectiveId = pref.id === "auto" ? resolveSceneByTime() : pref.id;
+    const effective = scenes.find((s) => s.id === effectiveId) || scenes[0];
+
+    if (dom.classroomBackdrop && effective.image) {
+      dom.classroomBackdrop.style.backgroundImage = `url("${effective.image}")`;
+    }
+    if (dom.classroomScene) {
+      dom.classroomScene.dataset.sceneTheme = effective.theme || "afternoon";
+      dom.classroomScene.dataset.sceneId = effective.id || "afternoon";
+      if (effective.layout) {
+        Object.entries(effective.layout).forEach(([k, v]) => {
+          dom.classroomScene.style.setProperty(k, v);
+        });
+      }
+    }
+    if (dom.sceneSwitcherLabel) {
+      dom.sceneSwitcherLabel.textContent = pref.id === "auto" ? `自动·${effective.label}` : pref.label;
+    }
+
+    Storage.setScenePreference(pref.id);
+    renderSceneMenu();
+  }
+
+  function renderSceneMenu() {
+    if (!dom.sceneMenu) return;
+    const currentPref = Storage.getScenePreference();
+    dom.sceneMenu.innerHTML = "";
+    (Config.SCENES || []).forEach((sc) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = `scene-menu-item ${sc.id === currentPref ? "active" : ""}`;
+      btn.setAttribute("role", "menuitem");
+      btn.innerHTML = `
+        <span class="scene-menu-item-main">
+          <span class="scene-menu-item-title">${sc.label}</span>
+          <span class="scene-menu-item-desc">${sc.desc}</span>
+        </span>
+        <span class="scene-menu-check">✓</span>
+      `;
+      btn.addEventListener("click", () => {
+        Sound.toggle();
+        applyScene(sc.id);
+        dom.sceneMenu.classList.add("hidden");
+        dom.sceneSwitcherBtn.setAttribute("aria-expanded", "false");
+      });
+      dom.sceneMenu.appendChild(btn);
+    });
+  }
+
+  function updateSoundButtonUI() {
+    const on = Storage.getSoundEnabled();
+    if (dom.soundIconOn) dom.soundIconOn.classList.toggle("hidden", !on);
+    if (dom.soundIconOff) dom.soundIconOff.classList.toggle("hidden", on);
+    if (dom.soundToggleLabel) dom.soundToggleLabel.textContent = on ? "音效开" : "已静音";
+    if (dom.soundToggleBtn) dom.soundToggleBtn.classList.toggle("sound-btn--muted", !on);
+  }
+
+  function updateLedClock() {
+    const now = new Date();
+    const hh = String(now.getHours()).padStart(2, "0");
+    const mm = String(now.getMinutes()).padStart(2, "0");
+    if (dom.clockHh) dom.clockHh.textContent = hh;
+    if (dom.clockMm) dom.clockMm.textContent = mm;
+    if (Storage.getScenePreference() === "auto") {
+      applyScene("auto");
+    }
+  }
+
+  function handleClockClick() {
+    if (runtime.isFeeding) return;
+    Sound.clock();
+    const now = new Date();
+    const h = now.getHours();
+    const m = now.getMinutes();
+    const mins = h * 60 + m;
+    let line = "";
+    if (mins >= 12 * 60 + 15 && mins <= 12 * 60 + 40) {
+      line = "12 点 15 下课？急嘛呀！当年带高三我回回讲到 12 点 40~ 把这步导数听完再去食堂！";
+    } else if (h >= 22 || h < 5) {
+      line = `都 ${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")} 了还熬夜刷题呢？别学我昨晚打麻将两点才睡，早点歇着儿吧！`;
+    } else if (h >= 6 && h < 9) {
+      line = "学校排课真不好，别的理重都是下午数学课，就我们是第一节课，都困死了~ 赶紧醒醒神！";
+    } else {
+      line = `瞅啥表呢，现在才 ${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}！没到下课点儿，接着听我讲！`;
+    }
+    showSpeechBubble(line);
+    triggerBobbyAnim("bobby-nod");
+    runtime.hasShownIdleSinceLastFeed = false;
+    scheduleIdleStateLine();
   }
 
   function pickStateLine(state) {
@@ -3814,6 +7126,7 @@ window.BobbyChatEngine = (function () {
       Storage.appendFeedLog(item.id, item.name);
 
       if (hitLimit) {
+        Sound.combo();
         const { appliedDelta } = Storage.updateState(limits.penaltyDelta);
         showSpeechBubble(limits.penaltyReaction, { isWarning: true });
         renderStatusBars(appliedDelta);
@@ -3822,8 +7135,9 @@ window.BobbyChatEngine = (function () {
         runtime.consecutiveSameCount = 0;
         runtime.lastFedItemId = null;
       } else {
+        Sound.feed();
         const { appliedDelta } = Storage.updateState(item.delta);
-        showSpeechBubble(item.reaction);
+        showSpeechBubble(item.reaction, { isHappy: (item.delta?.mood || 0) > 0 });
         renderStatusBars(appliedDelta);
       }
 
@@ -3836,12 +7150,108 @@ window.BobbyChatEngine = (function () {
     }, delay);
   }
 
-  function handleBobbyClick() {
+  function pickNonRepeat(list) {
+    if (!Array.isArray(list) || list.length === 0) return "";
+    if (list.length === 1) return list[0];
+    const filtered = list.filter((t) => t !== runtime.lastBobbyLine);
+    const pool = filtered.length > 0 ? filtered : list;
+    const chosen = pool[Math.floor(Math.random() * pool.length)];
+    runtime.lastBobbyLine = chosen;
+    return chosen;
+  }
+
+  function handleBobbyClick(event) {
     if (runtime.isFeeding) return;
-    const lines = Config.PET_CLICK_LINES;
-    const text = lines[Math.floor(Math.random() * lines.length)];
-    showSpeechBubble(text);
-    triggerBobbyBounce();
+
+    const now = Date.now();
+    if (now - runtime.bobbyLastClickAt <= 2600) {
+      runtime.bobbyClickCombo += 1;
+    } else {
+      runtime.bobbyClickCombo = 1;
+    }
+    runtime.bobbyLastClickAt = now;
+
+    // 计算点击在立绘上的相对位置，用于分部位彩蛋与漂浮特效落点
+    const rect = dom.bobbyCharacterBtn.getBoundingClientRect();
+    let rx = 0.5;
+    let ry = 0.45;
+    if (event && typeof event.clientX === "number" && rect.width > 0 && rect.height > 0) {
+      rx = Math.max(0, Math.min(1, (event.clientX - rect.left) / rect.width));
+      ry = Math.max(0, Math.min(1, (event.clientY - rect.top) / rect.height));
+    }
+    const xPct = Math.round(rx * 100);
+    const yPct = Math.max(8, Math.round(ry * 100) - 6);
+
+    const state = Storage.getState();
+
+    // 连点 6 次：破防彩蛋（耐心 -1，之后重置连击）
+    if (runtime.bobbyClickCombo >= 6) {
+      Sound.combo();
+      const text = pickNonRepeat(Config.PET_CLICK_COMBO?.high || Config.PET_CLICK_LINES);
+      const { appliedDelta } = Storage.updateState({ patience: -1 });
+      renderStatusBars(appliedDelta);
+      showSpeechBubble(text, { isWarning: true });
+      triggerBobbyAnim("bobby-shake");
+      spawnBobbyFx("💢 耐心 -1", { xPct, yPct, variant: "warn" });
+      runtime.bobbyClickCombo = 0;
+      runtime.hasShownIdleSinceLastFeed = false;
+      scheduleIdleStateLine();
+      return;
+    }
+
+    // 连点 3~5 次：轻度嫌弃 + 抖动
+    if (runtime.bobbyClickCombo >= 3) {
+      Sound.combo();
+      const text = pickNonRepeat(Config.PET_CLICK_COMBO?.mid || Config.PET_CLICK_LINES);
+      showSpeechBubble(text, { isWarning: true });
+      triggerBobbyAnim("bobby-shake");
+      spawnBobbyFx(runtime.bobbyClickCombo === 5 ? "💢" : "?!", { xPct, yPct, variant: "warn" });
+      runtime.hasShownIdleSinceLastFeed = false;
+      scheduleIdleStateLine();
+      return;
+    }
+
+    // 普通点击：结合分部位彩蛋 + 情绪状态 + 大语料库
+    Sound.poke();
+    let zone = "shirt";
+    if (ry < 0.34) zone = "head";
+    else if (rx < 0.32 && ry <= 0.72) zone = "chalk";
+    else if (ry > 0.72) zone = "book";
+
+    const byState = Config.PET_CLICK_BY_STATE || {};
+    const zones = Config.PET_CLICK_ZONES || {};
+    let chosenPool = Config.PET_CLICK_LINES;
+    let bubbleOpts = {};
+    let fxSymbol = ["∑", "∫", "π", "✦", "lim"][Math.floor(Math.random() * 5)];
+    let fxVariant = "";
+
+    const roll = Math.random();
+    if (roll < 0.45 && zones[zone]?.length) {
+      chosenPool = zones[zone];
+      if (zone === "chalk") fxSymbol = "✏️";
+      else if (zone === "book") fxSymbol = "📖";
+      else if (zone === "head") fxSymbol = "👓";
+    } else if (roll < 0.72) {
+      if (state.patience <= 3 && byState.lowPatience?.length) {
+        chosenPool = byState.lowPatience;
+        bubbleOpts = { isWarning: true };
+        fxSymbol = "💢";
+        fxVariant = "warn";
+      } else if (state.energy <= 3 && byState.lowEnergy?.length) {
+        chosenPool = byState.lowEnergy;
+        fxSymbol = "💤";
+      } else if (state.mood >= 8 && byState.highMood?.length) {
+        chosenPool = byState.highMood;
+        bubbleOpts = { isHappy: true };
+        fxSymbol = "✨";
+        fxVariant = "gold";
+      }
+    }
+
+    const text = pickNonRepeat(chosenPool);
+    showSpeechBubble(text, bubbleOpts);
+    triggerBobbyAnim(zone === "head" ? "bobby-nod" : "bobby-bounce");
+    spawnBobbyFx(fxSymbol, { xPct, yPct, variant: fxVariant });
     runtime.hasShownIdleSinceLastFeed = false;
     scheduleIdleStateLine();
   }
@@ -3872,7 +7282,10 @@ window.BobbyChatEngine = (function () {
     dom.homeView.classList.remove("view--active");
     dom.chatView.classList.add("view--active");
 
+    runtime.activeSessionId = Storage.getActiveSessionId();
+    renderSessionList();
     renderChatHistory();
+    syncAskModeForCurrentSession();
     updateModeBadges();
     renderChatMiniStatus();
     // 视图刚显示时才能量出快捷提问那一行的真实宽度
@@ -3975,8 +7388,300 @@ window.BobbyChatEngine = (function () {
   }
 
   // =========================================================
-  // AI 答疑聊天区：渲染、计时与发送
+  // AI 答疑聊天区：多会话边栏、提问模式开关、渲染、计时与发送
   // =========================================================
+  function formatSessionTime(ts) {
+    if (!ts) return "";
+    const d = new Date(ts);
+    const now = new Date();
+    const hh = String(d.getHours()).padStart(2, "0");
+    const mm = String(d.getMinutes()).padStart(2, "0");
+    if (d.toDateString() === now.toDateString()) {
+      return `今天 ${hh}:${mm}`;
+    }
+    return `${d.getMonth() + 1}/${d.getDate()} ${hh}:${mm}`;
+  }
+
+  function closeMobileSidebar() {
+    if (dom.chatShell) {
+      dom.chatShell.classList.remove("chat-shell--mobile-drawer");
+    }
+  }
+
+  function toggleSidebar() {
+    if (!dom.chatShell) return;
+    Sound.toggle();
+    if (window.innerWidth <= 920) {
+      dom.chatShell.classList.toggle("chat-shell--mobile-drawer");
+    } else {
+      dom.chatShell.classList.toggle("chat-shell--sidebar-collapsed");
+    }
+  }
+
+  function renderSessionList() {
+    if (!dom.sessionList) return;
+    const sessions = Storage.getSessions();
+    const activeId = runtime.activeSessionId || Storage.getActiveSessionId();
+    runtime.activeSessionId = activeId;
+
+    if (dom.sessionCountBadge) {
+      dom.sessionCountBadge.textContent = String(sessions.length);
+    }
+
+    const activeSess = sessions.find((s) => s.id === activeId);
+    if (dom.chatSessionHeading) {
+      const t = activeSess && activeSess.title && activeSess.title !== "新对话"
+        ? activeSess.title
+        : "Bobby · 伟伟道来";
+      dom.chatSessionHeading.textContent = t;
+    }
+
+    dom.sessionList.innerHTML = "";
+    sessions.forEach((sess) => {
+      const isGeneratingTitle = runtime.titleGeneratingIds.has(sess.id);
+      const turns = Math.floor((sess.messages?.length || 0) / 2);
+      const item = document.createElement("div");
+      item.className = `session-item ${sess.id === activeId ? "active" : ""}`;
+      item.setAttribute("role", "listitem");
+
+      const body = document.createElement("div");
+      body.className = "session-item-body";
+      body.innerHTML = `
+        <div class="session-item-title ${isGeneratingTitle ? "session-item-title--generating" : ""}"></div>
+        <div class="session-item-meta">
+          <span>${turns > 0 ? `${turns} 轮对话` : "空白窗口"}</span>
+          <span>·</span>
+          <span>${formatSessionTime(sess.updatedAt || sess.createdAt)}</span>
+        </div>
+      `;
+      body.querySelector(".session-item-title").textContent = isGeneratingTitle
+        ? "AI 正在起标题…"
+        : (sess.title || "新对话");
+
+      const actions = document.createElement("div");
+      actions.className = "session-item-actions";
+
+      const renameBtn = document.createElement("button");
+      renameBtn.type = "button";
+      renameBtn.className = "session-icon-btn";
+      renameBtn.title = "重命名会话";
+      renameBtn.textContent = "✎";
+      renameBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const nextTitle = window.prompt("修改会话标题：", sess.title || "");
+        if (nextTitle && nextTitle.trim()) {
+          Storage.updateSessionTitle(sess.id, nextTitle.trim(), { generated: true });
+          renderSessionList();
+        }
+      });
+
+      const delBtn = document.createElement("button");
+      delBtn.type = "button";
+      delBtn.className = "session-icon-btn session-icon-btn--danger";
+      delBtn.title = "删除该会话";
+      delBtn.textContent = "×";
+      delBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        if (runtime.isGenerating && sess.id === runtime.activeSessionId) {
+          stopGenerating();
+        }
+        const nextActive = Storage.deleteSession(sess.id);
+        runtime.activeSessionId = nextActive.id;
+        renderSessionList();
+        renderChatHistory();
+        syncAskModeForCurrentSession();
+      });
+
+      actions.appendChild(renameBtn);
+      actions.appendChild(delBtn);
+
+      item.appendChild(body);
+      item.appendChild(actions);
+      item.addEventListener("click", () => {
+        if (sess.id === runtime.activeSessionId) {
+          closeMobileSidebar();
+          return;
+        }
+        switchToSession(sess.id);
+      });
+
+      dom.sessionList.appendChild(item);
+    });
+  }
+
+  function switchToSession(sessionId) {
+    if (runtime.isGenerating) stopGenerating();
+    Storage.setActiveSessionId(sessionId);
+    runtime.activeSessionId = sessionId;
+    renderSessionList();
+    renderChatHistory();
+    syncAskModeForCurrentSession();
+    closeMobileSidebar();
+    dom.chatInput.focus();
+  }
+
+  function startNewSession({ focusInput = true } = {}) {
+    if (runtime.isGenerating) stopGenerating();
+    // 如果当前窗口本来就是空的，直接复用它
+    const cur = Storage.getSession(runtime.activeSessionId);
+    if (cur && (!cur.messages || cur.messages.length === 0)) {
+      runtime.askMode = "new";
+      updateAskModeUI();
+      closeMobileSidebar();
+      if (focusInput) dom.chatInput.focus();
+      return cur;
+    }
+    const created = Storage.createSession();
+    runtime.activeSessionId = created.id;
+    renderSessionList();
+    renderChatHistory();
+    runtime.askMode = "new";
+    updateAskModeUI();
+    closeMobileSidebar();
+    if (focusInput) dom.chatInput.focus();
+    return created;
+  }
+
+  function findReturnableSession() {
+    if (runtime.previousSessionId && runtime.previousSessionId !== runtime.activeSessionId) {
+      const prev = Storage.getSession(runtime.previousSessionId);
+      if (prev && prev.messages && prev.messages.length > 0) return prev;
+    }
+    const others = Storage.getSessions().filter(
+      (s) => s.id !== runtime.activeSessionId && s.messages && s.messages.length > 0
+    );
+    return others[0] || null;
+  }
+
+  function syncAskModeForCurrentSession() {
+    const history = Storage.getChatHistory();
+    const hasHistory = history.length > 0;
+    if (!hasHistory) {
+      // 空窗口默认选中“开启新问题”
+      runtime.askMode = "new";
+    } else if (runtime.lastChosenAskMode) {
+      // 保持上次用户主动选择的一边
+      runtime.askMode = runtime.lastChosenAskMode;
+    } else {
+      // 首次进入有历史记录的窗口：需先点选开关一边才能点 ↑
+      runtime.askMode = null;
+    }
+    updateAskModeUI();
+  }
+
+  function setAskMode(mode) {
+    const history = Storage.getChatHistory();
+    const hasHistory = history.length > 0;
+
+    if (mode === "new") {
+      Sound.toggle();
+      runtime.lastChosenAskMode = "new";
+      runtime.askMode = "new";
+      // 点击“开启新问题”时，如果当前窗口已有对话，直接跳转到全新的空白对话窗口
+      if (hasHistory) {
+        if (runtime.isGenerating) stopGenerating();
+        runtime.previousSessionId = runtime.activeSessionId;
+        const created = Storage.createSession();
+        runtime.activeSessionId = created.id;
+        renderSessionList();
+        renderChatHistory();
+        closeMobileSidebar();
+      }
+      updateAskModeUI();
+      dom.chatInput.focus();
+      return;
+    }
+
+    if (mode === "followup") {
+      if (!hasHistory) {
+        // 如果当前是刚点出来的空白窗口，点“继续追问”直接切回上一个有内容的会话，并清理多余空会话
+        const returnSess = findReturnableSession();
+        if (!returnSess) {
+          shakeAskModeSwitch();
+          return;
+        }
+        Sound.toggle();
+        const emptyId = runtime.activeSessionId;
+        Storage.setActiveSessionId(returnSess.id);
+        runtime.activeSessionId = returnSess.id;
+        if (emptyId && emptyId !== returnSess.id) {
+          Storage.deleteSession(emptyId);
+          Storage.setActiveSessionId(returnSess.id);
+        }
+        runtime.lastChosenAskMode = "followup";
+        runtime.askMode = "followup";
+        renderSessionList();
+        renderChatHistory();
+        updateAskModeUI();
+        dom.chatInput.focus();
+        return;
+      }
+
+      Sound.toggle();
+      runtime.askMode = "followup";
+      runtime.lastChosenAskMode = "followup";
+      updateAskModeUI();
+      dom.chatInput.focus();
+    }
+  }
+
+  function shakeAskModeSwitch() {
+    if (!dom.askModeSwitch) return;
+    dom.askModeSwitch.classList.remove("ask-mode-switch--shake");
+    void dom.askModeSwitch.offsetWidth;
+    dom.askModeSwitch.classList.add("ask-mode-switch--shake");
+  }
+
+  function updateAskModeUI() {
+    const history = Storage.getChatHistory();
+    const hasHistory = history.length > 0;
+    const canFollowup = hasHistory || Boolean(findReturnableSession());
+    const mode = runtime.askMode;
+
+    if (dom.askModeFollowupBtn) {
+      dom.askModeFollowupBtn.disabled = !canFollowup;
+      dom.askModeFollowupBtn.classList.toggle("active", mode === "followup");
+      dom.askModeFollowupBtn.setAttribute("aria-pressed", String(mode === "followup"));
+      dom.askModeFollowupBtn.title = hasHistory
+        ? "在当前窗口继续追问（携带上下文）"
+        : canFollowup
+          ? "切回上一轮对话继续追问"
+          : "还没有历史对话，请先开启新问题";
+    }
+    if (dom.askModeNewBtn) {
+      dom.askModeNewBtn.classList.toggle("active", mode === "new");
+      dom.askModeNewBtn.setAttribute("aria-pressed", String(mode === "new"));
+      dom.askModeNewBtn.title = hasHistory
+        ? "点击立即跳转到全新的空白问答窗口"
+        : "当前已是全新问答窗口";
+    }
+    if (dom.askModeSwitch) {
+      dom.askModeSwitch.classList.toggle("ask-mode-switch--unselected", mode === null);
+    }
+    if (dom.askModeHint) {
+      if (mode === null) {
+        dom.askModeHint.textContent = "先点选「继续追问」或「开启新问题」，再点 ↑ 发送";
+        dom.askModeHint.classList.add("ask-mode-hint--warn");
+      } else if (mode === "followup") {
+        dom.askModeHint.textContent = "继续追问 · 保留当前窗口上下文";
+        dom.askModeHint.classList.remove("ask-mode-hint--warn");
+      } else {
+        dom.askModeHint.textContent = hasHistory
+          ? "已选开启新问题 · 再次点击或发送将开启新窗口"
+          : "新窗口已就绪 · 发送后将自动生成标题";
+        dom.askModeHint.classList.remove("ask-mode-hint--warn");
+      }
+    }
+
+    // 未选择提问模式且不在生成中时，禁用 ↑ 发送按钮
+    if (dom.sendMsgBtn && !runtime.isGenerating) {
+      dom.sendMsgBtn.disabled = mode === null;
+      dom.sendMsgBtn.title = mode === null
+        ? "请先选择「继续追问」或「开启新问题」"
+        : "发送（Enter）";
+    }
+  }
+
   function renderQuickPrompts() {
     dom.quickPromptsBar.innerHTML = "";
     (Dialogue.QUICK_PROMPTS || []).forEach((promptText) => {
@@ -3986,6 +7691,11 @@ window.BobbyChatEngine = (function () {
       chip.textContent = promptText;
       chip.addEventListener("click", () => {
         dom.chatInput.value = promptText;
+        if (!runtime.askMode) {
+          shakeAskModeSwitch();
+          dom.chatInput.focus();
+          return;
+        }
         handleSendMessage();
       });
       dom.quickPromptsBar.appendChild(chip);
@@ -4022,7 +7732,7 @@ window.BobbyChatEngine = (function () {
     }, 450);
   }
 
-  function createMessageNode(role, content) {
+  function createMessageNode(role, content, { showCopy = true } = {}) {
     const isUser = role === "user";
     const row = document.createElement("div");
     row.className = `msg-row ${isUser ? "msg-row--user" : "msg-row--bobby"}`;
@@ -4036,11 +7746,36 @@ window.BobbyChatEngine = (function () {
       <div class="msg-body">
         <div class="msg-nick">${isUser ? "我" : "Bobby"}</div>
         <div class="msg-bubble"></div>
+        ${!isUser && showCopy ? '<div class="msg-actions"><button type="button" class="msg-copy-btn">复制</button></div>' : ""}
       </div>
     `;
 
     const bubbleEl = row.querySelector(".msg-bubble");
     bubbleEl.textContent = content;
+    bubbleEl.dataset.rawContent = content || "";
+
+    const copyBtn = row.querySelector(".msg-copy-btn");
+    if (copyBtn) {
+      copyBtn.addEventListener("click", async () => {
+        const raw = bubbleEl.dataset.rawContent || bubbleEl.textContent || "";
+        if (!raw) return;
+        try {
+          await navigator.clipboard.writeText(raw);
+          copyBtn.textContent = "已复制 ✓";
+          copyBtn.classList.add("msg-copy-btn--done");
+          setTimeout(() => {
+            copyBtn.textContent = "复制";
+            copyBtn.classList.remove("msg-copy-btn--done");
+          }, 1600);
+        } catch (_) {
+          copyBtn.textContent = "复制失败";
+          setTimeout(() => {
+            copyBtn.textContent = "复制";
+          }, 1400);
+        }
+      });
+    }
+
     return { row, bubbleEl };
   }
 
@@ -4057,7 +7792,7 @@ window.BobbyChatEngine = (function () {
       const welcome = apiCfg.isConfigured
         ? "嚯，API 接好了！微积分、线性代数有嘛卡壳的直接发过来——我这会儿连上线了，《伟伟道来》那点家底儿随便掏。公式放心打，咱边推边聊。"
         : "欢迎来到「伟伟道来」！当前是**离线对话模式**——我是 Bobby，赵志伟，清华本硕、深圳中学教数学的。你直接打字就行：洛必达、分部积分、泰勒展开、特征值这些套路我背得倍儿熟；要算新题，点右上角「API 设置」接上 DeepSeek，我立马给你娓娓道来。";
-      const { row, bubbleEl } = createMessageNode("assistant", welcome);
+      const { row, bubbleEl } = createMessageNode("assistant", welcome, { showCopy: false });
       dom.chatMessages.appendChild(row);
       Engine.formatBubbleContent(bubbleEl, welcome);
       return;
@@ -4105,9 +7840,13 @@ window.BobbyChatEngine = (function () {
     const btn = dom.sendMsgBtn;
     if (!btn) return;
     btn.classList.toggle("send-btn--stop", Boolean(isGenerating));
-    btn.disabled = false;
+    btn.disabled = isGenerating ? false : runtime.askMode === null;
     btn.setAttribute("aria-label", isGenerating ? "停止生成" : "发送消息");
-    btn.title = isGenerating ? "停止生成" : "发送（Enter）";
+    btn.title = isGenerating
+      ? "停止生成"
+      : runtime.askMode === null
+        ? "请先选择「继续追问」或「开启新问题」"
+        : "发送（Enter）";
   }
 
   function updateUsageStatsBar() {
@@ -4148,15 +7887,61 @@ window.BobbyChatEngine = (function () {
     return `${reasons.join("；")}${tokens}。这是模型那边的问题，不是页面毛病：DeepSeek V4.1 Flash 的「思考模式」${thinkingOn ? "现在是开着的，偶尔只吐思维链、不给正文，到「API 设置」里关掉试试" : "现在是关着的，还空就再发一次，或者换个 Base URL / Model ID"}`;
   }
 
+  async function maybeGenerateSessionTitle(sessionId, userText, assistantReply) {
+    const sess = Storage.getSession(sessionId);
+    if (!sess || sess.titleGenerated) return;
+
+    runtime.titleGeneratingIds.add(sessionId);
+    renderSessionList();
+
+    try {
+      const apiCfg = Storage.getApiConfig();
+      const { title, usage } = await Engine.generateSessionTitle({
+        apiConfig: apiCfg,
+        userText,
+        assistantReply
+      });
+      if (usage) {
+        Storage.recordUsage(usage);
+        updateUsageStatsBar();
+      }
+      Storage.updateSessionTitle(sessionId, title, { generated: true });
+    } finally {
+      runtime.titleGeneratingIds.delete(sessionId);
+      renderSessionList();
+    }
+  }
+
   async function handleSendMessage() {
     const text = dom.chatInput.value.trim();
     if (!text || runtime.isGenerating) return;
 
+    // 必须先点开关选一边（“继续追问”或“开启新问题”）才能发送
+    if (!runtime.askMode) {
+      shakeAskModeSwitch();
+      return;
+    }
+
+    Sound.send();
+    const chosenMode = runtime.askMode;
+    let currentHistory = Storage.getChatHistory();
+
+    // 若选了“开启新问题”且当前窗口已有历史消息，则新开一个独立会话窗口
+    if (chosenMode === "new" && currentHistory.length > 0) {
+      const newSess = Storage.createSession();
+      runtime.activeSessionId = newSess.id;
+      currentHistory = [];
+      renderSessionList();
+      renderChatHistory();
+    }
+
+    const targetSessionId = runtime.activeSessionId || Storage.getActiveSessionId();
+    runtime.activeSessionId = targetSessionId;
+
     dom.chatInput.value = "";
     dom.chatInput.style.height = "auto";
 
-    // 若之前显示的是欢迎占位且历史为空，先保留欢迎语再追加对话
-    const history = Storage.getChatHistory();
+    const history = currentHistory;
     const userNode = createMessageNode("user", text);
     dom.chatMessages.appendChild(userNode.row);
 
@@ -4182,6 +7967,7 @@ window.BobbyChatEngine = (function () {
             history,
             userText: text,
             state: currentState,
+            askMode: chosenMode,
             signal: runtime.abortController.signal,
             onChunk: (chunk) => {
               streamedText += chunk;
@@ -4233,6 +8019,7 @@ window.BobbyChatEngine = (function () {
         throw new Error(describeEmptyReply(result));
       }
       // 流式输出结束后统一格式化加粗/代码并调用 KaTeX 渲染公式
+      bobbyNode.bubbleEl.dataset.rawContent = finalReply;
       Engine.formatBubbleContent(bobbyNode.bubbleEl, finalReply);
 
       const updatedHistory = [
@@ -4240,16 +8027,29 @@ window.BobbyChatEngine = (function () {
         { role: "user", content: text },
         { role: "assistant", content: finalReply }
       ];
-      Storage.saveChatHistory(updatedHistory);
+      Storage.updateSessionMessages(targetSessionId, updatedHistory);
+      renderSessionList();
+      // 保持上次选择，同时刷新按钮可用态（首轮发送后“继续追问”随之解锁）
+      runtime.lastChosenAskMode = chosenMode;
+      runtime.askMode = chosenMode;
+      updateAskModeUI();
       updateUsageStatsBar();
       scrollChatToBottom();
+
+      // 首轮对话完成后异步由 AI 自动生成标题
+      if (history.length === 0) {
+        maybeGenerateSessionTitle(targetSessionId, text, finalReply);
+      }
     } catch (err) {
       if (err && err.name === "AbortError") {
         const partial = streamedText ? `${streamedText}\n\n（已手动停止生成）` : "（已取消本次回复）";
+        bobbyNode.bubbleEl.dataset.rawContent = partial;
         Engine.formatBubbleContent(bobbyNode.bubbleEl, partial);
       } else {
-        bobbyNode.bubbleEl.textContent =
+        const errMsg =
           `嚯，接口那边儿出岔子了：${err?.message || "网络异常或被浏览器拦截"}。\n你可以点右上角「API 设置」核对 Base URL / Key / Model ID，或者先清除密钥切回离线模式唠两句！`;
+        bobbyNode.bubbleEl.dataset.rawContent = errMsg;
+        bobbyNode.bubbleEl.textContent = errMsg;
       }
       updateUsageStatsBar();
       scrollChatToBottom();
@@ -4268,16 +8068,119 @@ window.BobbyChatEngine = (function () {
   function bindEvents() {
     dom.bobbyCharacterBtn.addEventListener("click", handleBobbyClick);
 
+    if (dom.classroomLedClock) {
+      dom.classroomLedClock.addEventListener("click", handleClockClick);
+    }
+
+    if (dom.chalkboardLive) {
+      const nextBoard = () => {
+        Sound.poke();
+        renderChalkboard(runtime.chalkboardIdx + 1, { animateWipe: true });
+        startChalkboardAutoCycle();
+      };
+      dom.chalkboardLive.addEventListener("click", nextBoard);
+      dom.chalkboardLive.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          nextBoard();
+        }
+      });
+    }
+
+    // 鼠标在首页移动时，Bobby 微微随视角倾身（Live2D 视差感）
+    if (dom.homeView && dom.bobbyCharacterBtn) {
+      let rafId = null;
+      dom.homeView.addEventListener("mousemove", (e) => {
+        if (runtime.currentView !== "home" || rafId) return;
+        rafId = requestAnimationFrame(() => {
+          rafId = null;
+          const nx = (e.clientX / Math.max(1, window.innerWidth)) * 2 - 1;
+          const tilt = (nx * 1.65).toFixed(2);
+          const shift = (nx * 3.5).toFixed(1);
+          dom.bobbyCharacterBtn.style.setProperty("--bobby-tilt", `${tilt}deg`);
+          dom.bobbyCharacterBtn.style.setProperty("--bobby-shift", `${shift}px`);
+        });
+      }, { passive: true });
+    }
+
+    if (dom.sceneSwitcherBtn && dom.sceneMenu) {
+      dom.sceneSwitcherBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const willOpen = dom.sceneMenu.classList.contains("hidden");
+        dom.sceneMenu.classList.toggle("hidden", !willOpen);
+        dom.sceneSwitcherBtn.setAttribute("aria-expanded", String(willOpen));
+      });
+      document.addEventListener("click", (e) => {
+        if (!dom.sceneMenu.classList.contains("hidden") &&
+            !dom.sceneMenu.contains(e.target) &&
+            !dom.sceneSwitcherBtn.contains(e.target)) {
+          dom.sceneMenu.classList.add("hidden");
+          dom.sceneSwitcherBtn.setAttribute("aria-expanded", "false");
+        }
+      });
+    }
+
+    if (dom.soundToggleBtn) {
+      dom.soundToggleBtn.addEventListener("click", () => {
+        const next = !Storage.getSoundEnabled();
+        Storage.setSoundEnabled(next);
+        updateSoundButtonUI();
+        if (next) Sound.toggle();
+      });
+    }
+
     dom.resetStateBtn.addEventListener("click", () => {
+      Sound.feed();
       Storage.resetState();
       renderStatusBars();
-      showSpeechBubble("状态重置完了！精神焕发，重新开始上课！");
+      showSpeechBubble("状态重置完了！精神焕发，重新开始上课！", { isHappy: true });
       runtime.hasShownIdleSinceLastFeed = false;
       scheduleIdleStateLine();
     });
 
-    dom.weiweiEntryBtn.addEventListener("click", openChatView);
+    dom.weiweiEntryBtn.addEventListener("click", () => {
+      setPrankDrawerOpen(false);
+      openChatView();
+    });
+
+    if (dom.prankToggleBtn && dom.prankDock) {
+      dom.prankToggleBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        Sound.toggle();
+        const isOpen = dom.prankDock.classList.contains("prank-dock--open");
+        setPrankDrawerOpen(!isOpen);
+      });
+      // 点击页面空白处自动收起已固定的“课堂整活”栏目
+      document.addEventListener("click", (e) => {
+        if (
+          dom.prankDock.classList.contains("prank-dock--open") &&
+          !dom.prankDock.querySelector(".prank-dock-inner").contains(e.target)
+        ) {
+          setPrankDrawerOpen(false);
+        }
+      });
+    }
     dom.backHomeBtn.addEventListener("click", backToHomeView);
+
+    if (dom.toggleSidebarBtn) {
+      dom.toggleSidebarBtn.addEventListener("click", toggleSidebar);
+    }
+    if (dom.chatSidebarBackdrop) {
+      dom.chatSidebarBackdrop.addEventListener("click", closeMobileSidebar);
+    }
+    if (dom.newSessionBtn) {
+      dom.newSessionBtn.addEventListener("click", () => {
+        Sound.toggle();
+        startNewSession();
+      });
+    }
+
+    if (dom.askModeFollowupBtn) {
+      dom.askModeFollowupBtn.addEventListener("click", () => setAskMode("followup"));
+    }
+    if (dom.askModeNewBtn) {
+      dom.askModeNewBtn.addEventListener("click", () => setAskMode("new"));
+    }
 
     dom.homeOpenSettingsBtn.addEventListener("click", () => openApiModal({ blurChat: false }));
     dom.openApiModalBtn.addEventListener("click", () => openApiModal({ blurChat: true }));
@@ -4323,7 +8226,9 @@ window.BobbyChatEngine = (function () {
     dom.clearChatBtn.addEventListener("click", () => {
       if (runtime.isGenerating) stopGenerating();
       Storage.clearChatHistory();
+      renderSessionList();
       renderChatHistory();
+      syncAskModeForCurrentSession();
     });
 
     dom.sendMsgBtn.addEventListener("click", () => {
@@ -4354,10 +8259,22 @@ window.BobbyChatEngine = (function () {
 
   function init() {
     cacheDom();
+    applyScene(Storage.getScenePreference());
+    updateSoundButtonUI();
+    updateLedClock();
+    runtime.clockTimer = setInterval(updateLedClock, 15000);
+    renderChalkboard(0, { animateWipe: false });
+    startChalkboardAutoCycle();
+    startBobbyAmbientLoop();
+
     renderFeedCards();
     renderStatusBars();
     renderBooksShowcase();
+    renderPrankShelf();
     renderQuickPrompts();
+    runtime.activeSessionId = Storage.getActiveSessionId();
+    renderSessionList();
+    syncAskModeForCurrentSession();
     updateModeBadges();
     bindEvents();
 
