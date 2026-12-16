@@ -139,7 +139,9 @@ Bobby.pranks = (function () {
     if (!outcome) return;
     Bobby.collection.record(act.id, outcome.text);
 
-    if (outcome.sound && typeof Sound[outcome.sound] === "function") {
+    if (act.id === "classout_prank" && outcome.isWarning) {
+      // ClassOut 失败时直接播放《Never Gonna Give You Up》视频原声，不叠加提示音
+    } else if (outcome.sound && typeof Sound[outcome.sound] === "function") {
       Sound[outcome.sound]();
     } else {
       Sound.poke();
@@ -172,6 +174,9 @@ Bobby.pranks = (function () {
     const tf = transformMap[act.id];
     if (tf) {
       applyBobbyTransform(tf);
+    }
+    if (act.id === "classout_prank") {
+      Bobby.blackboard.showClassInResult(Boolean(outcome.isWarning));
     }
     if (act.id === "ugly_wallpaper") {
       Bobby.blackboard.showBoard(true);

@@ -68,6 +68,9 @@ Bobby.singing = (function () {
 
   function playYangtzeSong(act) {
     stopYangtzeSong({ silent: true });
+    if (Bobby.blackboard && typeof Bobby.blackboard.stopBoardMedia === "function") {
+      Bobby.blackboard.stopBoardMedia();
+    }
     clearTimeout(runtime.idleTimer);
     if (!yangtzePlayer.audio) {
       const audio = new Audio("assets/audio/bobby-yangtze-song.mp3");

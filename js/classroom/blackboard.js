@@ -1,12 +1,47 @@
 Bobby.blackboard = (function () {
   const Sound = window.BobbySound;
+  const Storage = window.BobbyStorage;
   const { dom, runtime } = Bobby;
+  let babyLaughAudio = null;
+
+  function getRickrollVideo() {
+    return document.getElementById("rickroll-video");
+  }
+
+  function stopBoardMedia() {
+    const video = getRickrollVideo();
+    if (video) {
+      video.pause();
+      try {
+        video.currentTime = 0;
+      } catch (_) {}
+    }
+    if (babyLaughAudio) {
+      babyLaughAudio.pause();
+      babyLaughAudio.currentTime = 0;
+    }
+  }
+
+  function playBabyLaughAudio() {
+    if (!Storage.getSoundEnabled()) return;
+    if (Bobby.singing && typeof Bobby.singing.stopYangtzeSong === "function" && Bobby.singing.isSingingNow()) {
+      Bobby.singing.stopYangtzeSong({ silent: true });
+    }
+    if (!babyLaughAudio) {
+      babyLaughAudio = new Audio("assets/audio/baby-laugh.mp3");
+      babyLaughAudio.preload = "auto";
+    }
+    babyLaughAudio.currentTime = 0;
+    babyLaughAudio.volume = 0.85;
+    babyLaughAudio.play().catch(() => {});
+  }
 
   function hideBirthdayBoard() {
     clearTimeout(runtime.birthdayBoardTimer);
     runtime.birthdayBoardTimer = null;
+    stopBoardMedia();
     if (dom.birthdayBoardOverlay) {
-      dom.birthdayBoardOverlay.classList.remove("is-active", "is-laughing");
+      dom.birthdayBoardOverlay.classList.remove("is-active", "is-wallpaper", "is-laughing", "is-classin", "is-rickroll");
       dom.birthdayBoardOverlay.tabIndex = -1;
     }
     if (dom.classroomScene) {
@@ -16,19 +51,61 @@ Bobby.blackboard = (function () {
 
   function showBoard(wallpaper = false) {
     const board = dom.birthdayBoardOverlay;
-    board.classList.remove("is-laughing");
+    if (!board) return;
+    stopBoardMedia();
+    board.classList.remove("is-laughing", "is-classin", "is-rickroll");
     board.tabIndex = 0;
     board.classList.toggle("is-wallpaper", wallpaper);
     board.title = wallpaper ? "点一下照片试试" : "点击恢复数学板书";
     board.setAttribute("aria-label", board.title);
     clearTimeout(runtime.birthdayBoardTimer);
-    if (dom.birthdayBoardOverlay) {
-      dom.birthdayBoardOverlay.classList.add("is-active");
-    }
+    board.classList.add("is-active");
     if (dom.classroomScene) {
       dom.classroomScene.classList.add("is-birthday-board");
     }
     runtime.birthdayBoardTimer = setTimeout(hideBirthdayBoard, wallpaper ? 12000 : 15000);
+  }
+
+  function showClassInResult(isRickrolled) {
+    const board = dom.birthdayBoardOverlay;
+    if (!board) return;
+    stopBoardMedia();
+    clearTimeout(runtime.birthdayBoardTimer);
+    board.classList.remove("is-wallpaper", "is-laughing", "is-classin", "is-rickroll");
+    board.tabIndex = 0;
+
+    if (isRickrolled) {
+      if (Bobby.singing && typeof Bobby.singing.stopYangtzeSong === "function" && Bobby.singing.isSingingNow()) {
+        Bobby.singing.stopYangtzeSong({ silent: true });
+      }
+      board.classList.add("is-rickroll", "is-active");
+      board.title = "点击关闭 ClassOut 恶作剧视频，恢复数学板书";
+      board.setAttribute("aria-label", board.title);
+      if (dom.classroomScene) {
+        dom.classroomScene.classList.add("is-birthday-board");
+      }
+      const video = getRickrollVideo();
+      if (video) {
+        video.muted = !Storage.getSoundEnabled();
+        video.volume = 0.82;
+        video.currentTime = 0;
+        video.onended = () => hideBirthdayBoard();
+        video.play().catch(() => {
+          // 若浏览器限制带声自动播放，自动退回到静音播放确保画面可见
+          video.muted = true;
+          video.play().catch(() => {});
+        });
+      }
+      runtime.birthdayBoardTimer = setTimeout(hideBirthdayBoard, 14500);
+    } else {
+      board.classList.add("is-classin", "is-active");
+      board.title = "ClassIn 已启动，点击恢复数学板书";
+      board.setAttribute("aria-label", board.title);
+      if (dom.classroomScene) {
+        dom.classroomScene.classList.add("is-birthday-board");
+      }
+      runtime.birthdayBoardTimer = setTimeout(hideBirthdayBoard, 8000);
+    }
   }
 
   const CHALKBOARDS = [
@@ -178,9 +255,9 @@ Bobby.blackboard = (function () {
           board.classList.add("is-laughing");
           board.title = "点击恢复数学板书";
           board.setAttribute("aria-label", "奶娃 Bobby 捧腹大笑，点击恢复数学板书");
-          Sound.combo();
+          playBabyLaughAudio();
           clearTimeout(runtime.birthdayBoardTimer);
-          runtime.birthdayBoardTimer = setTimeout(hideBirthdayBoard, 5000);
+          runtime.birthdayBoardTimer = setTimeout(hideBirthdayBoard, 4800);
           return;
         }
         Sound.poke();
@@ -195,5 +272,5 @@ Bobby.blackboard = (function () {
     }
   }
 
-  return { bindEvents, showBoard, renderChalkboard, startChalkboardAutoCycle };
+  return { bindEvents, showBoard, showClassInResult, stopBoardMedia, renderChalkboard, startChalkboardAutoCycle };
 })();
