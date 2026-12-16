@@ -11,6 +11,7 @@ Bobby.collection = (function () {
     ["table", "样本量为一", "在 Bobby 的牌桌上打完一局。"],
     ["packet", "今晚加一套卷子", "比 Bobby 先抢到红包。"],
     ["song", "安可！", "完整听一遍《长江之歌》。"],
+    ["lesson", "今天居然没拖堂", "听到上课铃，答完随堂课的三个问题。"],
     ["combo", "耐心压力测试", "试试连续戳 Bobby，看他能忍几下。"]
   ];
   const dialog = document.getElementById("collection");

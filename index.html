@@ -45,6 +45,7 @@
   <link rel="stylesheet" href="games/redpacket/redpacket.css" />
   <link rel="stylesheet" href="css/mobile.css" />
   <link rel="stylesheet" href="css/collection.css" />
+  <link rel="stylesheet" href="games/lesson/lesson.css" />
 </head>
 <body>
   <!-- =========================================================
@@ -179,7 +180,7 @@
     <aside class="feed-sidebar" aria-label="投喂 Bobby">
       <div class="panel-header">
         <h2>投喂 Bobby</h2>
-        <span class="panel-hint">点击互动</span>
+        <button id="lesson-start">上课铃 ↗</button>
       </div>
       <div id="feed-card-list" class="feed-card-list">
         <!-- 由脚本 根据 BobbyConfig.FEED_ITEMS 动态渲染 -->
@@ -716,6 +717,14 @@
       </div>
     </div>
   </div>
+  <dialog id="lesson" aria-label="Bobby 随堂课">
+    <header><span id="lesson-time"></span><form method="dialog"><button aria-label="退出课堂">×</button></form></header>
+    <h2 id="lesson-title"></h2>
+    <div id="lesson-board"></div>
+    <p id="lesson-talk" aria-live="polite"></p>
+    <div id="lesson-choices"></div>
+  </dialog>
+
   <dialog id="collection" aria-labelledby="collection-title">
     <header>
       <div>
@@ -759,6 +768,7 @@
   <script src="js/chat/chat.js"></script>
   <script src="js/bobby/collection.js"></script>
   <script src="js/mobile.js"></script>
+  <script src="games/lesson/lesson.js"></script>
   <script src="js/main.js"></script>
 </body>
 </html>
