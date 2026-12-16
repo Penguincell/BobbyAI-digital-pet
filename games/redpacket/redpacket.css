@@ -261,6 +261,8 @@
 
 .rp-stats-foot {
   width: 100%;
+  white-space: pre-line;
+  line-height: 1.6;
   text-align: center;
   font-family: var(--font-mono);
   font-size: 11px;

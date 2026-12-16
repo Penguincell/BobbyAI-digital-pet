@@ -25,7 +25,8 @@ Bobby.redpacket = (function () {
     if (!dom.rpStatsFoot) return;
     const s = Storage.getRedPacketStats();
     const best = s.bestMs != null ? `${s.bestMs} ms` : "--";
-    dom.rpStatsFoot.textContent = `战绩：你赢 ${s.wins} 次 · Bobby 赢 ${s.losses} 次 · 你的最快手速：${best}`;
+    const average = s.timedRounds ? `${Math.round(s.totalMs / s.timedRounds)} ms` : "--";
+    dom.rpStatsFoot.textContent = `你赢 ${s.wins} 次 · Bobby 赢 ${s.losses} 次\n最快手速 ${best} · 平均手速 ${average}`;
   }
 
   function openRedPacketModal() {
@@ -86,6 +87,10 @@ Bobby.redpacket = (function () {
     }
 
     const bobbyMs = rpState.bobbyReactionMs;
+    if (playerMs != null) {
+      stats.totalMs += playerMs;
+      stats.timedRounds += 1;
+    }
     if (playerWon) {
       stats.wins += 1;
       if (stats.bestMs == null || playerMs < stats.bestMs) {

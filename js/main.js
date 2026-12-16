@@ -34,7 +34,6 @@
     Bobby.settings.bindEvents();
     Bobby.sessions.bindEvents();
     Bobby.chat.bindEvents();
-    Bobby.lesson.bindEvents();
     Bobby.mobile.bindEvents();
     Bobby.collection.bindEvents();
     Bobby.moments.init();

@@ -7,12 +7,9 @@ Bobby.mobile = (function () {
   function layout() {
     if (sheet.open) sheet.close();
     dom.chatView.style.removeProperty("--chat-height");
-    const lesson = document.getElementById("lesson-start");
     if (narrow.matches) {
-      document.getElementById("mobile-pranks").after(lesson);
       document.querySelector(".scene-frame").after(dom.speechBubble);
     } else {
-      document.querySelector(".class-actions").append(lesson);
       document.querySelector(".bobby-stage-anchor").prepend(dom.speechBubble);
     }
   }

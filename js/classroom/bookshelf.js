@@ -52,7 +52,7 @@ Bobby.bookshelf = (function () {
       card.style.setProperty("--dy", `${(Math.abs(offset) * 1.6).toFixed(1)}px`);
       // 中间的书压在最上面，两侧的书依次被压在下层
       card.style.setProperty("--zi", String(20 - Math.round(Math.abs(offset))));
-      card.innerHTML = `<img src="${book.image}" alt="${book.title}" loading="lazy" />`;
+      card.innerHTML = `<span class="book-cover"><img src="${book.image}" alt="${book.title}" loading="lazy" /></span>`;
       card.addEventListener("mouseenter", () => showBookPreview(book));
       card.addEventListener("click", () => {
         hideBookPreview();

@@ -47,6 +47,7 @@
 #collection h3 { font: bold 16px var(--font-serif); margin: 0; }
 #collection p { font-size: 14px; color: #736958; line-height: 1.7; margin: 5px 0 0; }
 #collection .collected p { font: 16px/1.75 var(--font-serif); color: #253c33; }
+#collection-list small { display: block; margin-top: 6px; color: #736958; font-size: 13px; letter-spacing: normal; }
 .collected h3::after {
   content: "已收录";
   display: inline-block;

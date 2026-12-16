@@ -599,6 +599,8 @@
 .weiwei-gradient-mask {
   position: absolute;
   inset: 0;
+  /* 连同背景虚化一起淡入，避免在人物和对白上出现横向分界线。 */
+  mask-image: linear-gradient(to bottom, transparent, rgb(0 0 0 / 12%) 10%, rgb(0 0 0 / 82%) 32%, black 44%);
   background: linear-gradient(
     to bottom,
     rgba(250, 245, 235, 0) 0%,
@@ -709,11 +711,6 @@
 
 .book-cover-card {
   width: 84px;
-  border-radius: 7px;
-  overflow: hidden;
-  background: #ffffff;
-  box-shadow: 0 10px 20px rgba(24, 18, 12, 0.22);
-  border: 2px solid rgba(255, 255, 255, 0.96);
   /* 扇形：绕底边中点旋转，越往外倾角越大、稍微下沉 */
   transform-origin: 50% 100%;
   transform: scale(0.75) translateY(12px);
@@ -722,9 +719,21 @@
   will-change: transform;
   transition:
     transform 0.18s cubic-bezier(0.22, 1, 0.36, 1),
-    opacity 0.16s ease,
-    box-shadow 0.16s ease;
+    opacity 0.16s ease;
   cursor: pointer;
+}
+
+/* 外层保留扇形书位的悬停区，只有内层封面随鼠标上浮。 */
+.book-cover {
+  display: block;
+  pointer-events: none;
+  border-radius: 7px;
+  overflow: hidden;
+  background: #fff;
+  box-shadow: 0 10px 20px rgba(24, 18, 12, 0.22);
+  border: 2px solid rgba(255, 255, 255, 0.96);
+  transform-origin: 50% 100%;
+  transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.16s ease;
 }
 
 .weiwei-dock:hover .book-cover-card,
@@ -734,9 +743,13 @@
 }
 
 .book-cover-card:hover {
-  transform: scale(1.14) translateY(-16px) rotate(0deg) !important;
-  box-shadow: 0 20px 36px rgba(20, 32, 24, 0.34), 0 0 0 2px var(--seal-red);
   z-index: 60;
+}
+
+.book-cover-card:hover .book-cover {
+  pointer-events: auto;
+  transform: rotate(calc(-1 * var(--tilt))) translateY(calc(-18px - var(--dy))) scale(1.14);
+  box-shadow: 0 20px 36px rgba(20, 32, 24, 0.34), 0 0 0 2px var(--seal-red);
 }
 
 /* 悬停《伟伟道来》某册时，在左侧窗前空位弹出大图封面展示（不挡 Bobby 与侧栏） */

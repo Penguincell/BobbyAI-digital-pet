@@ -430,7 +430,7 @@ window.BobbyStorage = (function () {
 
   // ---------- 抢红包拼手速战绩 ----------
   function getRedPacketStats() {
-    const fallback = { wins: 0, losses: 0, bestMs: null };
+    const fallback = { wins: 0, losses: 0, bestMs: null, totalMs: 0, timedRounds: 0 };
     const saved = safeParse(localStorage.getItem(KEYS.REDPACKET_STATS), fallback);
     return { ...fallback, ...saved };
   }
