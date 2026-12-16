@@ -1886,6 +1886,12 @@ body {
 /* =========================================================
    新增样式：场景切换器、音效开关、人物点击动效、历史边栏、提问模式开关
    ========================================================= */
+.home-topbar-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
 .scene-switcher-wrap {
   position: relative;
 }
@@ -1893,7 +1899,8 @@ body {
 .scene-menu {
   position: absolute;
   top: calc(100% + 8px);
-  right: 0;
+  left: 0;
+  right: auto;
   width: 214px;
   padding: 6px;
   border-radius: 14px;
@@ -4956,15 +4963,14 @@ body {
   <section id="home-view" class="view view--active" aria-label="BobbyAI 教室首页">
     <!-- 顶部悬浮极简胶囊栏（不遮挡教室吊灯与光影） -->
     <header class="home-topbar">
-      <div class="brand-pill">
-        <span class="brand-seal">伟</span>
-        <div class="brand-text">
-          <strong>BobbyAI</strong>
-          <span>每个人的专属宠物</span>
+      <div class="home-topbar-left">
+        <div class="brand-pill">
+          <span class="brand-seal">伟</span>
+          <div class="brand-text">
+            <strong>BobbyAI</strong>
+            <span>每个人的专属宠物</span>
+          </div>
         </div>
-      </div>
-
-      <div class="home-topbar-actions">
         <div class="scene-switcher-wrap">
           <button id="scene-switcher-btn" class="glass-btn" type="button" title="切换教室背景场景" aria-haspopup="true" aria-expanded="false">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -4976,6 +4982,9 @@ body {
           </button>
           <div id="scene-menu" class="scene-menu hidden" role="menu" aria-label="教室场景切换"></div>
         </div>
+      </div>
+
+      <div class="home-topbar-actions">
         <button id="open-mahjong-btn" class="glass-btn" type="button" title="跟 Bobby 搓一局期望值麻将（仅娱乐积分）">
           <span aria-hidden="true">🀄</span>
           <span>搓一局</span>
