@@ -973,9 +973,95 @@ body {
 }
 
 .book-cover-card:hover {
-  transform: scale(1.08) translateY(-12px) rotate(0deg) !important;
-  box-shadow: 0 18px 34px rgba(20, 32, 24, 0.32);
+  transform: scale(1.14) translateY(-16px) rotate(0deg) !important;
+  box-shadow: 0 20px 36px rgba(20, 32, 24, 0.34), 0 0 0 2px var(--seal-red);
   z-index: 60;
+}
+
+/* 悬停《伟伟道来》某册时，在左侧窗前空位弹出大图封面展示（不挡 Bobby 与侧栏） */
+.book-preview-stage {
+  position: fixed;
+  left: 268px;
+  top: 43%;
+  transform: translateY(-50%) scale(0.9) rotate(-2deg);
+  width: 218px;
+  z-index: 38;
+  pointer-events: none;
+  opacity: 0;
+  transition:
+    opacity 0.24s ease,
+    transform 0.32s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.book-preview-stage.book-preview-stage--show {
+  opacity: 1;
+  transform: translateY(-50%) scale(1) rotate(0deg);
+}
+
+.book-preview-card {
+  background: rgba(252, 250, 246, 0.96);
+  border-radius: 12px;
+  padding: 8px;
+  border: 1px solid rgba(28, 25, 23, 0.14);
+  box-shadow: 0 24px 52px rgba(18, 16, 14, 0.32);
+}
+
+.book-preview-img {
+  width: 100%;
+  height: auto;
+  display: block;
+  border-radius: 8px;
+  border: 1px solid rgba(28, 25, 23, 0.08);
+}
+
+.book-preview-meta {
+  padding: 8px 4px 2px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.book-preview-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.book-preview-title {
+  font-family: var(--font-serif);
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.book-preview-tag {
+  font-size: 9.5px;
+  font-weight: 700;
+  color: var(--seal-red);
+  background: var(--seal-red-soft);
+  padding: 1.5px 5px;
+  border-radius: 4px;
+  white-space: nowrap;
+}
+
+.book-preview-topics {
+  font-size: 11px;
+  color: var(--ink-soft);
+  line-height: 1.4;
+}
+
+@media (max-width: 1160px) {
+  .book-preview-stage {
+    left: 256px;
+    width: 186px;
+  }
+}
+
+@media (max-width: 920px) {
+  .book-preview-stage {
+    display: none;
+  }
 }
 
 .book-cover-card img {
@@ -3809,6 +3895,20 @@ body {
       </div>
     </aside>
 
+    <!-- 悬停《伟伟道来》封面时在左侧窗前空位展示大图封面（不遮挡 Bobby） -->
+    <div id="book-preview-stage" class="book-preview-stage" aria-hidden="true">
+      <div class="book-preview-card">
+        <img id="book-preview-img" class="book-preview-img" src="" alt="" />
+        <div class="book-preview-meta">
+          <div class="book-preview-head">
+            <span id="book-preview-title" class="book-preview-title"></span>
+            <span id="book-preview-tag" class="book-preview-tag"></span>
+          </div>
+          <div id="book-preview-topics" class="book-preview-topics"></div>
+        </div>
+      </div>
+    </div>
+
     <!-- 底部居中：“伟伟道来”悬停上浮 + 暖雾渐显遮罩 + 十一本书立体陈列 -->
     <div id="weiwei-dock" class="weiwei-dock">
       <div class="weiwei-gradient-mask" aria-hidden="true"></div>
@@ -4594,19 +4694,96 @@ window.BobbyConfig = {
     }
   ],
 
-  // 6. 底部“伟伟道来”上浮展示的 11 本书封面（扇形陈列，图源 Pictures/Book1-11）
+  // 6. 底部“伟伟道来”上浮展示的 11 本书封面（含真实章节目录与 Bobby 专属讲解台词）
   BOOKS_SHOWCASE: [
-    { id: 1, title: "《伟伟道来》第 1 册", image: "assets/books/book-01.jpg" },
-    { id: 2, title: "《伟伟道来》第 2 册", image: "assets/books/book-02.jpg" },
-    { id: 3, title: "《伟伟道来》第 3 册", image: "assets/books/book-03.jpg" },
-    { id: 4, title: "《伟伟道来》第 4 册", image: "assets/books/book-04.jpg" },
-    { id: 5, title: "《伟伟道来》第 5 册", image: "assets/books/book-05.jpg" },
-    { id: 6, title: "《伟伟道来》第 6 册", image: "assets/books/book-06.jpg" },
-    { id: 7, title: "《伟伟道来》第 7 册", image: "assets/books/book-07.jpg" },
-    { id: 8, title: "《伟伟道来》第 8 册", image: "assets/books/book-08.jpg" },
-    { id: 9, title: "《伟伟道来》第 9 册", image: "assets/books/book-09.jpg" },
-    { id: 10, title: "《伟伟道来》第 10 册", image: "assets/books/book-10.jpg" },
-    { id: 11, title: "《伟伟道来》第 11 册", image: "assets/books/book-11.jpg" }
+    {
+      id: 1,
+      title: "《伟伟道来》第 1 册",
+      topics: "1 预备知识 · 2 函数",
+      edition: "高中数学指导",
+      image: "assets/books/book-01.jpg",
+      bobbyLine: "《伟伟道来》第 1 册：预备知识与函数！打地基的一本——集合、映射、定义域、单调性全在这儿，这本没吃透后头全白搭！"
+    },
+    {
+      id: 2,
+      title: "《伟伟道来》第 2 册",
+      topics: "3 导数",
+      edition: "高中数学指导",
+      image: "assets/books/book-02.jpg",
+      bobbyLine: "《伟伟道来》第 2 册：导数！我的看家本事——切线、极值、含参讨论、放缩压轴全收齐了。这破导还求不出来？翻这本！"
+    },
+    {
+      id: 3,
+      title: "《伟伟道来》第 3 册",
+      topics: "4 三角函数 · 5 平面向量",
+      edition: "高中数学指导",
+      image: "assets/books/book-03.jpg",
+      bobbyLine: "《伟伟道来》第 3 册：三角函数与平面向量！单位圆、诱导公式、正余弦图像，外加向量加减与数量积——数形结合最顺手的一册！"
+    },
+    {
+      id: 4,
+      title: "《伟伟道来》第 4 册",
+      topics: "6 数列 · 7 复数",
+      edition: "高中数学指导",
+      image: "assets/books/book-04.jpg",
+      bobbyLine: "《伟伟道来》第 4 册：数列与复数！记住我《考前必读》亲手写的——错复数题我剁了你！数列不可能错选，只可能少选！"
+    },
+    {
+      id: 5,
+      title: "《伟伟道来》第 5 册",
+      topics: "8 立体几何",
+      edition: "高中数学指导",
+      image: "assets/books/book-05.jpg",
+      bobbyLine: "《伟伟道来》第 5 册：立体几何！正方体、棱锥、外接球、空间向量建系——这题不用空间向量你就被筛选了！"
+    },
+    {
+      id: 6,
+      title: "《伟伟道来》第 6 册",
+      topics: "9 解析几何",
+      edition: "高中数学指导",
+      image: "assets/books/book-06.jpg",
+      bobbyLine: "《伟伟道来》第 6 册：解析几何！直线、椭圆、双曲线、抛物线，硬算联立韦达定理——这本最考计算功底，别看错符号啊！"
+    },
+    {
+      id: 7,
+      title: "《伟伟道来》第 7 册",
+      topics: "10 计数原理 · 11 概率 · 12 统计",
+      edition: "高中数学指导",
+      image: "assets/books/book-07.jpg",
+      bobbyLine: "《伟伟道来》第 7 册：计数原理、概率与统计！排列组合、正态分布、期望方差——先把它整明白再谈打麻将，久赌必输！"
+    },
+    {
+      id: 8,
+      title: "《伟伟道来》第 8 册",
+      topics: "13 线性代数 · 14 空间解析几何",
+      edition: "学生恶搞加编 · 大学",
+      image: "assets/books/book-08.jpg",
+      bobbyLine: "《伟伟道来》第 8 册：线性代数与空间解析几何！这本是你们小兔崽子恶搞塞进来的——特征值、行列式降阶全在里头，嘴上嫌弃但真管用！"
+    },
+    {
+      id: 9,
+      title: "《伟伟道来》第 9 册",
+      topics: "15 微积分",
+      edition: "学生恶搞加编 · 大学",
+      image: "assets/books/book-09.jpg",
+      bobbyLine: "《伟伟道来》第 9 册：微积分！定积分面积、旋转体体积、洛必达与泰勒展开——又一本你们瞎加的，大学高数期末救命靠它还真行！"
+    },
+    {
+      id: 10,
+      title: "《伟伟道来》第 10 册",
+      topics: "16 C语言 · 17 C++ · 18 Python",
+      edition: "学生恶搞加编 · 大学",
+      image: "assets/books/book-10.jpg",
+      bobbyLine: "《伟伟道来》第 10 册：C 语言、C++ 和 Python 程序设计？！不儿，我一教数学的你们连写代码都给我编进去了？行，循环和递归我也略懂一二！"
+    },
+    {
+      id: 11,
+      title: "《伟伟道来》第 11 册",
+      topics: "19 数字电路 · 20 模拟电路",
+      edition: "学生恶搞加编 · 大学",
+      image: "assets/books/book-11.jpg",
+      bobbyLine: "《伟伟道来》第 11 册：数字电路与模拟电路？！逻辑门、运放电路都印我名儿上了……这帮小兔崽子真是啥都敢塞，模电挂科别赖我啊！"
+    }
   ],
 
   // 7. API 提供商默认配置（用户可在弹窗内自由修改）
@@ -6446,6 +6623,11 @@ window.BobbySound = (function () {
     dom.weiweiDock = document.getElementById("weiwei-dock");
     dom.weiweiEntryBtn = document.getElementById("weiwei-entry-btn");
     dom.weiweiBooksShelf = document.getElementById("weiwei-books-shelf");
+    dom.bookPreviewStage = document.getElementById("book-preview-stage");
+    dom.bookPreviewImg = document.getElementById("book-preview-img");
+    dom.bookPreviewTitle = document.getElementById("book-preview-title");
+    dom.bookPreviewTag = document.getElementById("book-preview-tag");
+    dom.bookPreviewTopics = document.getElementById("book-preview-topics");
     dom.prankDock = document.getElementById("prank-dock");
     dom.prankToggleBtn = document.getElementById("prank-toggle-btn");
     dom.prankShelf = document.getElementById("prank-shelf");
@@ -6566,6 +6748,40 @@ window.BobbySound = (function () {
       .join(" · ");
   }
 
+  function showBookPreview(book) {
+    if (!book || !dom.bookPreviewStage) return;
+    if (dom.bookPreviewImg) {
+      dom.bookPreviewImg.src = book.image;
+      dom.bookPreviewImg.alt = book.title;
+    }
+    if (dom.bookPreviewTitle) dom.bookPreviewTitle.textContent = book.title;
+    if (dom.bookPreviewTag) {
+      dom.bookPreviewTag.textContent = book.id >= 8 ? "恶搞加编" : "亲编正册";
+    }
+    if (dom.bookPreviewTopics) dom.bookPreviewTopics.textContent = book.topics || "";
+
+    dom.bookPreviewStage.classList.add("book-preview-stage--show");
+
+    // 同时让 Bobby 说出这本《伟伟道来》的名字与内容（避免重复触发同一本）
+    if (!runtime.isFeeding && runtime.lastPreviewBookId !== book.id) {
+      runtime.lastPreviewBookId = book.id;
+      Sound.poke();
+      showSpeechBubble(book.bobbyLine || `${book.title}：${book.topics || ""}`, {
+        isHappy: book.id <= 7
+      });
+      triggerBobbyAnim("bobby-nod");
+      runtime.hasShownIdleSinceLastFeed = false;
+      scheduleIdleStateLine();
+    }
+  }
+
+  function hideBookPreview() {
+    if (dom.bookPreviewStage) {
+      dom.bookPreviewStage.classList.remove("book-preview-stage--show");
+    }
+    runtime.lastPreviewBookId = null;
+  }
+
   function renderBooksShowcase() {
     dom.weiweiBooksShelf.innerHTML = "";
     const total = Config.BOOKS_SHOWCASE.length;
@@ -6573,7 +6789,7 @@ window.BobbySound = (function () {
     Config.BOOKS_SHOWCASE.forEach((book, idx) => {
       const card = document.createElement("div");
       card.className = "book-cover-card";
-      card.title = `${book.title}（点击进入伟伟道来答疑）`;
+      card.title = `${book.title}（${book.topics || ""} · 点击进入答疑）`;
       const offset = idx - mid;
       // 扇形：中间一本立正，两侧依次向外倾并微微下沉，连成一道弧
       card.style.setProperty("--tilt", `${(offset * 2.2).toFixed(2)}deg`);
@@ -6582,9 +6798,16 @@ window.BobbySound = (function () {
       card.style.setProperty("--zi", String(20 - Math.round(Math.abs(offset))));
       card.style.transitionDelay = `${0.18 + idx * 0.035}s`;
       card.innerHTML = `<img src="${book.image}" alt="${book.title}" loading="lazy" />`;
-      card.addEventListener("click", () => openChatView());
+      card.addEventListener("mouseenter", () => showBookPreview(book));
+      card.addEventListener("click", () => {
+        hideBookPreview();
+        openChatView();
+      });
       dom.weiweiBooksShelf.appendChild(card);
     });
+    if (dom.weiweiDock) {
+      dom.weiweiDock.addEventListener("mouseleave", hideBookPreview);
+    }
   }
 
   function setPrankDrawerOpen(open) {
