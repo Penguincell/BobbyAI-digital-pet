@@ -1,0 +1,272 @@
+/* =========================================================
+   🏃 12:15 拖堂大逃亡（主屏幕实景潜行 · Bobby 本人转身巡视）
+   ========================================================= */
+
+/* 逃亡模式开启时，暂时让出底部《伟伟道来》书架位置，绝不重叠 */
+#home-view.is-escape-mode .weiwei-dock {
+  opacity: 0;
+  pointer-events: none;
+  transform: translateX(-50%) translateY(24px);
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+/* Bobby 回头扫视时，教室四周泛起红色压迫感警戒边 */
+.classroom-scene::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 25;
+  opacity: 0;
+  box-shadow: inset 0 0 90px rgba(204, 42, 32, 0.55);
+  background: radial-gradient(circle at 65% 48%, rgba(220, 48, 36, 0.16) 0%, rgba(180, 24, 18, 0.06) 55%, rgba(160, 18, 14, 0.24) 100%);
+  transition: opacity 0.1s ease;
+}
+
+.classroom-scene.is-escape-watch::after {
+  opacity: 1;
+}
+
+.classroom-scene.is-escape-warn::after {
+  opacity: 0.45;
+  box-shadow: inset 0 0 60px rgba(217, 130, 24, 0.45);
+  background: radial-gradient(circle at 65% 48%, rgba(235, 160, 32, 0.1) 0%, transparent 70%);
+}
+
+/* Bobby 主屏幕三态姿势（真实背影写板书 / 停笔侧耳预警 / 猛然回头正脸扫视） */
+.bobby-character.bobby-escape-write .bobby-portrait {
+  transform: translateY(0px);
+  filter: drop-shadow(0 10px 18px rgba(10, 16, 12, 0.28));
+  animation: escapeBobbyWrite 0.65s ease-in-out infinite;
+}
+
+.bobby-character.bobby-escape-warn .bobby-portrait {
+  transform: rotate(3.5deg) translateY(-2px);
+  filter: drop-shadow(0 0 14px rgba(238, 168, 34, 0.72));
+  animation: none;
+}
+
+.bobby-character.bobby-escape-watch .bobby-portrait {
+  transform: scale(1.06) translateY(-3px);
+  filter: contrast(1.06) saturate(1.05) drop-shadow(0 0 18px rgba(220, 52, 38, 0.65));
+  animation: none;
+}
+
+@keyframes escapeBobbyWrite {
+  0%, 100% { transform: translate(0px, 0px) rotate(-0.8deg); }
+  50% { transform: translate(2px, -3px) rotate(0.8deg); }
+}
+
+/* 底部悬浮控制条（清透日光宣纸白，不遮挡黑板与 Bobby） */
+.escape-hud-bar {
+  position: fixed;
+  left: 50%;
+  bottom: 18px;
+  transform: translateX(-50%);
+  width: min(540px, calc(100vw - 32px));
+  z-index: 55;
+  padding: 12px 16px 11px;
+  border-radius: 16px;
+  background: rgba(252, 250, 246, 0.96);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(28, 25, 23, 0.14);
+  box-shadow: 0 20px 48px rgba(16, 20, 18, 0.26);
+  color: var(--ink);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  transition: border-color 0.12s ease, box-shadow 0.12s ease;
+}
+
+.escape-hud-bar.hidden {
+  display: none;
+}
+
+.escape-hud-bar[data-state="warn"] {
+  border-color: #d98218;
+  box-shadow: 0 18px 44px rgba(217, 130, 24, 0.24), 0 0 0 2px rgba(217, 130, 24, 0.25);
+}
+
+.escape-hud-bar[data-state="watch"] {
+  border-color: #c93b2b;
+  box-shadow: 0 18px 44px rgba(201, 59, 43, 0.28), 0 0 0 3px rgba(201, 59, 43, 0.28);
+}
+
+.escape-hud-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.escape-hud-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.escape-clock-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 8px;
+  background: #1a211e;
+  color: #ff5b4d;
+  font-family: var(--font-mono);
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.8px;
+}
+
+.escape-bobby-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  background: rgba(31, 92, 68, 0.12);
+  color: #1f5c44;
+  transition: background 0.1s ease, color 0.1s ease;
+}
+
+.escape-hud-bar[data-state="warn"] .escape-bobby-badge {
+  background: #fff1cc;
+  color: #9c5700;
+}
+
+.escape-hud-bar[data-state="watch"] .escape-bobby-badge {
+  background: #c93b2b;
+  color: #ffffff;
+}
+
+.escape-strikes {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink-muted);
+}
+
+.escape-strikes strong {
+  color: var(--seal-red);
+}
+
+.escape-close-btn {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  border: 1px solid rgba(28, 25, 23, 0.12);
+  background: #ffffff;
+  color: var(--ink-muted);
+  font-size: 17px;
+  line-height: 1;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background 0.14s ease, color 0.14s ease;
+}
+
+.escape-close-btn:hover {
+  background: rgba(184, 59, 43, 0.1);
+  color: var(--seal-red);
+}
+
+.escape-corridor-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ink);
+  margin-bottom: 6px;
+}
+
+.escape-track {
+  position: relative;
+  height: 12px;
+  border-radius: 999px;
+  background: rgba(28, 25, 23, 0.1);
+}
+
+.escape-fill {
+  height: 100%;
+  width: 0%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #277355 0%, #38a169 65%, #e09c35 100%);
+  transition: width 0.06s linear;
+}
+
+.escape-runner {
+  position: absolute;
+  top: 50%;
+  left: 0%;
+  transform: translate(-50%, -56%);
+  font-size: 18px;
+  line-height: 1;
+  pointer-events: none;
+  transition: left 0.06s linear;
+}
+
+.escape-milestones {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 4px;
+  font-size: 10.5px;
+  color: var(--ink-muted);
+}
+
+.escape-controls {
+  display: flex;
+  gap: 8px;
+}
+
+.escape-sneak-btn {
+  flex: 1;
+  padding: 11px 16px;
+  border-radius: 10px;
+  border: none;
+  background: linear-gradient(135deg, #1f5c44 0%, #2c7a5b 100%);
+  color: #ffffff;
+  font-size: 14.5px;
+  font-weight: 700;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+  box-shadow: 0 6px 16px rgba(31, 92, 68, 0.22);
+  transition: transform 0.08s ease, background 0.1s ease;
+}
+
+.escape-sneak-btn.is-holding {
+  transform: scale(0.98);
+  background: linear-gradient(135deg, #c97c18 0%, #dd9428 100%);
+}
+
+.escape-sneak-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.escape-start-btn {
+  padding: 11px 15px;
+  border-radius: 10px;
+  border: 1px solid rgba(28, 25, 23, 0.14);
+  background: #ffffff;
+  color: var(--ink);
+  font-size: 13.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.14s ease;
+}
+
+.escape-start-btn:hover {
+  background: #f3efe6;
+}
+
+.escape-stats-foot {
+  font-size: 11.5px;
+  color: var(--ink-muted);
+  text-align: center;
+}

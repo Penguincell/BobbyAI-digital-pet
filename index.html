@@ -43,6 +43,7 @@
   <link rel="stylesheet" href="games/mahjong/mahjong.css" />
   <link rel="stylesheet" href="css/classboard.css" />
   <link rel="stylesheet" href="games/redpacket/redpacket.css" />
+  <link rel="stylesheet" href="games/escape/escape.css" />
   <link rel="stylesheet" href="css/mobile.css" />
   <link rel="stylesheet" href="css/collection.css" />
   <link rel="stylesheet" href="css/moments.css" />
@@ -73,17 +74,6 @@
           </button>
           <div id="scene-menu" class="scene-menu hidden" role="menu" aria-label="教室场景切换"></div>
         </div>
-      </div>
-
-      <div class="home-topbar-actions">
-        <button id="open-mahjong-btn" class="glass-btn" type="button" title="跟 Bobby 搓一局期望值麻将（仅娱乐积分）">
-          <span aria-hidden="true">🀄</span>
-          <span>搓一局</span>
-        </button>
-        <button id="open-redpacket-btn" class="glass-btn" type="button" title="去「小Bobby远端养殖场」跟 Bobby 拼手速抢 200 大红包">
-          <span aria-hidden="true">🧧</span>
-          <span>抢红包</span>
-        </button>
         <button aria-label="切换音效" id="sound-toggle-btn" class="glass-btn" type="button" title="切换互动音效">
           <svg id="sound-icon-on" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
@@ -95,6 +85,21 @@
             <line x1="17" y1="9" x2="23" y2="15"></line>
           </svg>
           <span id="sound-toggle-label">音效开</span>
+        </button>
+      </div>
+
+      <div class="home-topbar-actions">
+        <button id="open-mahjong-btn" class="glass-btn" type="button" title="跟 Bobby 搓一局期望值麻将（仅娱乐积分）">
+          <span aria-hidden="true">🀄</span>
+          <span>搓一局</span>
+        </button>
+        <button id="open-redpacket-btn" class="glass-btn" type="button" title="去「小Bobby远端养殖场」跟 Bobby 拼手速抢 200 大红包">
+          <span aria-hidden="true">🧧</span>
+          <span>抢红包</span>
+        </button>
+        <button id="open-escape-btn" class="glass-btn" type="button" title="12:15 拖堂大逃亡：趁 Bobby 转身写板书偷偷溜去泥岗食堂！">
+          <span aria-hidden="true">🏃</span>
+          <span>逃拖堂</span>
         </button>
         <span id="home-api-pill" class="mode-pill mode-pill--offline">离线对话模式</span>
         <button aria-label="API 设置" id="home-open-settings-btn" class="glass-btn" type="button" title="配置 API 密钥">
@@ -317,6 +322,43 @@
       <span class="song-player-title">🎤 Bobby 实录 · 《长江之歌》</span>
       <span id="song-player-time" class="song-player-time">00:00 / 00:56</span>
       <button id="song-stop-btn" class="song-stop-btn" type="button">⏹ 停唱</button>
+    </div>
+    <!-- 🏃 12:15 拖堂大逃亡（主屏幕底部悬浮控制条，直盯讲台上的 Bobby 本人） -->
+    <div id="escape-hud-bar" class="escape-hud-bar hidden" data-state="write" role="region" aria-label="12:15 拖堂大逃亡">
+      <div class="escape-hud-top">
+        <div class="escape-hud-left">
+          <span class="escape-clock-pill">⏰ <span id="escape-clock-val">12:15</span></span>
+          <span id="escape-bobby-badge" class="escape-bobby-badge">🟢 准备拖堂</span>
+          <span class="escape-strikes">🚨 被抓 <strong id="escape-strikes-val">0/2</strong></span>
+        </div>
+        <button id="escape-close-btn" class="escape-close-btn" type="button" title="退出逃拖堂">×</button>
+      </div>
+
+      <div>
+        <div class="escape-corridor-head">
+          <span id="escape-stage-label">盯紧讲台上的 Bobby！背身按住开溜，停笔瞬间立刻松手！</span>
+          <span id="escape-pct">0%</span>
+        </div>
+        <div class="escape-track">
+          <div id="escape-fill" class="escape-fill"></div>
+          <span id="escape-runner" class="escape-runner" aria-hidden="true">✍️</span>
+        </div>
+        <div class="escape-milestones">
+          <span>🎒 收书包</span>
+          <span>💳 摸饭卡</span>
+          <span>🤫 溜后门</span>
+          <span>🍱 冲食堂</span>
+        </div>
+      </div>
+
+      <div class="escape-controls">
+        <button id="escape-sneak-btn" class="escape-sneak-btn" type="button" disabled>🏃 按住偷偷开溜（或按住空格键）</button>
+        <button id="escape-start-btn" class="escape-start-btn" type="button">▶ 开始逃亡</button>
+      </div>
+
+      <div id="escape-stats-foot" class="escape-stats-foot">
+        战绩：成功溜走 0 次 · 被抓罚站 0 次 · 最快逃离：--
+      </div>
     </div>
   </section>
 
@@ -810,6 +852,7 @@
   <script src="games/mahjong/mahjong.js"></script>
   <script src="js/classroom/classboard.js"></script>
   <script src="games/redpacket/redpacket.js"></script>
+  <script src="games/escape/escape.js"></script>
   <script src="js/chat/settings.js"></script>
   <script src="js/chat/sessions.js"></script>
   <script src="js/chat/chat.js"></script>
