@@ -1,0 +1,855 @@
+/* =========================================================
+   视图 1：全屏沉浸式校园教室首页
+   ========================================================= */
+#home-view {
+  position: relative;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+}
+
+/* 教室场景层：锁死背景图原生的 16:9 比例并铺满视口。
+   人物与讲台的遮挡关系依赖这层严格对齐，不能被 object-fit 裁歪。 */
+.classroom-scene {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: max(100vw, 177.7778vh);
+  height: max(100vh, 56.25vw);
+  transform: translate(-50%, -50%);
+  z-index: 0;
+}
+
+.classroom-backdrop {
+  position: absolute;
+  inset: 0;
+  background-image: url("../assets/scene-nigang-day.png");
+  background-size: 100% 100%;
+  background-position: center;
+  background-repeat: no-repeat;
+  z-index: 0;
+  transition: background-image 0.45s ease, filter 0.45s ease;
+}
+
+.classroom-scene[data-scene-theme="night"] .classroom-vignette {
+  background:
+    linear-gradient(180deg, rgba(10, 14, 26, 0.34) 0%, rgba(12, 16, 28, 0.04) 22%, rgba(12, 16, 28, 0.04) 76%, rgba(10, 14, 24, 0.46) 100%),
+    radial-gradient(ellipse at center, transparent 54%, rgba(10, 14, 26, 0.36) 100%);
+}
+
+.classroom-scene[data-scene-theme="morning"] .classroom-vignette {
+  background:
+    linear-gradient(180deg, rgba(18, 28, 36, 0.16) 0%, rgba(18, 28, 36, 0) 20%, rgba(18, 28, 36, 0) 78%, rgba(20, 26, 24, 0.28) 100%),
+    radial-gradient(ellipse at center, transparent 62%, rgba(20, 28, 34, 0.2) 100%);
+}
+
+/* 教室实时 LED 电子钟（在墙面上，z-index 位于 Bobby 身后绝不遮挡人物） */
+.classroom-led-clock {
+  position: absolute;
+  left: var(--clock-left, 59.3%);
+  top: var(--clock-top, 30.8%);
+  width: var(--clock-width, 6.1%);
+  height: var(--clock-height, 4.8%);
+  display: var(--clock-display, flex);
+  transform: translate(-50%, -50%);
+  z-index: 2;
+  border: 1px solid rgba(255, 108, 92, 0.24);
+  border-radius: 4px;
+  background: linear-gradient(180deg, #1b1716, #282120);
+  box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.72), 0 1px 4px rgba(0, 0, 0, 0.35);
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-mono);
+  font-size: clamp(9px, 1.15vw, 19px);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: #ff5648;
+  text-shadow: 0 0 6px rgba(255, 76, 62, 0.75);
+  cursor: pointer;
+  padding: 0;
+  transition: transform 0.18s ease, box-shadow 0.2s ease;
+}
+
+.classroom-led-clock:hover {
+  transform: translate(-50%, -50%) scale(1.08);
+  box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.72), 0 0 12px rgba(255, 86, 72, 0.45);
+}
+
+.classroom-led-clock .clock-colon {
+  display: inline-block;
+  margin: 0 0.5px;
+  animation: ledBlink 1.4s steps(2, start) infinite;
+}
+
+@keyframes ledBlink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.32; }
+}
+
+.classroom-vignette {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(180deg, rgba(22, 18, 13, 0.24) 0%, rgba(22, 18, 13, 0) 20%, rgba(22, 18, 13, 0) 76%, rgba(24, 18, 12, 0.36) 100%),
+    radial-gradient(ellipse at center, transparent 58%, rgba(28, 21, 14, 0.26) 100%);
+  pointer-events: none;
+  /* 压在人物与桌面物件之上：这样贴图与背景接受同一层暗角，
+     不会出现「补上去的一块比周围亮」的接缝 */
+  z-index: 5;
+}
+
+/* 顶部悬浮极简胶囊 */
+.home-topbar {
+  position: relative;
+  z-index: 25;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 24px 0;
+  pointer-events: none;
+}
+
+.home-topbar > * {
+  pointer-events: auto;
+}
+
+.brand-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 18px 10px 10px;
+  border-radius: 999px;
+  background: rgba(24, 42, 34, 0.66);
+  backdrop-filter: blur(14px);
+  border: 1px solid rgba(255, 249, 238, 0.34);
+  box-shadow: 0 8px 22px rgba(15, 22, 18, 0.22);
+  color: #fdf9f1;
+}
+
+.brand-seal {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: linear-gradient(145deg, #d8ab62, #b48036);
+  color: #1f170d;
+  font-family: var(--font-serif);
+  font-weight: 800;
+  font-size: 15px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.45);
+}
+
+.brand-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.2;
+  gap: 2px;
+}
+
+.brand-text strong {
+  font-size: 14px;
+  letter-spacing: 0.4px;
+}
+
+.brand-text span {
+  font-size: 10.5px;
+  color: rgba(253, 249, 241, 0.78);
+  letter-spacing: 0.8px;
+}
+
+.home-topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* Bobby 站在黑板右侧、讲台后方：底边落在台面上，下半身被讲台台沿遮住 */
+.bobby-stage-anchor {
+  position: absolute;
+  left: 63.5254%;
+  bottom: 41.233%;
+  height: 28.646%;
+  transform: translateX(-50%);
+  z-index: 3;
+  pointer-events: none;
+}
+
+.bobby-character {
+  display: block;
+  height: 100%;
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  position: relative;
+  pointer-events: auto;
+  -webkit-tap-highlight-color: transparent;
+  transform-origin: bottom center;
+  transition: transform 0.32s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* 鼠标靠近 / 悬停：只放大不位移，底边始终贴着讲台，不会露到台面以下 */
+.bobby-character:hover,
+.bobby-character:focus-visible {
+  transform: scale(1.05);
+  outline: none;
+}
+
+.bobby-character.bobby-bounce {
+  animation: bobbyBounce 0.46s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.bobby-portrait {
+  display: block;
+  height: 100%;
+  width: auto;
+  user-select: none;
+  -webkit-user-drag: none;
+  /* 立绘底边就是讲台台面的后沿：人物只露上半身，正好被桌面切住 */
+  filter: drop-shadow(0 10px 20px rgba(12, 20, 15, 0.3));
+}
+
+/* 桌面上的物件（黑板擦）站在 Bobby 身前，单独一层盖住他的底边 */
+.desk-object {
+  position: absolute;
+  z-index: 4;
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+  pointer-events: none;
+}
+
+.desk-object--eraser {
+  left: 63.4766%;
+  top: 56.7708%;
+  width: 4.2969%;
+  height: 2.0833%;
+  background-image: url("../assets/desk-eraser.png");
+}
+
+/* 长条形和纸对话框（浮在 Bobby 头部左侧，小尾巴指向他） */
+.speech-bubble {
+  position: absolute;
+  right: calc(100% + 16px);
+  top: 0.5%;
+  background: rgba(255, 252, 246, 0.95);
+  backdrop-filter: blur(12px);
+  color: var(--ink);
+  padding: 16px 24px;
+  border-radius: 16px;
+  border: 1.5px solid rgba(201, 151, 76, 0.45);
+  box-shadow:
+    0 14px 32px rgba(18, 24, 20, 0.24),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  /* 固定成横条：一句话进来就是一条，而不是一团方块 */
+  width: min(520px, 34vw);
+  opacity: 0;
+  transform: scale(0.86) translateY(8px);
+  transform-origin: right top;
+  pointer-events: none;
+}
+
+.speech-bubble.speech-bubble--show {
+  opacity: 1;
+  transform: scale(1) translateY(0);
+  animation: bubblePop 0.34s cubic-bezier(0.34, 1.56, 0.64, 1);
+  pointer-events: auto;
+}
+
+.speech-bubble.speech-bubble--thinking {
+  color: var(--ink-muted);
+  font-style: italic;
+}
+
+/* 警告态：浅红底 + 红字（触发刷投喂上限时用） */
+.speech-bubble.speech-bubble--warning {
+  background: rgba(253, 234, 233, 0.97);
+  border-color: rgba(186, 42, 48, 0.55);
+  box-shadow:
+    0 14px 32px rgba(122, 28, 30, 0.26),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+
+.speech-text {
+  font-size: 16px;
+  line-height: 1.6;
+  color: var(--ink);
+}
+
+.speech-bubble--warning .speech-text {
+  color: #b3272d;
+  font-weight: 700;
+}
+
+.speech-tail {
+  position: absolute;
+  right: -9px;
+  top: calc(50% - 8px);
+  width: 16px;
+  height: 16px;
+  background: rgba(255, 252, 246, 0.95);
+  border-right: 1.5px solid rgba(201, 151, 76, 0.45);
+  border-top: 1.5px solid rgba(201, 151, 76, 0.45);
+  transform: rotate(45deg);
+  border-top-right-radius: 3px;
+}
+
+.speech-bubble--warning .speech-tail {
+  background: rgba(253, 234, 233, 0.97);
+  border-right-color: rgba(186, 42, 48, 0.55);
+  border-top-color: rgba(186, 42, 48, 0.55);
+}
+
+@keyframes bubblePop {
+  0% { opacity: 0; transform: scale(0.8) translateY(10px); }
+  72% { opacity: 1; transform: scale(1.02) translateY(-2px); }
+  100% { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+/* 被警告时右侧情绪卡片边框闪一次红光 */
+@keyframes statusAlarm {
+  0% {
+    border-color: var(--paper-border);
+    box-shadow: var(--shadow-soft), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+  }
+  16% {
+    border-color: rgba(198, 40, 46, 0.95);
+    box-shadow:
+      0 0 0 3px rgba(198, 40, 46, 0.3),
+      0 16px 38px rgba(150, 28, 32, 0.38),
+      inset 0 0 18px rgba(198, 40, 46, 0.12);
+  }
+  55% {
+    border-color: rgba(198, 40, 46, 0.42);
+    box-shadow:
+      0 0 0 1px rgba(198, 40, 46, 0.13),
+      0 10px 24px rgba(150, 28, 32, 0.16);
+  }
+  100% {
+    border-color: var(--paper-border);
+    box-shadow: var(--shadow-soft), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+  }
+}
+
+.status-sidebar.status-sidebar--alarm {
+  animation: statusAlarm 1.15s ease-out 1;
+}
+
+@keyframes bobbyBounce {
+  0% { transform: scale(1); }
+  35% { transform: scale(1.055, 0.965); }
+  70% { transform: scale(0.99, 1.02); }
+  100% { transform: scale(1); }
+}
+
+/* =========================================================
+   左右悬浮磨砂和纸面板（优雅停靠在画面边缘，不压黑板）
+   ========================================================= */
+.feed-sidebar,
+.status-sidebar {
+  position: fixed;
+  top: 84px;
+  width: 250px;
+  background: var(--paper-glass);
+  backdrop-filter: blur(18px) saturate(1.2);
+  -webkit-backdrop-filter: blur(18px) saturate(1.2);
+  border-radius: 22px;
+  padding: 17px 16px;
+  box-shadow: var(--shadow-soft), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+  border: 1px solid var(--paper-border);
+  z-index: 20;
+}
+
+.feed-sidebar {
+  left: 20px;
+}
+
+.status-sidebar {
+  top: auto;
+  bottom: 20px;
+  right: 20px;
+}
+
+.panel-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding-bottom: 11px;
+  margin-bottom: 13px;
+  border-bottom: 1px solid var(--paper-line);
+}
+
+.panel-header h2 {
+  font-family: var(--font-serif);
+  font-size: 17.5px;
+  font-weight: 700;
+  color: var(--pine-deep);
+  letter-spacing: 0.5px;
+}
+
+.panel-hint {
+  font-size: 11.5px;
+  color: var(--ink-muted);
+}
+
+/* 投喂卡片 */
+.feed-card-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.feed-card {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  width: 100%;
+  text-align: left;
+  padding: 9px 10px;
+  border-radius: 15px;
+  border: 1px solid rgba(120, 96, 70, 0.12);
+  background: rgba(255, 253, 248, 0.82);
+  cursor: pointer;
+  transition:
+    transform 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.2s ease,
+    border-color 0.2s ease,
+    background 0.2s ease;
+}
+
+.feed-card:hover:not(:disabled) {
+  transform: translateX(4px);
+  background: #fffefb;
+  border-color: var(--gold-warm);
+  box-shadow: 0 8px 18px rgba(45, 34, 20, 0.1);
+}
+
+.feed-card:active:not(:disabled) {
+  transform: translateX(2px) scale(0.98);
+}
+
+.feed-card:disabled {
+  opacity: 0.58;
+  cursor: wait;
+}
+
+/* 投喂物品图：卡片里最抢眼的元素，比文字大一圈 */
+.feed-card-img {
+  width: 64px;
+  height: 64px;
+  border-radius: 16px;
+  object-fit: cover;
+  flex-shrink: 0;
+  box-shadow:
+    0 5px 12px rgba(30, 22, 14, 0.16),
+    inset 0 0 0 1px rgba(120, 96, 70, 0.06);
+  border: 2px solid rgba(255, 255, 255, 0.95);
+  background: #fffdf8;
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.feed-card:hover:not(:disabled) .feed-card-img {
+  transform: scale(1.04);
+}
+
+.feed-card-info {
+  min-width: 0;
+  flex: 1;
+}
+
+.feed-card-title {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.feed-card-sub {
+  font-size: 12px;
+  color: var(--ink-muted);
+  margin-top: 3px;
+}
+
+/* 情绪状态进度条（学院莫兰迪高级配色） */
+.status-bars-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.status-item {
+  position: relative;
+}
+
+.status-item-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 15px;
+  margin-bottom: 8px;
+}
+
+.status-item-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+/* 小图标装进彩色圆角底片：图标本身 22px，明显大于 15px 的文字 */
+.status-icon-badge {
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+  border-radius: 11px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.65),
+    0 2px 6px rgba(46, 34, 20, 0.08);
+}
+
+.status-svg-icon {
+  width: 22px;
+  height: 22px;
+  flex-shrink: 0;
+  opacity: 1;
+}
+
+.status-item-val {
+  font-size: 12.5px;
+  color: var(--ink-soft);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.status-track {
+  height: 8px;
+  border-radius: 999px;
+  background: rgba(105, 86, 65, 0.14);
+  overflow: hidden;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.08);
+}
+
+.status-fill {
+  height: 100%;
+  border-radius: 999px;
+  transition: width 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+  box-shadow: 0 0 8px rgba(0, 0, 0, 0.08);
+}
+
+.delta-float {
+  position: absolute;
+  right: 0;
+  top: -13px;
+  font-size: 12px;
+  font-weight: 800;
+  pointer-events: none;
+  animation: floatUpFade 1.15s ease-out forwards;
+}
+
+.delta-float--pos { color: #1e7a57; }
+.delta-float--neg { color: #b93c42; }
+
+@keyframes floatUpFade {
+  0% { opacity: 0; transform: translateY(4px); }
+  22% { opacity: 1; transform: translateY(-2px); }
+  100% { opacity: 0; transform: translateY(-18px); }
+}
+
+.status-footer-note {
+  margin-top: 14px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--paper-line);
+  font-size: 11px;
+  color: var(--ink-muted);
+  line-height: 1.5;
+}
+
+/* =========================================================
+   底部：“伟伟道来”上浮 + 暖雾渐变遮罩 + 七本书立体陈列
+   ========================================================= */
+.weiwei-dock {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 98px;
+  z-index: 35;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  pointer-events: none;
+  transition: height 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.weiwei-dock:hover,
+.weiwei-dock.weiwei-dock--open {
+  height: 336px;
+}
+
+.weiwei-gradient-mask {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to bottom,
+    rgba(250, 245, 235, 0) 0%,
+    rgba(250, 245, 235, 0.62) 26%,
+    rgba(250, 245, 235, 0.94) 58%,
+    rgba(250, 245, 235, 0.99) 100%
+  );
+  backdrop-filter: blur(4px);
+  opacity: 0;
+  transition: opacity 0.36s ease;
+  pointer-events: none;
+}
+
+.weiwei-dock:hover .weiwei-gradient-mask,
+.weiwei-dock.weiwei-dock--open .weiwei-gradient-mask {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.weiwei-dock-inner {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: 1040px;
+  padding: 0 24px 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  pointer-events: auto;
+}
+
+/* 烫金书卷风“伟伟道来”按钮 */
+.weiwei-entry-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  border: 1.5px solid rgba(226, 187, 120, 0.72);
+  background: linear-gradient(135deg, #1b4d39 0%, #123326 100%);
+  color: #fdf8ed;
+  padding: 12px 28px;
+  border-radius: 999px;
+  cursor: pointer;
+  box-shadow:
+    0 12px 28px rgba(14, 34, 24, 0.4),
+    inset 0 1px 0 rgba(255, 243, 214, 0.25);
+  transition:
+    transform 0.36s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.28s ease,
+    border-color 0.25s ease;
+}
+
+.weiwei-entry-btn:hover {
+  border-color: #f0cf8e;
+  box-shadow: 0 16px 36px rgba(14, 34, 24, 0.5);
+}
+
+.weiwei-btn-seal {
+  font-size: 11px;
+  font-weight: 700;
+  color: #21180b;
+  background: linear-gradient(135deg, #ebd096, #c9974c);
+  padding: 3px 9px;
+  border-radius: 999px;
+  letter-spacing: 0.4px;
+}
+
+.weiwei-btn-title {
+  font-family: var(--font-serif);
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: 3px;
+}
+
+.weiwei-btn-arrow {
+  font-size: 17px;
+  color: #ebd096;
+  transition: transform 0.2s ease;
+}
+
+.weiwei-entry-btn:hover .weiwei-btn-arrow {
+  transform: translateX(4px);
+}
+
+/* 十一本《伟伟道来》封面，扇形摊开 */
+.weiwei-books-shelf {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 4px;
+  margin-top: 0;
+  max-height: 0;
+  opacity: 0;
+  overflow: visible;
+  pointer-events: none;
+  transition: max-height 0.35s ease, margin-top 0.35s ease, opacity 0.25s ease;
+}
+
+.weiwei-dock:hover .weiwei-books-shelf,
+.weiwei-dock.weiwei-dock--open .weiwei-books-shelf {
+  max-height: 180px;
+  margin-top: 18px;
+  /* 底部留白：旋转后的书角不能压到下面那句小字 */
+  padding-bottom: 18px;
+  opacity: 1;
+  pointer-events: auto;
+  transition-delay: 0.16s;
+}
+
+.book-cover-card {
+  width: 84px;
+  border-radius: 7px;
+  overflow: hidden;
+  background: #ffffff;
+  box-shadow: 0 10px 20px rgba(24, 18, 12, 0.22);
+  border: 2px solid rgba(255, 255, 255, 0.96);
+  /* 扇形：绕底边中点旋转，越往外倾角越大、稍微下沉 */
+  transform-origin: 50% 100%;
+  transform: scale(0.45) translateY(16px);
+  z-index: var(--zi, 1);
+  opacity: 0;
+  transition:
+    transform 0.44s cubic-bezier(0.34, 1.56, 0.64, 1),
+    opacity 0.34s ease,
+    box-shadow 0.22s ease;
+  cursor: pointer;
+}
+
+.weiwei-dock:hover .book-cover-card,
+.weiwei-dock.weiwei-dock--open .book-cover-card {
+  transform: scale(1) translateY(var(--dy, 0px)) rotate(var(--tilt, 0deg));
+  opacity: 1;
+}
+
+.book-cover-card:hover {
+  transform: scale(1.14) translateY(-16px) rotate(0deg) !important;
+  box-shadow: 0 20px 36px rgba(20, 32, 24, 0.34), 0 0 0 2px var(--seal-red);
+  z-index: 60;
+}
+
+/* 悬停《伟伟道来》某册时，在左侧窗前空位弹出大图封面展示（不挡 Bobby 与侧栏） */
+.book-preview-stage {
+  position: fixed;
+  left: 268px;
+  top: 43%;
+  transform: translateY(-50%) scale(0.9) rotate(-2deg);
+  width: 218px;
+  z-index: 38;
+  pointer-events: none;
+  opacity: 0;
+  transition:
+    opacity 0.24s ease,
+    transform 0.32s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.book-preview-stage.book-preview-stage--show {
+  opacity: 1;
+  transform: translateY(-50%) scale(1) rotate(0deg);
+}
+
+.book-preview-card {
+  background: rgba(252, 250, 246, 0.96);
+  border-radius: 12px;
+  padding: 8px;
+  border: 1px solid rgba(28, 25, 23, 0.14);
+  box-shadow: 0 24px 52px rgba(18, 16, 14, 0.32);
+}
+
+.book-preview-img {
+  width: 100%;
+  height: auto;
+  display: block;
+  border-radius: 8px;
+  border: 1px solid rgba(28, 25, 23, 0.08);
+}
+
+.book-preview-meta {
+  padding: 8px 4px 2px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.book-preview-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.book-preview-title {
+  font-family: var(--font-serif);
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.book-preview-tag {
+  font-size: 9.5px;
+  font-weight: 700;
+  color: var(--seal-red);
+  background: var(--seal-red-soft);
+  padding: 1.5px 5px;
+  border-radius: 4px;
+  white-space: nowrap;
+}
+
+.book-preview-topics {
+  font-size: 11px;
+  color: var(--ink-soft);
+  line-height: 1.4;
+}
+
+@media (max-width: 1160px) {
+  .book-preview-stage {
+    left: 256px;
+    width: 186px;
+  }
+}
+
+@media (max-width: 920px) {
+  .book-preview-stage {
+    display: none;
+  }
+}
+
+.book-cover-card img {
+  width: 100%;
+  height: 110px;
+  object-fit: cover;
+  display: block;
+}
+
+.weiwei-tagline {
+  margin-top: 0;
+  max-height: 0;
+  overflow: hidden;
+  font-family: var(--font-serif);
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--pine-deep);
+  letter-spacing: 0.8px;
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity 0.35s ease, transform 0.35s ease, max-height 0.3s ease, margin-top 0.3s ease;
+}
+
+.weiwei-dock:hover .weiwei-tagline,
+.weiwei-dock.weiwei-dock--open .weiwei-tagline {
+  max-height: 36px;
+  margin-top: 16px;
+  opacity: 1;
+  transform: translateY(0);
+  transition-delay: 0.54s;
+}

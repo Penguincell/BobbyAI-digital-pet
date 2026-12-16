@@ -1,0 +1,91 @@
+/* =========================================================
+   响应式适配（桌面宽屏最佳，中窄屏不重叠遮挡）
+   ========================================================= */
+@media (max-width: 1160px) {
+  .feed-sidebar,
+  .status-sidebar {
+    width: 236px;
+  }
+  .feed-card-img {
+    width: 56px;
+    height: 56px;
+    border-radius: 14px;
+  }
+  .feed-card-title {
+    font-size: 15.5px;
+  }
+  .feed-card-sub {
+    font-size: 11.5px;
+  }
+  .status-item-head,
+  .status-item-label {
+    font-size: 14.5px;
+  }
+  .status-item-val {
+    font-size: 12px;
+  }
+  .status-icon-badge {
+    width: 29px;
+    height: 29px;
+    border-radius: 10px;
+  }
+  .status-svg-icon {
+    width: 20px;
+    height: 20px;
+  }
+  .book-cover-card {
+    width: 64px;
+  }
+  .book-cover-card img {
+    height: 86px;
+  }
+}
+
+@media (max-width: 920px) {
+  #home-view {
+    overflow-y: auto;
+    overflow-x: hidden;
+  }
+  /* 竖屏 / 窄屏：把场景横移，让 Bobby 与讲台落在画面中间 */
+  .classroom-scene {
+    left: auto;
+    right: calc(45vw - 0.364746 * max(100vw, 177.7778vh));
+    transform: translateY(-50%);
+  }
+  .speech-bubble {
+    width: min(200px, 46vw);
+    padding: 13px 16px;
+  }
+  .speech-text {
+    font-size: 15px;
+  }
+  .stage-spacer {
+    display: block;
+    height: 62vh;
+    flex: none;
+  }
+  .feed-sidebar,
+  .status-sidebar {
+    position: relative;
+    top: auto;
+    bottom: auto;
+    left: auto;
+    right: auto;
+    width: auto;
+    margin: 0 16px 14px;
+  }
+  .status-sidebar {
+    margin-bottom: 115px;
+  }
+  .feed-card-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .feed-card {
+    min-width: 0;
+  }
+  .chat-mini-status {
+    display: none;
+  }
+}

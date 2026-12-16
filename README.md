@@ -123,7 +123,7 @@ Bobby 拥有可见状态：精力、心情、灵感、耐心，状态影响对�
 
 ### 2. 人设定位和语言风格
 
-见 [SYSTEM_PROMPT.md](SYSTEM_PROMPT.md)。完整人设、语言风格、口癖、示例对话与「Bobby 二三事」经历素材库都在那份文档里。
+人设、口癖、示例对话和「Bobby 二三事」都在 [personality.js](js/bobby/personality.js) 中。
 
 ### 3. 离线模式
 
@@ -174,42 +174,37 @@ Bobby 拥有可见状态：精力、心情、灵感、耐心，状态影响对�
 
 ```text
 BobbyAI-digital-pet/
-├── index.html        # 页面结构、样式、配置与全部前端逻辑（单文件）
-├── SYSTEM_PROMPT.md  # Bobby 的人设 / 语言风格 / 输出格式 / 示例（唯一来源）
-├── assets/           # 首页与答疑页用到的图片资源
-│   ├── scene-bg.png           # 经典原版教室背景（已去掉右下角 AI 水印）
-│   ├── scene-nigang-day.png   # 深中泥岗·晴朗教室
-│   ├── scene-nigang-night.png # 深中泥岗·晚自习
-│   ├── scene-nigang-courtyard.png # 深中泥岗·钟楼连廊
-│   ├── bobby-figure.png       # Bobby 立绘（白底已抠成透明）
-│   ├── desk-eraser.png        # 讲台上的黑板擦（独立图层，压在人物身前）
-│   ├── bobby-avatar.png       # 答疑页头像
-│   ├── 长江之歌.mp3            # 备用音频（当前代码里暂未引用）
-│   └── books/                 # 《伟伟道来》第 1-11 册封面
-├── _work/
-│   └── build_prompt.py        # 可选：把 SYSTEM_PROMPT.md 同步进 index.html
+├── index.html         # 页面结构和资源加载顺序
+├── css/               # 首页、答疑、班牌、动画和窄屏布局
+├── js/
+│   ├── config.js      # 场景、投喂物、整活卡片、书籍和模型配置
+│   ├── app.js         # 共享运行状态和页面元素
+│   ├── main.js        # 页面初始化与事件绑定入口
+│   ├── storage.js     # 本地存档
+│   ├── sound.js       # 交互音效
+│   ├── bobby/         # 人设、离线语料、投喂、情绪和立绘互动
+│   ├── classroom/     # 场景、板书、书架、整活、唱歌和班牌
+│   └── chat/          # 会话、设置、在线接口、离线匹配和回复渲染
+├── games/
+│   ├── mahjong/       # 麻将逻辑与样式
+│   └── redpacket/     # 抢红包逻辑与样式
+├── assets/            # 图片和音频
 └── README.md
 ```
 
-`assets/` 里的图都由原始素材或实景图处理而来（抠白底、去「豆包 AI 生成 / AI 生成」水印、按场景裁切）。原始素材在项目的上一级目录 `../Pictures/`，不进仓库，不影响页面运行。
-
 场景对齐靠 CSS 变量：每套场景在黑板上方写死 `--board-left/top/width/height`、`--podium-*`、`--clock-*`，Bobby 的站位、对话框、桌面物件随变量一起走；新增场景时按背景图像素量出这几个百分比填进去即可。
 
-**改人设只改 `SYSTEM_PROMPT.md`**：页面是纯静态单文件，运行时读不了 md，所以 prompt 同时以 JS 字符串的形式存在于 `index.html` 的 `SYSTEM_PROMPT_BASE`。改完 md 后跑一次
+修改人设时直接编辑 `js/bobby/personality.js` 中的模板字符串。LaTeX 反斜杠要写成两个，正文中的反引号也要转义。离线聊天的关键词和回复在 `js/bobby/dialogue.js`。
 
-```bash
-python _work/build_prompt.py
-```
+双击 `index.html` 即可运行，分享或部署时请保留整个目录。页面依次加载普通脚本，先加载配置和公共工具，再加载各功能，最后由 `js/main.js` 启动。功能文件用闭包保存私有变量，通过 `Bobby` 对象公开其他模块用到的方法。
 
-脚本会从「你是 **Bobby**」开始取正文，并做模板字符串转义（反斜杠、反引号、`${`）写回 `index.html`。`_work/` 是辅助目录，删掉也不影响页面运行。
-
-不需要 package.json、npm、打包工具。
+新增小游戏时，参考 `games/redpacket/`，把样式、规则和事件放在自己的目录。在 `index.html` 添加入口、弹窗和资源引用，在 `js/main.js` 调用游戏的 `bindEvents()`。需要保存战绩时，在 `js/storage.js` 增加对应的读写方法。
 
 ### 3. 总体架构
 
 ```text
 浏览器
-├── index.html（内联 CSS / JS，无外部模块）
+├── index.html（按顺序加载样式与脚本）
 │   ├── 读取 localStorage：API 配置、会话、状态、场景/音效偏好、最后访问日期
 │   ├── 首页：场景切换、动态板书、LED 钟、投喂、状态、立绘点击、书架
 │   ├── 离线：本地语料库匹配 / 兜底
@@ -243,6 +238,9 @@ python _work/build_prompt.py
 | bobby_scene_id | 字符串 | 场景偏好：`nigang-day` / `nigang-night` / `nigang-courtyard` / `classic` / `auto` |
 | bobby_sound_enabled | 字符串 | 音效开关，`"true"` / `"false"` |
 | bobby_usage_stats | 对象 | API 调用次数与输入/输出/总 token 累计 |
+| bobby_mahjong_stats | 对象 | 麻将积分和对局统计 |
+| bobby_redpacket_stats | 对象 | 抢红包胜负次数和最快用时 |
+| bobby_class_reviews | 数组 | 本机班牌评教记录，最多 12 条 |
 | bobby_last_visit | 字符串 | 最后访问日期，格式为 YYYY-MM-DD，用于判断连续未访问天数 |
 
 状态值在使用前会映射为“低”“一般”“高”等文字描述，不直接把数字暴露给模型。
@@ -293,7 +291,7 @@ DeepSeek 的流式响应按行处理：只识别以 data: 开头的行，解析 
 - 取 `choices[0].delta.content` 作为正文增量；兼容中转服务把正文放在 `choices[0].message.content` 的形态；
 - `choices[0].delta.reasoning_content` 只统计字数（思考模式会先于正文出现），不当作正文；
 - 记录 `choices[0].finish_reason`（`length` / `content_filter` / `stop`）与流内 `error` 对象；
-- 遇到 `[DONE]` 结束，不完整的 JSON 片段忽略。
+- 跨分块的内容先拼成完整行，流结束时处理剩余数据。遇到 `[DONE]` 结束，接口报错或 JSON 无法解析时显示错误。
 
 Claude 的流式响应按 Anthropic 的 SSE 事件格式解析，取内容块增量。
 
@@ -357,3 +355,7 @@ Claude 的流式响应按 Anthropic 的 SSE 事件格式解析，取内容块增
 - 若未来涉及真实人物语料，应明确标识“AI 模拟”而非本人，并处理数据授权和隐私问题。
 - API Key 由用户自行提供并承担费用；网站不保存密钥。
 - 数学内容优先保证准确性，人格模仿不凌驾于事实正确性之上。
+
+### 流式回复测试
+
+开发时可用 Node.js 20 及以上版本运行 `node tests/stream.test.cjs`。测试使用模拟响应，无需密钥或安装依赖。

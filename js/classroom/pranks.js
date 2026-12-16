@@ -1,0 +1,218 @@
+Bobby.pranks = (function () {
+  const Config = window.BobbyConfig;
+  const Storage = window.BobbyStorage;
+  const Sound = window.BobbySound;
+  const { dom, runtime } = Bobby;
+
+  function setPrankDrawerOpen(open) {
+    if (!dom.prankDock || !dom.prankToggleBtn) return;
+    if (open) {
+      dom.prankDock.classList.remove("prank-dock--dismissed");
+    }
+    dom.prankDock.classList.toggle("prank-dock--open", Boolean(open));
+    dom.prankToggleBtn.setAttribute("aria-expanded", String(Boolean(open)));
+  }
+
+  function dismissPrankDrawerImmediately() {
+    if (!dom.prankDock || !dom.prankToggleBtn) return;
+    dom.prankDock.classList.remove("prank-dock--open");
+    dom.prankDock.classList.add("prank-dock--dismissed");
+    dom.prankToggleBtn.setAttribute("aria-expanded", "false");
+    setTimeout(() => {
+      if (dom.prankDock && !dom.prankDock.matches(":hover")) {
+        dom.prankDock.classList.remove("prank-dock--dismissed");
+      }
+    }, 350);
+  }
+
+  function renderPrankShelf() {
+    if (!dom.prankShelf) return;
+    dom.prankShelf.innerHTML = "";
+    const list = Config.INTERACT_EVENTS || [];
+    const total = list.length;
+    const mid = (total - 1) / 2;
+    const accents = [
+      "#294866", // 靛蓝 ClassOut
+      "#6e473b", // 焦糖棕 丑照
+      "#b83b2b", // 朱砂红 红包
+      "#8c6a32", // 古铜金 木鱼
+      "#5c3a58", // 绛紫 不说脏话
+      "#235347", // 松烟绿 烧香
+      "#a65341", // 砖红 生日歌
+      "#1e3a2f", // 黑板绿 神解法
+      "#9c2f24"  // 歌剧红 长江之歌
+    ];
+
+    list.forEach((act, idx) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "prank-card";
+      const offset = idx - mid;
+      btn.style.setProperty("--tilt", `${(offset * 2.6).toFixed(2)}deg`);
+      btn.style.setProperty("--dy", `${(Math.abs(offset) * 2.2).toFixed(1)}px`);
+      btn.style.setProperty("--zi", String(20 - Math.round(Math.abs(offset))));
+      btn.style.setProperty("--card-accent", accents[idx % accents.length]);
+      btn.style.transitionDelay = `${0.08 + idx * 0.035}s`;
+      btn.innerHTML = `
+        <span class="prank-card-top">
+          <span class="prank-card-tag">${act.tag}</span>
+          <span class="prank-card-icon" aria-hidden="true">${act.icon}</span>
+        </span>
+        <span class="prank-card-body">
+          <span class="prank-card-title">${act.title}</span>
+          <span class="prank-card-desc">${act.desc}</span>
+        </span>
+      `;
+      btn.addEventListener("click", () => handlePrankClick(act));
+      dom.prankShelf.appendChild(btn);
+    });
+  }
+
+  const BOBBY_FX_CLASSES = [
+    "bobby-fx-disco",
+    "bobby-fx-blush",
+    "bobby-fx-gold",
+    "bobby-fx-zen",
+    "bobby-fx-steam",
+    "bobby-fx-divine",
+    "bobby-fx-birthday",
+    "bobby-fx-shocked",
+    "bobby-fx-singing"
+  ];
+  function clearBobbyTransform() {
+    clearTimeout(runtime.bobbyTransformTimer);
+    runtime.bobbyTransformTimer = null;
+    if (dom.bobbyCharacterBtn) {
+      dom.bobbyCharacterBtn.classList.remove(...BOBBY_FX_CLASSES);
+    }
+    if (dom.bobbyPropLayer) {
+      dom.bobbyPropLayer.innerHTML = "";
+    }
+  }
+
+  function applyBobbyTransform({ fxClass = "", headProp = "", halo = false, burst = [], durationMs = 5500 } = {}) {
+    clearBobbyTransform();
+    if (dom.bobbyCharacterBtn && fxClass) {
+      void dom.bobbyCharacterBtn.offsetWidth;
+      dom.bobbyCharacterBtn.classList.add(fxClass);
+    }
+    if (dom.bobbyPropLayer) {
+      if (halo) {
+        const ring = document.createElement("div");
+        ring.className = "bobby-halo-ring";
+        dom.bobbyPropLayer.appendChild(ring);
+      }
+      if (headProp) {
+        const prop = document.createElement("div");
+        prop.className = "bobby-head-prop";
+        prop.textContent = headProp;
+        dom.bobbyPropLayer.appendChild(prop);
+      }
+    }
+    if (Array.isArray(burst) && burst.length > 0) {
+      burst.forEach((sym, i) => {
+        setTimeout(() => {
+          Bobby.interaction.spawnBobbyFx(sym, {
+            xPct: 18 + Math.random() * 64,
+            yPct: 10 + Math.random() * 28,
+            variant: fxClass === "bobby-fx-steam" || fxClass === "bobby-fx-blush" ? "warn" : "gold"
+          });
+        }, i * 160);
+      });
+    }
+    runtime.bobbyTransformTimer = setTimeout(clearBobbyTransform, durationMs);
+  }
+
+  function handlePrankClick(act) {
+    if (runtime.isFeeding || !act || typeof act.run !== "function") return;
+    if (act.id === "red_packet") {
+      dismissPrankDrawerImmediately();
+      Bobby.redpacket.openRedPacketModal();
+      return;
+    }
+    if (act.id === "yangtze_song") {
+      dismissPrankDrawerImmediately();
+      Bobby.singing.playYangtzeSong(act);
+      return;
+    }
+    const outcome = act.run();
+    if (!outcome) return;
+
+    if (outcome.sound && typeof Sound[outcome.sound] === "function") {
+      Sound[outcome.sound]();
+    } else {
+      Sound.poke();
+    }
+
+    if (outcome.delta) {
+      const { appliedDelta } = Storage.updateState(outcome.delta);
+      Bobby.state.renderStatusBars(appliedDelta);
+    }
+
+    Bobby.interaction.showSpeechBubble(outcome.text, {
+      isWarning: Boolean(outcome.isWarning),
+      isHappy: Boolean(outcome.isHappy)
+    });
+    Bobby.interaction.triggerBobbyAnim(outcome.anim || "bobby-bounce");
+
+    // 针对 8 个整活项触发不同的 Bobby 视觉变身（头饰、光环、滤镜、专属动效与粒子雨）
+    const transformMap = {
+      classout_prank: outcome.isWarning
+        ? { fxClass: "bobby-fx-disco", headProp: "🎧", burst: ["♪", "♫", "🎵", "🕺", "🎶"], durationMs: 6000 }
+        : { fxClass: "bobby-fx-gold", headProp: "🕶️", burst: ["✓", "✨", "😎"], durationMs: 4500 },
+      ugly_wallpaper: { fxClass: "bobby-fx-blush", headProp: "💦", burst: ["📸", "😳", "💢", "💦"], durationMs: 5500 },
+      red_packet: { fxClass: "bobby-fx-gold", headProp: "👑", burst: ["🧧", "💰", "🧧", "✨", "💰"], durationMs: 6000 },
+      wooden_fish: { fxClass: "bobby-fx-zen", halo: true, burst: ["功德+1", "🪵", "功德+1", "✨"], durationMs: 6000 },
+      no_swear_challenge: { fxClass: "bobby-fx-steam", headProp: "💢", burst: ["💨", "💢", "🔥", "💨"], durationMs: 5200 },
+      burn_incense: { fxClass: "bobby-fx-divine", halo: true, headProp: "🕯️", burst: ["✨", "📜", "✨", "🌟"], durationMs: 6200 },
+      canteen_birthday: { fxClass: "bobby-fx-birthday", headProp: "🎉", burst: ["🎂", "🎊", "🎈", "✨", "🎉"], durationMs: 6000 },
+      faster_solution: { fxClass: "bobby-fx-shocked", headProp: "⚡", burst: ["啊？", "哦。", "哦——", "⚡"], durationMs: 5500 }
+    };
+    const tf = transformMap[act.id];
+    if (tf) {
+      applyBobbyTransform(tf);
+    }
+    if (act.id === "canteen_birthday") {
+      Bobby.blackboard.showBirthdayBoard(15000);
+    }
+
+    if (outcome.fx) {
+      Bobby.interaction.spawnBobbyFx(outcome.fx, {
+        xPct: 50,
+        yPct: 12,
+        variant: outcome.fxVariant || ""
+      });
+    }
+
+    // 触发后立刻强制收起顶部整活栏（即使鼠标还停在原位置也立刻退回主屏幕看 Bobby 反应）
+    dismissPrankDrawerImmediately();
+    runtime.hasShownIdleSinceLastFeed = false;
+    Bobby.state.scheduleIdleStateLine();
+  }
+
+  function bindEvents() {
+    if (dom.prankToggleBtn && dom.prankDock) {
+      dom.prankToggleBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        Sound.toggle();
+        const isOpen = dom.prankDock.classList.contains("prank-dock--open");
+        setPrankDrawerOpen(!isOpen);
+      });
+      // 鼠标移开“课堂整活”热区后恢复悬停展开能力
+      dom.prankDock.addEventListener("mouseleave", () => {
+        dom.prankDock.classList.remove("prank-dock--dismissed");
+      });
+      // 点击页面空白处自动收起已固定的“课堂整活”栏目
+      document.addEventListener("click", (e) => {
+        if (
+          dom.prankDock.classList.contains("prank-dock--open") &&
+          !dom.prankDock.querySelector(".prank-dock-inner").contains(e.target)
+        ) {
+          setPrankDrawerOpen(false);
+        }
+      });
+    }
+  }
+
+  return { bindEvents, setPrankDrawerOpen, clearBobbyTransform, applyBobbyTransform, renderPrankShelf };
+})();

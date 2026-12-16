@@ -1,0 +1,165 @@
+/* =========================================================
+   新增样式：场景切换器、音效开关、人物点击动效、历史边栏、提问模式开关
+   ========================================================= */
+.home-topbar-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.scene-switcher-wrap {
+  position: relative;
+}
+
+.scene-menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  right: auto;
+  width: 214px;
+  padding: 6px;
+  border-radius: 14px;
+  background: rgba(255, 252, 246, 0.96);
+  backdrop-filter: blur(16px);
+  border: 1px solid rgba(201, 151, 76, 0.38);
+  box-shadow: 0 16px 36px rgba(15, 22, 18, 0.28);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  z-index: 40;
+  animation: bubblePop 0.18s ease-out;
+}
+
+.scene-menu.hidden {
+  display: none;
+}
+
+.scene-menu-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  padding: 8px 10px;
+  border: none;
+  border-radius: 10px;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+  color: var(--ink);
+  transition: background 0.16s ease;
+}
+
+.scene-menu-item:hover {
+  background: rgba(31, 83, 62, 0.08);
+}
+
+.scene-menu-item.active {
+  background: rgba(31, 83, 62, 0.13);
+  color: var(--pine-deep);
+}
+
+.scene-menu-item-main {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.scene-menu-item-title {
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.scene-menu-item-desc {
+  font-size: 11px;
+  color: var(--ink-muted);
+}
+
+.scene-menu-check {
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--pine);
+  opacity: 0;
+}
+
+.scene-menu-item.active .scene-menu-check {
+  opacity: 1;
+}
+
+.sound-btn--muted {
+  opacity: 0.72;
+}
+
+/* Bobby 额外点击反馈动画 & 漂浮粒子 */
+.bobby-character.bobby-shake {
+  animation: bobbyShake 0.44s cubic-bezier(0.36, 0.07, 0.19, 0.97);
+}
+
+.bobby-character.bobby-nod {
+  animation: bobbyNod 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes bobbyShake {
+  0%, 100% { transform: translateX(0) rotate(0deg); }
+  20% { transform: translateX(-4px) rotate(-1.6deg); }
+  40% { transform: translateX(4px) rotate(1.6deg); }
+  60% { transform: translateX(-3px) rotate(-1deg); }
+  80% { transform: translateX(3px) rotate(1deg); }
+}
+
+@keyframes bobbyNod {
+  0% { transform: scale(1) translateY(0); }
+  35% { transform: scale(1.04, 0.96) translateY(3px); }
+  70% { transform: scale(0.99, 1.03) translateY(-2px); }
+  100% { transform: scale(1) translateY(0); }
+}
+
+.bobby-fx-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 6;
+  overflow: visible;
+}
+
+.bobby-float-fx {
+  position: absolute;
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--pine-deep);
+  text-shadow: 0 2px 6px rgba(255, 252, 246, 0.95);
+  pointer-events: none;
+  user-select: none;
+  animation: bobbyFloatUp 0.95s ease-out forwards;
+}
+
+.bobby-float-fx--warn {
+  color: #c2353b;
+}
+
+.bobby-float-fx--gold {
+  color: #b57b24;
+}
+
+@keyframes bobbyFloatUp {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, 4px) scale(0.7);
+  }
+  20% {
+    opacity: 1;
+    transform: translate(-50%, -8px) scale(1.12);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -44px) scale(0.96);
+  }
+}
+
+.speech-bubble.speech-bubble--happy {
+  border-color: rgba(214, 154, 48, 0.72);
+  background: rgba(255, 251, 238, 0.97);
+  box-shadow:
+    0 14px 32px rgba(180, 128, 36, 0.2),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95);
+}

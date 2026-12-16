@@ -1,0 +1,268 @@
+/* =========================================================
+   🧧 「小Bobby远端养殖场」抢红包拼手速小游戏（微信群聊风）
+   ========================================================= */
+.rp-modal {
+  width: 100%;
+  max-width: 440px;
+  border-radius: 18px;
+  background: #ededed;
+  overflow: hidden;
+  box-shadow: 0 28px 66px rgba(10, 12, 16, 0.45);
+  border: 1px solid rgba(255, 255, 255, 0.65);
+  animation: bubblePop 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.rp-header {
+  background: #f7f7f7;
+  border-bottom: 1px solid #e1e1e1;
+  padding: 13px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.rp-header h2 {
+  font-size: 15px;
+  font-weight: 700;
+  color: #191919;
+}
+
+.rp-header-sub {
+  font-size: 11px;
+  color: #7c7c7c;
+  margin-top: 2px;
+}
+
+.rp-close-btn {
+  width: 28px;
+  height: 28px;
+  border-radius: 7px;
+  border: none;
+  background: transparent;
+  color: #555;
+  font-size: 20px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.rp-close-btn:hover {
+  background: #e4e4e4;
+  color: #111;
+}
+
+.rp-stage {
+  padding: 18px 18px 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+
+.rp-chat-area {
+  width: 100%;
+  min-height: 176px;
+  border-radius: 12px;
+  background: #e5e5e5;
+  border: 1px solid #d9d9d9;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  position: relative;
+  user-select: none;
+}
+
+.rp-status-hint {
+  font-size: 13px;
+  font-weight: 600;
+  color: #555;
+  text-align: center;
+  line-height: 1.5;
+}
+
+.rp-waiting-pad {
+  width: 100%;
+  min-height: 136px;
+  border-radius: 10px;
+  border: 1.5px dashed #c4c4c4;
+  background: rgba(255, 255, 255, 0.55);
+  color: #666;
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.rp-packet-btn {
+  width: 248px;
+  border: none;
+  border-radius: 12px;
+  background: linear-gradient(145deg, #f35b3f 0%, #d93b27 100%);
+  color: #fff6e6;
+  padding: 15px 16px 12px;
+  text-align: left;
+  cursor: pointer;
+  box-shadow: 0 12px 26px rgba(217, 59, 39, 0.38);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  animation: packetDrop 0.16s cubic-bezier(0.34, 1.56, 0.64, 1);
+  transition: transform 0.08s ease;
+}
+
+.rp-packet-btn:active {
+  transform: scale(0.95);
+}
+
+@keyframes packetDrop {
+  0% { opacity: 0; transform: scale(0.72) translateY(-10px); }
+  100% { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+.rp-packet-top {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+}
+
+.rp-packet-coin {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: linear-gradient(145deg, #f8d78c, #dfa643);
+  color: #8f2314;
+  font-family: var(--font-serif);
+  font-size: 20px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.65);
+}
+
+.rp-packet-title {
+  font-size: 15px;
+  font-weight: 700;
+  color: #fff9ee;
+}
+
+.rp-packet-sub {
+  font-size: 11.5px;
+  color: rgba(255, 244, 224, 0.85);
+  margin-top: 2px;
+}
+
+.rp-packet-foot {
+  border-top: 1px solid rgba(255, 240, 215, 0.22);
+  padding-top: 7px;
+  font-size: 11px;
+  color: rgba(255, 244, 224, 0.82);
+  display: flex;
+  justify-content: space-between;
+}
+
+/* 结算速度对比卡 */
+.rp-result-card {
+  width: 100%;
+  border-radius: 10px;
+  background: #ffffff;
+  border: 1px solid #e2e2e2;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.rp-result-badge {
+  font-family: var(--font-serif);
+  font-size: 15.5px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.rp-result-badge--win { color: #1d7a52; }
+.rp-result-badge--lose { color: #c73424; }
+
+.rp-speed-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.rp-speed-box {
+  background: #f7f6f2;
+  border-radius: 8px;
+  padding: 8px 10px;
+  text-align: center;
+}
+
+.rp-speed-label {
+  font-size: 11px;
+  color: #777;
+}
+
+.rp-speed-val {
+  font-family: var(--font-mono);
+  font-size: 17px;
+  font-weight: 700;
+  color: #1c1917;
+  margin-top: 2px;
+}
+
+.rp-bobby-line {
+  width: 100%;
+  background: #fffdf8;
+  border-left: 3px solid var(--seal-red);
+  border-radius: 8px;
+  padding: 9px 12px;
+  font-family: var(--font-serif);
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: var(--ink);
+}
+
+.rp-actions {
+  width: 100%;
+  display: flex;
+  gap: 8px;
+}
+
+.rp-start-btn {
+  flex: 1;
+  border: none;
+  border-radius: 9px;
+  background: linear-gradient(135deg, #e0452e, #b82d1a);
+  color: #fffaf2;
+  font-size: 14px;
+  font-weight: 700;
+  padding: 11px 16px;
+  cursor: pointer;
+  transition: filter 0.15s ease;
+}
+
+.rp-start-btn:hover:not(:disabled) {
+  filter: brightness(1.08);
+}
+
+.rp-start-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.rp-stats-foot {
+  width: 100%;
+  text-align: center;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: #6f6f6f;
+}

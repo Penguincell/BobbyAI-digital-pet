@@ -1,0 +1,343 @@
+/* =========================================================
+   📱 深中泥岗 · 门口智能电子班牌（墙面交互热区 + 智慧校园平板弹窗）
+   ========================================================= */
+.classroom-class-tablet {
+  position: absolute;
+  left: var(--tablet-left, 97.1%);
+  top: var(--tablet-top, 48.8%);
+  width: var(--tablet-width, 3.4%);
+  height: var(--tablet-height, 11.2%);
+  display: var(--tablet-display, flex);
+  transform: translate(-50%, -50%);
+  z-index: 6;
+  border-radius: 6px;
+  border: 1.5px solid rgba(118, 214, 255, 0.72);
+  background: rgba(118, 214, 255, 0.08);
+  box-shadow: 0 0 14px rgba(82, 186, 255, 0.38);
+  cursor: pointer;
+  padding: 0;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+  animation: tabletPulse 2.8s ease-in-out infinite;
+}
+
+@keyframes tabletPulse {
+  0%, 100% { box-shadow: 0 0 10px rgba(82, 186, 255, 0.3); border-color: rgba(118, 214, 255, 0.58); }
+  50% { box-shadow: 0 0 20px rgba(102, 206, 255, 0.68); border-color: rgba(164, 232, 255, 0.92); }
+}
+
+.classroom-class-tablet:hover {
+  transform: translate(-50%, -50%) scale(1.08);
+  background: rgba(118, 214, 255, 0.2);
+  box-shadow: 0 0 24px rgba(102, 206, 255, 0.85);
+}
+
+.classroom-tablet-tip {
+  position: absolute;
+  right: calc(100% + 8px);
+  top: 50%;
+  transform: translateY(-50%);
+  white-space: nowrap;
+  padding: 4px 9px;
+  border-radius: 6px;
+  background: rgba(20, 32, 42, 0.86);
+  border: 1px solid rgba(134, 216, 255, 0.45);
+  color: #e8f7ff;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.3px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.classroom-class-tablet:hover .classroom-tablet-tip {
+  opacity: 1;
+  transform: translateY(-50%) translateX(-2px);
+}
+
+/* 电子班牌平板弹窗 */
+.cb-modal {
+  width: 100%;
+  max-width: 720px;
+  border-radius: 20px;
+  background: #1c2024;
+  padding: 10px;
+  box-shadow: 0 28px 66px rgba(10, 14, 20, 0.45);
+  animation: bubblePop 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.cb-screen {
+  border-radius: 13px;
+  background: #f8f7f3;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.cb-topbar {
+  background: linear-gradient(120deg, #1b342a 0%, #24473a 100%);
+  color: #faf8f2;
+  padding: 13px 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.cb-school-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.cb-school-seal {
+  width: 30px;
+  height: 30px;
+  border-radius: 6px;
+  background: var(--seal-red);
+  color: #faf8f4;
+  font-family: var(--font-serif);
+  font-weight: 700;
+  font-size: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.cb-school-brand h2 {
+  font-family: var(--font-serif);
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 0.4px;
+}
+
+.cb-school-sub {
+  font-size: 11px;
+  color: rgba(250, 248, 242, 0.72);
+  margin-top: 1px;
+}
+
+.cb-topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.cb-live-time {
+  font-family: var(--font-mono);
+  font-size: 14px;
+  font-weight: 700;
+  color: #f3d58e;
+  background: rgba(0, 0, 0, 0.24);
+  padding: 4px 10px;
+  border-radius: 6px;
+}
+
+.cb-body {
+  padding: 16px 18px 18px;
+  display: grid;
+  grid-template-columns: 1.05fr 0.95fr;
+  gap: 16px;
+}
+
+.cb-card {
+  background: #ffffff;
+  border: 1px solid rgba(28, 25, 23, 0.09);
+  border-radius: 11px;
+  padding: 13px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.cb-card-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-family: var(--font-serif);
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ink);
+  padding-bottom: 7px;
+  border-bottom: 1px solid rgba(28, 25, 23, 0.07);
+}
+
+.cb-badge {
+  font-family: var(--font-sans);
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 4px;
+  background: rgba(30, 58, 47, 0.1);
+  color: var(--pine-deep);
+}
+
+.cb-badge--warn {
+  background: var(--seal-red-soft);
+  color: var(--seal-red);
+}
+
+.cb-schedule-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.cb-lesson {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 9px;
+  border-radius: 8px;
+  background: #f9f7f2;
+  font-size: 12px;
+}
+
+.cb-lesson--highlight {
+  background: rgba(184, 59, 43, 0.07);
+  border: 1px solid rgba(184, 59, 43, 0.2);
+}
+
+.cb-lesson-time {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--ink-muted);
+  min-width: 44px;
+}
+
+.cb-lesson-name {
+  flex: 1;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.cb-duty-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: #f4f7f5;
+  border: 1px solid rgba(30, 58, 47, 0.12);
+  font-size: 12px;
+}
+
+.cb-duty-btn {
+  border: 1px solid rgba(30, 58, 47, 0.24);
+  background: #ffffff;
+  color: var(--pine-deep);
+  font-size: 11px;
+  font-weight: 600;
+  padding: 3px 9px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.cb-duty-btn:hover {
+  background: var(--pine);
+  color: #ffffff;
+}
+
+.cb-notice-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 11.5px;
+  color: var(--ink-soft);
+  line-height: 1.45;
+}
+
+/* 右侧：匿名教师评价墙 */
+.cb-quick-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.cb-tag-chip {
+  border: 1px solid rgba(28, 25, 23, 0.12);
+  background: #faf8f4;
+  color: var(--ink-soft);
+  font-size: 11px;
+  padding: 3px 8px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+}
+
+.cb-tag-chip:hover {
+  border-color: var(--seal-red);
+  color: var(--seal-red);
+  background: #fff7f6;
+}
+
+.cb-review-form {
+  display: flex;
+  gap: 6px;
+}
+
+.cb-review-input {
+  flex: 1;
+  padding: 7px 10px;
+  border-radius: 8px;
+  border: 1px solid rgba(28, 25, 23, 0.16);
+  font-size: 12px;
+  outline: none;
+  background: #ffffff;
+  color: var(--ink);
+}
+
+.cb-review-input:focus {
+  border-color: var(--pine);
+}
+
+.cb-review-reply {
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: #fef7f5;
+  border-left: 3px solid var(--seal-red);
+  font-family: var(--font-serif);
+  font-size: 12px;
+  color: var(--ink);
+  line-height: 1.5;
+}
+
+.cb-review-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 148px;
+  overflow-y: auto;
+}
+
+.cb-review-item {
+  padding: 7px 9px;
+  border-radius: 7px;
+  background: #faf8f4;
+  border: 1px solid rgba(28, 25, 23, 0.06);
+  font-size: 11.5px;
+  color: var(--ink);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.cb-review-time {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--ink-muted);
+}
+
+@media (max-width: 760px) {
+  .cb-body {
+    grid-template-columns: 1fr;
+    max-height: 70vh;
+    overflow-y: auto;
+  }
+}
