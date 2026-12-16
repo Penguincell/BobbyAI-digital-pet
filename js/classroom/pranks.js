@@ -52,7 +52,6 @@ Bobby.pranks = (function () {
       btn.style.setProperty("--dy", `${(Math.abs(offset) * 2.2).toFixed(1)}px`);
       btn.style.setProperty("--zi", String(20 - Math.round(Math.abs(offset))));
       btn.style.setProperty("--card-accent", accents[idx % accents.length]);
-      btn.style.transitionDelay = `${0.08 + idx * 0.035}s`;
       btn.innerHTML = `
         <span class="prank-card-top">
           <span class="prank-card-tag">${act.tag}</span>

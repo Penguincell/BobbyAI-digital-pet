@@ -50,7 +50,12 @@ Bobby.singing = (function () {
     yangtzePlayer.lastLyricIdx = -1;
     if (yangtzePlayer.audio) {
       yangtzePlayer.audio.pause();
-      yangtzePlayer.audio.currentTime = 0;
+      try {
+        yangtzePlayer.audio.currentTime = 0;
+      } catch (_) {}
+    }
+    if (Bobby.blackboard && typeof Bobby.blackboard.hideYangtzeBoard === "function") {
+      Bobby.blackboard.hideYangtzeBoard();
     }
     if (dom.songPlayerBar) {
       dom.songPlayerBar.classList.add("hidden");
@@ -73,7 +78,7 @@ Bobby.singing = (function () {
     }
     clearTimeout(runtime.idleTimer);
     if (!yangtzePlayer.audio) {
-      const audio = new Audio("assets/audio/bobby-yangtze-song.mp3");
+      const audio = document.getElementById("yangtze-video") || new Audio("assets/audio/bobby-yangtze-song.mp3");
       audio.preload = "auto";
       audio.addEventListener("timeupdate", () => {
         if (audio.paused || audio.ended) return;
@@ -133,6 +138,9 @@ Bobby.singing = (function () {
       durationMs: 65000
     });
 
+    if (Bobby.blackboard && typeof Bobby.blackboard.showYangtzeBoard === "function") {
+      Bobby.blackboard.showYangtzeBoard();
+    }
     if (dom.songPlayerBar) {
       dom.songPlayerBar.classList.remove("hidden");
     }
@@ -140,6 +148,7 @@ Bobby.singing = (function () {
       dom.songPlayerTime.textContent = "00:00 / 00:56";
     }
 
+    yangtzePlayer.audio.muted = !Storage.getSoundEnabled();
     yangtzePlayer.audio.currentTime = 0;
     yangtzePlayer.audio.play().catch(() => {
       Bobby.interaction.showSpeechBubble("嚯，浏览器拦截了音频自动播放，再点一下「唱首长江之歌」试试！", { isWarning: true });

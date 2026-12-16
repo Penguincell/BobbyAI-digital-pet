@@ -300,9 +300,10 @@
   background: #fff url("../assets/naiwa_bobby.gif") center / contain no-repeat;
 }
 
-/* ClassIn 成功启动 / ClassOut Rickroll 黑板投影模式（铺在黑板左半区，避开 Bobby 站位） */
+/* ClassIn 成功启动 / ClassOut Rickroll / 长江之歌现场视频 黑板投影模式（铺在黑板左半区，避开 Bobby 站位） */
 .board-classin-screen,
-.board-rickroll-screen {
+.board-rickroll-screen,
+.board-yangtze-screen {
   display: none;
   position: relative;
   width: 54%;
@@ -312,7 +313,8 @@
 }
 
 .is-classin.is-active img,
-.is-rickroll.is-active img {
+.is-rickroll.is-active img,
+.is-yangtze.is-active img {
   display: none;
 }
 
@@ -371,21 +373,24 @@
   box-shadow: 0 0 0 3px rgba(20, 184, 138, 0.24);
 }
 
-.is-rickroll.is-active .board-rickroll-screen {
+.is-rickroll.is-active .board-rickroll-screen,
+.is-yangtze.is-active .board-yangtze-screen {
   display: block;
   background: #0b1114;
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14), 0 4px 18px rgba(0, 0, 0, 0.45);
   animation: boardScreenPop 0.28s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.board-rickroll-screen video {
+.board-rickroll-screen video,
+.board-yangtze-screen video {
   width: 100%;
   height: 100%;
   object-fit: cover;
   display: block;
 }
 
-.board-rickroll-tag {
+.board-rickroll-tag,
+.board-yangtze-tag {
   position: absolute;
   left: 8px;
   top: 7px;

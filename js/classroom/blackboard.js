@@ -41,7 +41,7 @@ Bobby.blackboard = (function () {
     runtime.birthdayBoardTimer = null;
     stopBoardMedia();
     if (dom.birthdayBoardOverlay) {
-      dom.birthdayBoardOverlay.classList.remove("is-active", "is-wallpaper", "is-laughing", "is-classin", "is-rickroll");
+      dom.birthdayBoardOverlay.classList.remove("is-active", "is-wallpaper", "is-laughing", "is-classin", "is-rickroll", "is-yangtze");
       dom.birthdayBoardOverlay.tabIndex = -1;
     }
     if (dom.classroomScene) {
@@ -52,8 +52,11 @@ Bobby.blackboard = (function () {
   function showBoard(wallpaper = false) {
     const board = dom.birthdayBoardOverlay;
     if (!board) return;
+    if (Bobby.singing && typeof Bobby.singing.isSingingNow === "function" && Bobby.singing.isSingingNow()) {
+      Bobby.singing.stopYangtzeSong({ silent: true });
+    }
     stopBoardMedia();
-    board.classList.remove("is-laughing", "is-classin", "is-rickroll");
+    board.classList.remove("is-laughing", "is-classin", "is-rickroll", "is-yangtze");
     board.tabIndex = 0;
     board.classList.toggle("is-wallpaper", wallpaper);
     board.title = wallpaper ? "点一下照片试试" : "点击恢复数学板书";
@@ -66,12 +69,34 @@ Bobby.blackboard = (function () {
     runtime.birthdayBoardTimer = setTimeout(hideBirthdayBoard, wallpaper ? 12000 : 15000);
   }
 
+  function showYangtzeBoard() {
+    const board = dom.birthdayBoardOverlay;
+    if (!board) return;
+    stopBoardMedia();
+    clearTimeout(runtime.birthdayBoardTimer);
+    runtime.birthdayBoardTimer = null;
+    board.classList.remove("is-wallpaper", "is-laughing", "is-classin", "is-rickroll", "is-yangtze");
+    board.tabIndex = 0;
+    board.classList.add("is-yangtze", "is-active");
+    board.title = "点击停止播放《长江之歌》视频，恢复数学板书";
+    board.setAttribute("aria-label", board.title);
+    if (dom.classroomScene) {
+      dom.classroomScene.classList.add("is-birthday-board");
+    }
+  }
+
+  function hideYangtzeBoard() {
+    if (dom.birthdayBoardOverlay && dom.birthdayBoardOverlay.classList.contains("is-yangtze")) {
+      hideBirthdayBoard();
+    }
+  }
+
   function showClassInResult(isRickrolled) {
     const board = dom.birthdayBoardOverlay;
     if (!board) return;
     stopBoardMedia();
     clearTimeout(runtime.birthdayBoardTimer);
-    board.classList.remove("is-wallpaper", "is-laughing", "is-classin", "is-rickroll");
+    board.classList.remove("is-wallpaper", "is-laughing", "is-classin", "is-rickroll", "is-yangtze");
     board.tabIndex = 0;
 
     if (isRickrolled) {
@@ -251,6 +276,14 @@ Bobby.blackboard = (function () {
     if (dom.birthdayBoardOverlay) {
       const board = dom.birthdayBoardOverlay;
       board.addEventListener("click", () => {
+        if (board.classList.contains("is-yangtze")) {
+          if (Bobby.singing && typeof Bobby.singing.stopYangtzeSong === "function") {
+            Bobby.singing.stopYangtzeSong({ silent: false });
+          } else {
+            hideBirthdayBoard();
+          }
+          return;
+        }
         if (board.classList.contains("is-wallpaper") && !board.classList.contains("is-laughing")) {
           board.classList.add("is-laughing");
           board.title = "点击恢复数学板书";
@@ -272,5 +305,5 @@ Bobby.blackboard = (function () {
     }
   }
 
-  return { bindEvents, showBoard, showClassInResult, stopBoardMedia, renderChalkboard, startChalkboardAutoCycle };
+  return { bindEvents, showBoard, showClassInResult, showYangtzeBoard, hideYangtzeBoard, stopBoardMedia, renderChalkboard, startChalkboardAutoCycle };
 })();
