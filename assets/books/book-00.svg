@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 400">
+  <rect width="300" height="400" fill="#164537"/>
+  <path d="M16 0V400" stroke="#092a24" stroke-width="15"/>
+  <path d="M32 18H284V382H32Z M50 92H265M50 315H265" fill="none" stroke="#deb879" stroke-width="2"/>
+  <g fill="#f9e7bb" text-anchor="middle" font-family="serif">
+    <text x="158" y="71" font-size="42" font-weight="bold">伟伟道来</text>
+    <text x="158" y="256" font-size="190">0</text>
+    <text x="158" y="294" font-size="20">语言艺术与人类筛选</text>
+    <text x="158" y="358" font-size="24" letter-spacing="6">课堂语录</text>
+  </g>
+  <rect x="208" y="210" width="42" height="42" rx="4" fill="#b73e2e"/>
+  <text x="229" y="242" font-size="30" fill="white" text-anchor="middle">伟</text>
+</svg>

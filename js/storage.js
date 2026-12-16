@@ -16,6 +16,7 @@ window.BobbyStorage = (function () {
     MAHJONG_STATS: "bobby_mahjong_stats",
     CLASS_REVIEWS: "bobby_class_reviews",
     REDPACKET_STATS: "bobby_redpacket_stats",
+    COLLECTION: "bobby_collection",
     STATE: "bobby_state",
     FEED_LOG: "bobby_feed_log",
     LAST_VISIT: "bobby_last_visit",
@@ -40,6 +41,14 @@ window.BobbyStorage = (function () {
   }
 
   // ---------- 情绪状态 ----------
+  function getCollection() {
+    return safeParse(localStorage.getItem(KEYS.COLLECTION), {});
+  }
+
+  function saveCollection(entries) {
+    localStorage.setItem(KEYS.COLLECTION, JSON.stringify(entries));
+  }
+
   function getState() {
     const cfg = window.BobbyConfig.STATE_CONFIG;
     const saved = safeParse(localStorage.getItem(KEYS.STATE), null);
@@ -454,6 +463,7 @@ window.BobbyStorage = (function () {
   }
 
   return {
+    getCollection, saveCollection,
     getState,
     saveState,
     updateState,

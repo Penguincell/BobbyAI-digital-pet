@@ -281,6 +281,7 @@ Bobby.mahjong = (function () {
     }
 
     Storage.saveMahjongStats(stats);
+    Bobby.collection.record("table", dom.mjBobbyComment.textContent);
     renderMahjongUI();
   }
 

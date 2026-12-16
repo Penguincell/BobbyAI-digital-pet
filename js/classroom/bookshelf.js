@@ -11,7 +11,7 @@ Bobby.bookshelf = (function () {
     }
     if (dom.bookPreviewTitle) dom.bookPreviewTitle.textContent = book.title;
     if (dom.bookPreviewTag) {
-      dom.bookPreviewTag.textContent = book.id >= 8 ? "恶搞加编" : "亲编正册";
+      dom.bookPreviewTag.textContent = book.id === 0 ? "语录图鉴" : book.id >= 8 ? "恶搞加编" : "亲编正册";
     }
     if (dom.bookPreviewTopics) dom.bookPreviewTopics.textContent = book.topics || "";
 
@@ -45,6 +45,7 @@ Bobby.bookshelf = (function () {
       const card = document.createElement("div");
       card.className = "book-cover-card";
       card.title = `${book.title}（${book.topics || ""} · 点击进入答疑）`;
+      if (book.id === 0) card.title = "翻开第 0 册 · 语录图鉴";
       const offset = idx - mid;
       // 扇形：中间一本立正，两侧依次向外倾并微微下沉，连成一道弧
       card.style.setProperty("--tilt", `${(offset * 2.2).toFixed(2)}deg`);
@@ -56,7 +57,8 @@ Bobby.bookshelf = (function () {
       card.addEventListener("mouseenter", () => showBookPreview(book));
       card.addEventListener("click", () => {
         hideBookPreview();
-        Bobby.chat.openChatView();
+        if (book.id === 0) Bobby.collection.open();
+        else Bobby.chat.openChatView();
       });
       dom.weiweiBooksShelf.appendChild(card);
     });

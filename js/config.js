@@ -563,6 +563,13 @@ window.BobbyConfig = {
   // 6. 底部“伟伟道来”上浮展示的 11 本书封面（含真实章节目录与 Bobby 专属讲解台词）
   BOOKS_SHOWCASE: [
     {
+      id: 0,
+      title: "《伟伟道来》第 0 册",
+      topics: "语言艺术与人类筛选",
+      image: "assets/books/book-00.svg",
+      bobbyLine: "不儿，从零开始编号？你们这帮人，上课记我说的话倒是记得挺全。点开让我瞧瞧！"
+    },
+    {
       id: 1,
       title: "《伟伟道来》第 1 册",
       topics: "1 预备知识 · 2 函数",

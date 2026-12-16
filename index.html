@@ -44,6 +44,7 @@
   <link rel="stylesheet" href="css/classboard.css" />
   <link rel="stylesheet" href="games/redpacket/redpacket.css" />
   <link rel="stylesheet" href="css/mobile.css" />
+  <link rel="stylesheet" href="css/collection.css" />
 </head>
 <body>
   <!-- =========================================================
@@ -53,13 +54,13 @@
     <!-- 顶部悬浮极简胶囊栏（不遮挡教室吊灯与光影） -->
     <header class="home-topbar">
       <div class="home-topbar-left">
-        <div class="brand-pill">
+        <button class="brand-pill" id="open-collection" aria-label="翻开伟伟道来第 0 册，查看成就和语录">
           <span class="brand-seal">伟</span>
           <div class="brand-text">
             <strong>BobbyAI</strong>
-            <span>每个人的专属宠物</span>
+            <span>第 0 册 · 语录图鉴</span>
           </div>
-        </div>
+        </button>
         <div class="scene-switcher-wrap">
           <button id="scene-switcher-btn" class="glass-btn" type="button" title="切换教室背景场景" aria-haspopup="true" aria-expanded="false">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -198,6 +199,8 @@
         状态实时联动首页台词与答疑语气
       </div>
     </aside>
+
+    <button id="mobile-collection">伟伟道来 · 第 0 册 <span id="collection-count"></span></button>
 
     <!-- 悬停《伟伟道来》封面时在左侧窗前空位展示大图封面（不遮挡 Bobby） -->
     <div id="book-preview-stage" class="book-preview-stage" aria-hidden="true">
@@ -713,6 +716,24 @@
       </div>
     </div>
   </div>
+  <dialog id="collection" aria-labelledby="collection-title">
+    <header>
+      <div>
+        <small>伟伟道来　/　第 0 册</small>
+        <h2 id="collection-title">语言艺术与人类筛选</h2>
+      </div>
+      <form method="dialog"><button aria-label="合上第 0 册">×</button></form>
+    </header>
+    <div class="collection-tabs">
+      <button id="all-pages">全部成就</button>
+      <button id="found-pages">已收录</button>
+      <span id="collection-progress"></span>
+    </div>
+    <progress id="collection-meter"></progress>
+    <div id="collection-list"></div>
+  </dialog>
+  <div id="collection-toast" role="status" hidden></div>
+
   <script src="js/config.js"></script>
   <script src="js/bobby/personality.js"></script>
   <script src="js/bobby/dialogue.js"></script>
@@ -736,6 +757,7 @@
   <script src="js/chat/settings.js"></script>
   <script src="js/chat/sessions.js"></script>
   <script src="js/chat/chat.js"></script>
+  <script src="js/bobby/collection.js"></script>
   <script src="js/mobile.js"></script>
   <script src="js/main.js"></script>
 </body>

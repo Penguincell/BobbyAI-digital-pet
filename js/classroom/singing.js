@@ -105,6 +105,7 @@ Bobby.singing = (function () {
       audio.addEventListener("ended", () => {
         stopYangtzeSong({ silent: true });
         Bobby.interaction.showSpeechBubble("怎么样？这曲《长江之歌》够味儿吧！鼓完掌赶紧回去把《伟伟道来》刷两页！", { isHappy: true });
+        Bobby.collection.record("song", dom.speechText.textContent);
         Bobby.interaction.triggerBobbyAnim("bobby-nod");
         runtime.hasShownIdleSinceLastFeed = false;
         Bobby.state.scheduleIdleStateLine();

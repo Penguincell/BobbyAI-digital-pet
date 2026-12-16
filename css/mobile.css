@@ -107,7 +107,10 @@
   .mobile-actions button { font-size: 14px; background: #efede4; font-weight: 600; }
   #mobile-chat { background: var(--pine); color: white; }
   .song-player-bar, .song-lyric-banner { position: fixed; width: 94vw; min-width: 0; bottom: 78px; z-index: 60; }
-  .song-lyric-banner { bottom: 136px; }
+  .song-lyric-banner { bottom: 146px; max-width: 94vw; white-space: normal; font-size: 14px; }
+  .song-player-bar { padding: 6px 10px; gap: 6px; justify-content: space-between; }
+  .song-player-time, .song-eq-bars { display: none; }
+  .song-stop-btn { min-height: 36px; flex-shrink: 0; }
   .modal-backdrop { padding: 8px; }
   .modal-backdrop > div { max-height: calc(100dvh - 16px); overflow: auto; overscroll-behavior: contain; }
   .api-modal { padding: 16px; }

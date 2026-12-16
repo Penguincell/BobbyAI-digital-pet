@@ -6,6 +6,7 @@ Bobby.mobile = (function () {
 
   function layout() {
     if (sheet.open) sheet.close();
+    dom.chatView.style.removeProperty("--chat-height");
     if (narrow.matches) {
       document.querySelector(".scene-frame").after(dom.speechBubble);
     } else {
@@ -28,6 +29,7 @@ Bobby.mobile = (function () {
       button.onclick = () => {
         sheet.close();
         dom.homeView.scrollTop = 0;
+        if (books && item.id === 0) return Bobby.collection.open();
         if (books) {
           Bobby.bookshelf.showBookPreview(item);
           Bobby.bookshelf.hideBookPreview();
