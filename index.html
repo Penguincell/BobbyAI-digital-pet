@@ -3482,7 +3482,40 @@ body {
   65% { transform: scaleY(0.992) scaleX(1.006); }
 }
 
-/* 经典原版图自带固定粉笔字与旧木桌黑板擦；新泥岗校区场景隐藏旧黑板擦并启用动态板书 */
+/* 🎂 生日整活触发时，整面黑板切换为矫正修复后的真实生日黑板报（位于 Bobby 身后） */
+.birthday-board-overlay {
+  position: absolute;
+  left: var(--full-board-left, 39.6%);
+  top: var(--full-board-top, 36.8%);
+  width: var(--full-board-width, 38.8%);
+  height: var(--full-board-height, 20.8%);
+  z-index: 2;
+  border-radius: 2px;
+  overflow: hidden;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.45s ease;
+  box-shadow: inset 0 0 18px rgba(18, 36, 28, 0.42);
+}
+
+.birthday-board-overlay.is-active {
+  opacity: 0.96;
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+.birthday-board-overlay img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.classroom-scene.is-birthday-board .chalkboard-live {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+}
 .classroom-scene[data-scene-id="classic"] .chalkboard-live {
   display: none;
 }
@@ -5147,6 +5180,11 @@ body {
         <span id="clock-hh">16</span><span class="clock-colon">:</span><span id="clock-mm">25</span>
       </button>
 
+      <!-- 🎂 生日整活专属：矫正修复后的真实学生生日黑板报（铺满整面黑板、位于 Bobby 身后） -->
+      <div id="birthday-board-overlay" class="birthday-board-overlay" role="button" tabindex="0" title="点击收起生日黑板报，切回数学板书">
+        <img src="assets/birthday-board.png" alt="祝 Bobby 生日快乐黑板报" draggable="false" />
+      </div>
+
       <!-- 动态黑板粉笔板书层（点击可切换下一板，每 14 秒自动擦写更新） -->
       <div id="chalkboard-live" class="chalkboard-live" role="button" tabindex="0" title="点击切换黑板数学板书">
         <div id="chalkboard-svg-host" style="width:100%;height:100%;"></div>
@@ -5896,6 +5934,10 @@ window.BobbyConfig = {
         "--board-top": "37.2%",
         "--board-width": "19.2%",
         "--board-height": "20.0%",
+        "--full-board-left": "39.6%",
+        "--full-board-top": "36.8%",
+        "--full-board-width": "38.8%",
+        "--full-board-height": "20.8%",
         "--podium-left": "61.2%",
         "--podium-bottom": "42.5%",
         "--podium-height": "23.6%",
@@ -5922,6 +5964,10 @@ window.BobbyConfig = {
         "--board-top": "39.8%",
         "--board-width": "22.6%",
         "--board-height": "24.8%",
+        "--full-board-left": "36.5%",
+        "--full-board-top": "39.2%",
+        "--full-board-width": "47.7%",
+        "--full-board-height": "26.0%",
         "--podium-left": "66.1%",
         "--podium-bottom": "33.5%",
         "--podium-height": "28.8%",
@@ -5948,6 +5994,10 @@ window.BobbyConfig = {
         "--board-top": "44.8%",
         "--board-width": "18.8%",
         "--board-height": "22.5%",
+        "--full-board-left": "47.2%",
+        "--full-board-top": "44.2%",
+        "--full-board-width": "35.4%",
+        "--full-board-height": "23.6%",
         "--podium-left": "67.2%",
         "--podium-bottom": "27.6%",
         "--podium-height": "28.5%",
@@ -8224,6 +8274,7 @@ window.BobbySound = (function () {
     // 动态黑板 & 氛围动效
     chalkboardIdx: 0,
     chalkboardTimer: null,
+    birthdayBoardTimer: null,
     bobbyAmbientTimer: null,
     bobbyTransformTimer: null,
     // 时钟定时器
@@ -8254,6 +8305,7 @@ window.BobbySound = (function () {
     dom.chalkboardLive = document.getElementById("chalkboard-live");
     dom.chalkboardSvgHost = document.getElementById("chalkboard-svg-host");
     dom.chalkboardBadge = document.getElementById("chalkboard-badge");
+    dom.birthdayBoardOverlay = document.getElementById("birthday-board-overlay");
 
     dom.speechBubble = document.getElementById("bobby-speech-bubble");
     dom.speechText = document.getElementById("bobby-speech-text");
@@ -8769,6 +8821,28 @@ window.BobbySound = (function () {
     runtime.bobbyTransformTimer = setTimeout(clearBobbyTransform, durationMs);
   }
 
+  function hideBirthdayBoard() {
+    clearTimeout(runtime.birthdayBoardTimer);
+    runtime.birthdayBoardTimer = null;
+    if (dom.birthdayBoardOverlay) {
+      dom.birthdayBoardOverlay.classList.remove("is-active");
+    }
+    if (dom.classroomScene) {
+      dom.classroomScene.classList.remove("is-birthday-board");
+    }
+  }
+
+  function showBirthdayBoard(durationMs = 15000) {
+    clearTimeout(runtime.birthdayBoardTimer);
+    if (dom.birthdayBoardOverlay) {
+      dom.birthdayBoardOverlay.classList.add("is-active");
+    }
+    if (dom.classroomScene) {
+      dom.classroomScene.classList.add("is-birthday-board");
+    }
+    runtime.birthdayBoardTimer = setTimeout(hideBirthdayBoard, durationMs);
+  }
+
   function handlePrankClick(act) {
     if (runtime.isFeeding || !act || typeof act.run !== "function") return;
     if (act.id === "red_packet") {
@@ -8817,6 +8891,9 @@ window.BobbySound = (function () {
     const tf = transformMap[act.id];
     if (tf) {
       applyBobbyTransform(tf);
+    }
+    if (act.id === "canteen_birthday") {
+      showBirthdayBoard(15000);
     }
 
     if (outcome.fx) {
@@ -10988,6 +11065,12 @@ window.BobbySound = (function () {
     }
     if (dom.songStopBtn) {
       dom.songStopBtn.addEventListener("click", () => stopYangtzeSong({ silent: false }));
+    }
+    if (dom.birthdayBoardOverlay) {
+      dom.birthdayBoardOverlay.addEventListener("click", () => {
+        Sound.poke();
+        hideBirthdayBoard();
+      });
     }
 
     dom.apiHelpToggleBtn.addEventListener("click", () => {
