@@ -76,6 +76,7 @@ Bobby.singing = (function () {
       const audio = new Audio("assets/audio/bobby-yangtze-song.mp3");
       audio.preload = "auto";
       audio.addEventListener("timeupdate", () => {
+        if (audio.paused || audio.ended) return;
         const cur = audio.currentTime;
         if (dom.songPlayerTime) {
           const dur = Number.isFinite(audio.duration) ? audio.duration : 56;
