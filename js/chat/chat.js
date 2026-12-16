@@ -239,9 +239,6 @@ Bobby.chat = (function () {
   // 空正文的成因诊断：是 token 截断、审核拦了，还是模型只吐了思维链
   function describeEmptyReply(info = {}) {
     const reasons = [];
-    if (info.streamError) {
-      reasons.push(`服务端返回错误：${info.streamError}`);
-    }
     if (info.reasoningChars > 0) {
       reasons.push(`模型只回了 ${info.reasoningChars} 字思维链（reasoning_content），正文一个字没来`);
     }
@@ -260,8 +257,11 @@ Bobby.chat = (function () {
       info.usage && info.usage.completionTokens
         ? `（这次输出记了 ${info.usage.completionTokens} token）`
         : "";
-    const thinkingOn = Storage.getApiConfig().thinking !== "disabled";
-    return `${reasons.join("；")}${tokens}。这是模型那边的问题，不是页面毛病：DeepSeek V4.1 Flash 的「思考模式」${thinkingOn ? "现在是开着的，偶尔只吐思维链、不给正文，到「API 设置」里关掉试试" : "现在是关着的，还空就再发一次，或者换个 Base URL / Model ID"}`;
+    const config = Storage.getApiConfig();
+    const advice = config.provider === "deepseek" && config.thinking !== "disabled"
+      ? "可尝试在 API 设置中关闭思考模式。"
+      : "请检查接口地址和模型名称。";
+    return reasons.join("；") + tokens + "。" + advice;
   }
 
   async function maybeGenerateSessionTitle(sessionId, userText, assistantReply) {
@@ -336,54 +336,36 @@ Bobby.chat = (function () {
     let streamedText = "";
 
     try {
+      const request = {
+        userText: text,
+        state: currentState,
+        signal: runtime.abortController.signal,
+        onChunk(chunk) {
+          streamedText += chunk;
+          bobbyNode.bubbleEl.textContent = streamedText;
+          scrollChatToBottom();
+        }
+      };
       let result;
       if (apiCfg.isConfigured) {
-        const ask = () =>
-          Engine.streamOnlineReply({
-            apiConfig: apiCfg,
-            history,
-            userText: text,
-            state: currentState,
-            askMode: chosenMode,
-            signal: runtime.abortController.signal,
-            onChunk: (chunk) => {
-              streamedText += chunk;
-              bobbyNode.bubbleEl.textContent = streamedText;
-              scrollChatToBottom();
-            }
+        const ask = async () => {
+          const reply = await Engine.streamOnlineReply({
+            ...request, apiConfig: apiCfg, history, askMode: chosenMode
           });
+          // 部分接口不返回 token 用量，仍要统计调用次数。
+          Storage.recordUsage(reply.usage ?? {});
+          return reply;
+        };
 
         result = await ask();
-        if (result.usage) {
-          Storage.recordUsage(result.usage);
-        } else {
-          // 兜底计数一次调用
-          Storage.recordUsage({ promptTokens: 0, completionTokens: 0, totalTokens: 0 });
-        }
-
-        // 正文为空（多半是思考型模型把预算花在思维链上、或中转把内容丢了）：自动重试一次
         if (!(result.fullText || streamedText).trim()) {
           streamedText = "";
           bobbyNode.bubbleEl.textContent = "";
           result = await ask();
           result.retried = true;
-          if (result.usage) {
-            Storage.recordUsage(result.usage);
-          } else {
-            Storage.recordUsage({ promptTokens: 0, completionTokens: 0, totalTokens: 0 });
-          }
         }
       } else {
-        result = await Engine.streamOfflineReply({
-          userText: text,
-          state: currentState,
-          signal: runtime.abortController.signal,
-          onChunk: (chunk) => {
-            streamedText += chunk;
-            bobbyNode.bubbleEl.textContent = streamedText;
-            scrollChatToBottom();
-          }
-        });
+        result = await Engine.streamOfflineReply(request);
         if (result.stateDelta) {
           Storage.updateState(result.stateDelta);
           Bobby.state.renderChatMiniStatus();

@@ -23,6 +23,33 @@ window.BobbyChatEngine = (function () {
     return streamDeepSeek({ apiConfig, systemPrompt, cleanHistory, userText, onChunk, signal });
   }
 
+  // 两个接口都用单行 data 事件。网络分块可能从一个汉字或一行 JSON 中间断开。
+  async function* readEvents(body) {
+    const reader = body.getReader();
+    const decoder = new TextDecoder();
+    let pending = "";
+    while (true) {
+      const { value, done } = await reader.read();
+      pending += decoder.decode(value, { stream: !done });
+      const lines = pending.split("\n");
+      // 流结束时同样处理没有换行符的最后一行。
+      if (!done) pending = lines.pop();
+      for (const raw of lines) {
+        const line = raw.trim();
+        if (!line.startsWith("data:")) continue;
+        const payload = line.slice(5).trim();
+        if (!payload) continue;
+        if (payload === "[DONE]") return;
+        const event = JSON.parse(payload);
+        if (event.error) {
+          throw new Error(event.error.message || JSON.stringify(event.error).slice(0, 160));
+        }
+        yield event;
+      }
+      if (done) return;
+    }
+  }
+
   async function streamDeepSeek({ apiConfig, systemPrompt, cleanHistory, userText, onChunk, signal }) {
     const messages = [
       { role: "system", content: systemPrompt },
@@ -54,65 +81,39 @@ window.BobbyChatEngine = (function () {
       throw new Error(`DeepSeek API 请求失败 (${response.status})：${errBody.slice(0, 180)}`);
     }
 
-    const reader = response.body.getReader();
-    const decoder = new TextDecoder("utf-8");
-    let buffer = "";
     let fullText = "";
     let usage = null;
     let finishReason = null;
     let reasoningChars = 0;
-    let streamError = null;
 
-    while (true) {
-      const { value, done } = await reader.read();
-      if (done) break;
-      buffer += decoder.decode(value, { stream: true });
-
-      const lines = buffer.split("\n");
-      buffer = lines.pop() || "";
-
-      for (const rawLine of lines) {
-        const line = rawLine.trim();
-        if (!line.startsWith("data:")) continue;
-        const payload = line.slice(5).trim();
-        if (!payload || payload === "[DONE]") continue;
-
-        try {
-          const parsed = JSON.parse(payload);
-          if (parsed.error) {
-            streamError = parsed.error.message || JSON.stringify(parsed.error).slice(0, 160);
-          }
-          const choice = parsed?.choices?.[0] || {};
-          const delta = choice.delta?.content;
-          if (delta) {
-            fullText += delta;
-            if (onChunk) onChunk(delta);
-          }
-          // 有些服务会先吐思维链（reasoning_content），正文可能根本没来
-          if (choice.delta?.reasoning_content) {
-            reasoningChars += choice.delta.reasoning_content.length;
-          }
-          // 兼容非流式/中转服务把正文放在 message.content 里
-          const messageText = choice.message?.content;
-          if (!delta && messageText) {
-            fullText += messageText;
-            if (onChunk) onChunk(messageText);
-          }
-          if (choice.finish_reason) finishReason = choice.finish_reason;
-          if (parsed.usage) {
-            usage = {
-              promptTokens: parsed.usage.prompt_tokens || 0,
-              completionTokens: parsed.usage.completion_tokens || 0,
-              totalTokens: parsed.usage.total_tokens || 0
-            };
-          }
-        } catch (_) {
-          // 忽略不完整 JSON 片段
-        }
+    for await (const parsed of readEvents(response.body)) {
+      const choice = parsed?.choices?.[0] || {};
+      const delta = choice.delta?.content;
+      if (delta) {
+        fullText += delta;
+        if (onChunk) onChunk(delta);
+      }
+      // 有些服务会先吐思维链（reasoning_content），正文可能根本没来
+      if (choice.delta?.reasoning_content) {
+        reasoningChars += choice.delta.reasoning_content.length;
+      }
+      // 兼容非流式/中转服务把正文放在 message.content 里
+      const messageText = choice.message?.content;
+      if (!delta && messageText) {
+        fullText += messageText;
+        if (onChunk) onChunk(messageText);
+      }
+      if (choice.finish_reason) finishReason = choice.finish_reason;
+      if (parsed.usage) {
+        usage = {
+          promptTokens: parsed.usage.prompt_tokens || 0,
+          completionTokens: parsed.usage.completion_tokens || 0,
+          totalTokens: parsed.usage.total_tokens || 0
+        };
       }
     }
 
-    return { fullText, usage, finishReason, reasoningChars, streamError, stateDelta: null };
+    return { fullText, usage, finishReason, reasoningChars, stateDelta: null };
   }
 
   async function streamClaude({ apiConfig, systemPrompt, cleanHistory, userText, onChunk, signal }) {
@@ -143,40 +144,18 @@ window.BobbyChatEngine = (function () {
       throw new Error(`Claude API 请求失败 (${response.status})：${errBody.slice(0, 180)}`);
     }
 
-    const reader = response.body.getReader();
-    const decoder = new TextDecoder("utf-8");
-    let buffer = "";
     let fullText = "";
     let promptTokens = 0;
     let completionTokens = 0;
 
-    while (true) {
-      const { value, done } = await reader.read();
-      if (done) break;
-      buffer += decoder.decode(value, { stream: true });
-
-      const lines = buffer.split("\n");
-      buffer = lines.pop() || "";
-
-      for (const rawLine of lines) {
-        const line = rawLine.trim();
-        if (!line.startsWith("data:")) continue;
-        const payload = line.slice(5).trim();
-        if (!payload) continue;
-
-        try {
-          const evt = JSON.parse(payload);
-          if (evt.type === "content_block_delta" && evt.delta?.type === "text_delta" && evt.delta.text) {
-            fullText += evt.delta.text;
-            if (onChunk) onChunk(evt.delta.text);
-          } else if (evt.type === "message_start" && evt.message?.usage) {
-            promptTokens = evt.message.usage.input_tokens || 0;
-          } else if (evt.type === "message_delta" && evt.usage) {
-            completionTokens = evt.usage.output_tokens || completionTokens;
-          }
-        } catch (_) {
-          // 忽略不完整 JSON 片段
-        }
+    for await (const evt of readEvents(response.body)) {
+      if (evt.type === "content_block_delta" && evt.delta?.type === "text_delta" && evt.delta.text) {
+        fullText += evt.delta.text;
+        if (onChunk) onChunk(evt.delta.text);
+      } else if (evt.type === "message_start" && evt.message?.usage) {
+        promptTokens = evt.message.usage.input_tokens || 0;
+      } else if (evt.type === "message_delta" && evt.usage) {
+        completionTokens = evt.usage.output_tokens || completionTokens;
       }
     }
 

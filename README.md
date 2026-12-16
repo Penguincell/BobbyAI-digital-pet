@@ -291,7 +291,7 @@ DeepSeek 的流式响应按行处理：只识别以 data: 开头的行，解析 
 - 取 `choices[0].delta.content` 作为正文增量；兼容中转服务把正文放在 `choices[0].message.content` 的形态；
 - `choices[0].delta.reasoning_content` 只统计字数（思考模式会先于正文出现），不当作正文；
 - 记录 `choices[0].finish_reason`（`length` / `content_filter` / `stop`）与流内 `error` 对象；
-- 遇到 `[DONE]` 结束，不完整的 JSON 片段忽略。
+- 跨分块的内容先拼成完整行，流结束时处理剩余数据。遇到 `[DONE]` 结束，接口报错或 JSON 无法解析时显示错误。
 
 Claude 的流式响应按 Anthropic 的 SSE 事件格式解析，取内容块增量。
 
@@ -355,3 +355,7 @@ Claude 的流式响应按 Anthropic 的 SSE 事件格式解析，取内容块增
 - 若未来涉及真实人物语料，应明确标识“AI 模拟”而非本人，并处理数据授权和隐私问题。
 - API Key 由用户自行提供并承担费用；网站不保存密钥。
 - 数学内容优先保证准确性，人格模仿不凌驾于事实正确性之上。
+
+### 流式回复测试
+
+开发时可用 Node.js 20 及以上版本运行 `node tests/stream.test.cjs`。测试使用模拟响应，无需密钥或安装依赖。
