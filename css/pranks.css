@@ -1,0 +1,512 @@
+/* =========================================================
+   屏幕顶部居中「课堂整活」悬停向下扇形弹出 8 张完整卡片（彻底远离底部“伟伟道来”）
+   ========================================================= */
+.weiwei-dock-inner {
+  width: auto;
+  max-width: 1040px;
+}
+
+.prank-dock {
+  position: fixed;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  height: 68px;
+  z-index: 36;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  pointer-events: none;
+  transition: height 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.prank-dock:not(.prank-dock--dismissed):hover,
+.prank-dock.prank-dock--open {
+  left: 0;
+  right: 0;
+  transform: none;
+  height: 318px;
+}
+
+.prank-gradient-mask {
+  position: fixed;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 336px;
+  background: linear-gradient(
+    to top,
+    rgba(250, 248, 244, 0) 0%,
+    rgba(250, 248, 244, 0.72) 24%,
+    rgba(250, 248, 244, 0.96) 56%,
+    rgba(250, 248, 244, 0.99) 100%
+  );
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.32s ease;
+  z-index: 0;
+}
+
+.prank-dock:not(.prank-dock--dismissed):hover .prank-gradient-mask,
+.prank-dock.prank-dock--open .prank-gradient-mask {
+  opacity: 1;
+  pointer-events: none;
+}
+
+.prank-dock-inner {
+  position: relative;
+  z-index: 2;
+  padding: 14px 4px 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  pointer-events: none;
+}
+
+.prank-entry-btn,
+.prank-dock:not(.prank-dock--dismissed):hover .prank-shelf,
+.prank-dock.prank-dock--open .prank-shelf {
+  pointer-events: auto;
+}
+
+.prank-entry-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid rgba(28, 25, 23, 0.16);
+  background: rgba(250, 248, 244, 0.94);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  color: var(--ink);
+  padding: 8px 16px;
+  border-radius: 10px;
+  cursor: pointer;
+  box-shadow: 0 8px 22px rgba(18, 16, 14, 0.16);
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), background 0.18s ease, border-color 0.18s ease, box-shadow 0.2s ease;
+}
+
+.prank-dock:not(.prank-dock--dismissed):hover .prank-entry-btn,
+.prank-dock.prank-dock--open .prank-entry-btn {
+  background: #ffffff;
+  border-color: var(--seal-red);
+  box-shadow: 0 10px 26px rgba(184, 59, 43, 0.16);
+}
+
+.prank-btn-tag {
+  font-size: 10px;
+  font-weight: 700;
+  color: #faf8f4;
+  background: var(--seal-red);
+  padding: 2px 6px;
+  border-radius: 4px;
+  letter-spacing: 0.4px;
+}
+
+.prank-btn-title {
+  font-family: var(--font-serif);
+  font-size: 15.5px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  color: var(--ink);
+}
+
+.prank-btn-chevron {
+  font-size: 10px;
+  color: var(--ink-muted);
+  transition: transform 0.28s ease, color 0.2s ease;
+}
+
+.prank-dock:not(.prank-dock--dismissed):hover .prank-btn-chevron,
+.prank-dock.prank-dock--open .prank-btn-chevron {
+  transform: rotate(180deg);
+  color: var(--seal-red);
+}
+
+/* 八张完整显示的精装藏书票风格「课堂整活」扇形卡片（从顶部向下展开） */
+.prank-shelf {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 0;
+  padding-top: 0;
+  max-height: 0;
+  opacity: 0;
+  overflow: visible;
+  pointer-events: none;
+  transition: max-height 0.34s ease, padding-top 0.34s ease, opacity 0.24s ease;
+}
+
+.prank-dock:not(.prank-dock--dismissed):hover .prank-shelf,
+.prank-dock.prank-dock--open .prank-shelf {
+  max-height: 224px;
+  padding-top: 14px;
+  padding-bottom: 10px;
+  opacity: 1;
+  pointer-events: auto;
+  transition-delay: 0.08s;
+}
+
+.prank-card {
+  position: relative;
+  width: 118px;
+  min-height: 158px;
+  padding: 0;
+  border-radius: 9px;
+  border: 2px solid #ffffff;
+  background: #fffefb;
+  box-shadow: 0 10px 22px rgba(24, 18, 12, 0.16), 0 0 0 1px rgba(28, 25, 23, 0.08);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  text-align: center;
+  cursor: pointer;
+  transform-origin: 50% 0%;
+  transform: scale(0.45) translateY(-18px);
+  z-index: var(--zi, 1);
+  opacity: 0;
+  transition:
+    transform 0.42s cubic-bezier(0.34, 1.56, 0.64, 1),
+    opacity 0.3s ease,
+    box-shadow 0.22s ease;
+}
+
+.prank-dock:not(.prank-dock--dismissed):hover .prank-card,
+.prank-dock.prank-dock--open .prank-card {
+  transform: scale(1) translateY(var(--dy, 0px)) rotate(var(--tilt, 0deg));
+  opacity: 1;
+}
+
+.prank-card:hover {
+  transform: scale(1.09) translateY(12px) rotate(0deg) !important;
+  box-shadow: 0 18px 34px rgba(20, 18, 14, 0.26), 0 0 0 1.5px var(--card-accent, var(--seal-red));
+  z-index: 60 !important;
+}
+
+.prank-card-top {
+  height: 58px;
+  background: var(--card-accent, #1e3a2f);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  padding-top: 10px;
+}
+
+.prank-card-tag {
+  position: absolute;
+  top: 5px;
+  right: 6px;
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.2px;
+  color: rgba(255, 252, 246, 0.94);
+  background: rgba(0, 0, 0, 0.24);
+  padding: 1px 5px;
+  border-radius: 3px;
+}
+
+.prank-card-icon {
+  font-size: 24px;
+  line-height: 1;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.2));
+}
+
+.prank-card-body {
+  flex: 1;
+  padding: 8px 8px 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 5px;
+  background:
+    radial-gradient(rgba(28, 25, 23, 0.045) 1px, transparent 1px),
+    #fffefb;
+  background-size: 10px 10px;
+}
+
+.prank-card-title {
+  font-family: var(--font-serif);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink);
+  line-height: 1.25;
+}
+
+.prank-card-desc {
+  font-size: 10.5px;
+  color: var(--ink-soft);
+  line-height: 1.42;
+}
+
+.prank-tagline {
+  margin-top: 0;
+  max-height: 0;
+  overflow: hidden;
+  font-family: var(--font-serif);
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--ink);
+  letter-spacing: 0.5px;
+  opacity: 0;
+  transform: translateY(-4px);
+  transition: opacity 0.3s ease, transform 0.3s ease, max-height 0.3s ease, margin-top 0.3s ease;
+}
+
+.prank-dock:not(.prank-dock--dismissed):hover .prank-tagline,
+.prank-dock.prank-dock--open .prank-tagline {
+  max-height: 32px;
+  margin-top: 6px;
+  opacity: 1;
+  transform: translateY(0);
+  transition-delay: 0.28s;
+}
+
+/* =========================================================
+   Bobby 整活专属人物变化（头饰道具 + 滤镜变身 + 专属动画，持续数秒自动还原）
+   ========================================================= */
+.bobby-prop-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 7;
+  overflow: visible;
+}
+
+.bobby-head-prop {
+  position: absolute;
+  left: 50%;
+  top: -12%;
+  transform: translateX(-50%);
+  font-size: clamp(22px, 2.6vw, 42px);
+  filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.28));
+  animation: propPopIn 0.38s cubic-bezier(0.34, 1.56, 0.64, 1), propBob 2s ease-in-out infinite 0.38s;
+}
+
+.bobby-halo-ring {
+  position: absolute;
+  left: 50%;
+  top: 2%;
+  width: 68%;
+  height: 22%;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  border: 3px solid rgba(255, 224, 128, 0.92);
+  box-shadow: 0 0 18px rgba(255, 210, 86, 0.85), inset 0 0 10px rgba(255, 224, 128, 0.6);
+  animation: haloSpinPulse 2.2s ease-in-out infinite;
+}
+
+@keyframes propPopIn {
+  0% { opacity: 0; transform: translateX(-50%) translateY(-16px) scale(0.4) rotate(-14deg); }
+  100% { opacity: 1; transform: translateX(-50%) translateY(0) scale(1) rotate(0deg); }
+}
+
+@keyframes propBob {
+  0%, 100% { transform: translateX(-50%) translateY(0) rotate(-3deg); }
+  50% { transform: translateX(-50%) translateY(-4px) rotate(3deg); }
+}
+
+@keyframes haloSpinPulse {
+  0%, 100% { opacity: 0.75; transform: translateX(-50%) scale(0.96); }
+  50% { opacity: 1; transform: translateX(-50%) scale(1.06); }
+}
+
+/* 8 种整活专属人物滤镜 & 动作变化 */
+.bobby-character.bobby-fx-disco .bobby-portrait {
+  animation: bobbyDiscoDance 0.55s ease-in-out infinite;
+  filter: saturate(1.35) drop-shadow(0 0 16px rgba(130, 92, 255, 0.55));
+}
+
+.bobby-character.bobby-fx-blush .bobby-portrait {
+  animation: bobbySquirm 0.42s ease-in-out 4;
+  filter: sepia(0.24) hue-rotate(-32deg) saturate(1.65) drop-shadow(0 0 14px rgba(224, 72, 72, 0.45));
+}
+
+.bobby-character.bobby-fx-gold .bobby-portrait {
+  animation: bobbyIdleBreathe 1.4s ease-in-out infinite;
+  filter: brightness(1.08) saturate(1.2) drop-shadow(0 0 18px rgba(235, 178, 56, 0.72));
+}
+
+.bobby-character.bobby-fx-zen .bobby-portrait {
+  animation: bobbyZenFloat 2.4s ease-in-out infinite;
+  filter: brightness(1.06) drop-shadow(0 0 20px rgba(255, 226, 134, 0.78));
+}
+
+.bobby-character.bobby-fx-steam .bobby-portrait {
+  animation: bobbyShake 0.28s linear infinite;
+  filter: sepia(0.32) hue-rotate(-40deg) saturate(1.85) contrast(1.08) drop-shadow(0 0 18px rgba(212, 46, 46, 0.6));
+}
+
+.bobby-character.bobby-fx-divine .bobby-portrait {
+  animation: bobbyZenFloat 2.6s ease-in-out infinite;
+  filter: brightness(1.12) contrast(1.04) drop-shadow(0 0 24px rgba(255, 214, 102, 0.85));
+}
+
+.bobby-character.bobby-fx-birthday .bobby-portrait {
+  animation: bobbySquirm 0.48s ease-in-out 5;
+  filter: saturate(1.22) drop-shadow(0 0 14px rgba(235, 140, 88, 0.5));
+}
+
+.bobby-character.bobby-fx-shocked .bobby-portrait {
+  animation: bobbyShockFreeze 2.2s ease-in-out 1;
+  filter: grayscale(0.88) contrast(1.22) drop-shadow(0 0 12px rgba(72, 132, 198, 0.55));
+}
+
+.bobby-character.bobby-fx-singing .bobby-portrait {
+  animation: bobbySingSway 1.55s ease-in-out infinite;
+  filter: brightness(1.09) saturate(1.18) drop-shadow(0 0 22px rgba(242, 186, 78, 0.78));
+}
+
+@keyframes bobbySingSway {
+  0%, 100% { transform: rotate(-2.2deg) scaleY(1.015); }
+  25% { transform: rotate(1.2deg) scaleY(1.035) scaleX(0.985); }
+  50% { transform: rotate(2.4deg) scaleY(1.01); }
+  75% { transform: rotate(-1.0deg) scaleY(1.03) scaleX(0.99); }
+}
+
+/* 🎤 《长江之歌》实录迷你演唱会播放条（播放时浮现于底部按钮上方） */
+.song-player-bar {
+  position: fixed;
+  left: 50%;
+  bottom: 84px;
+  transform: translateX(-50%);
+  z-index: 34;
+  display: inline-flex;
+  align-items: center;
+  gap: 11px;
+  padding: 8px 14px;
+  border-radius: 12px;
+  background: rgba(24, 34, 29, 0.9);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(235, 206, 146, 0.42);
+  box-shadow: 0 14px 32px rgba(10, 14, 12, 0.34);
+  color: #faf6eb;
+  animation: bubblePop 0.24s ease-out;
+}
+
+.song-eq-bars {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2.5px;
+  height: 16px;
+}
+
+.song-eq-bars span {
+  width: 3px;
+  border-radius: 2px;
+  background: #f3c86f;
+  animation: eqBounce 0.7s ease-in-out infinite;
+}
+
+.song-eq-bars span:nth-child(2) { animation-delay: 0.18s; }
+.song-eq-bars span:nth-child(3) { animation-delay: 0.36s; }
+.song-eq-bars span:nth-child(4) { animation-delay: 0.12s; }
+
+@keyframes eqBounce {
+  0%, 100% { height: 4px; }
+  50% { height: 15px; }
+}
+
+.song-player-title {
+  font-family: var(--font-serif);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+  color: #fdf8ec;
+}
+
+.song-player-time {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: rgba(240, 224, 190, 0.78);
+}
+
+.song-stop-btn {
+  border: 1px solid rgba(255, 168, 156, 0.45);
+  background: rgba(184, 59, 43, 0.85);
+  color: #fffaf2;
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 7px;
+  cursor: pointer;
+  transition: filter 0.15s ease;
+}
+
+.song-stop-btn:hover {
+  filter: brightness(1.12);
+}
+
+/* 同步滚动歌词条（浮在播放条正上方，唱哪句亮哪句） */
+.song-lyric-banner {
+  position: fixed;
+  left: 50%;
+  bottom: 136px;
+  transform: translateX(-50%);
+  z-index: 34;
+  max-width: min(560px, calc(100vw - 500px));
+  padding: 8px 18px;
+  border-radius: 999px;
+  background: rgba(24, 34, 29, 0.84);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(243, 200, 111, 0.42);
+  box-shadow: 0 10px 26px rgba(10, 14, 12, 0.28);
+  font-family: var(--font-serif);
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 0.8px;
+  color: #fce5aa;
+  text-align: center;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.4);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  pointer-events: none;
+  animation: lyricLinePop 0.26s ease-out;
+}
+
+@keyframes lyricLinePop {
+  0% { opacity: 0; transform: translate(-50%, 6px) scale(0.96); }
+  100% { opacity: 1; transform: translate(-50%, 0) scale(1); }
+}
+
+@keyframes bobbyDiscoDance {
+  0%, 100% { transform: rotate(-3.2deg) scaleY(1.02); }
+  50% { transform: rotate(3.2deg) scaleY(0.97); }
+}
+
+@keyframes bobbySquirm {
+  0%, 100% { transform: rotate(0deg) scale(1); }
+  25% { transform: rotate(-2.5deg) scale(0.98, 1.02); }
+  75% { transform: rotate(2.5deg) scale(1.02, 0.98); }
+}
+
+@keyframes bobbyZenFloat {
+  0%, 100% { transform: translateY(0) scaleY(1); }
+  50% { transform: translateY(-6px) scaleY(1.015); }
+}
+
+@keyframes bobbyShockFreeze {
+  0% { transform: scale(1.06); }
+  12% { transform: translateX(-4px) scale(0.97); }
+  24% { transform: translateX(4px) scale(0.97); }
+  36% { transform: translateX(-2px) scale(0.98); }
+  100% { transform: translateX(0) scale(1); }
+}
+
+@media (max-width: 1120px) {
+  .prank-shelf {
+    flex-wrap: wrap;
+    max-width: 96vw;
+  }
+  .prank-card {
+    width: 108px;
+    min-height: 138px;
+  }
+}

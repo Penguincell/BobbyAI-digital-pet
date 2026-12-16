@@ -1,0 +1,195 @@
+/* =========================================================
+   API 配置弹窗（温润学院风毛玻璃卡片）
+   ========================================================= */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: rgba(20, 18, 14, 0.42);
+  backdrop-filter: blur(6px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.api-modal {
+  width: 100%;
+  max-width: 486px;
+  background: #fffdf8;
+  border: 1px solid rgba(201, 151, 76, 0.35);
+  border-radius: 20px;
+  padding: 24px 26px;
+  box-shadow: var(--shadow-deep);
+  animation: bubblePop 0.24s ease-out;
+}
+
+.api-modal-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+
+.modal-kicker {
+  display: block;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  color: var(--gold-warm);
+  margin-bottom: 3px;
+}
+
+.api-modal-header h2 {
+  font-family: var(--font-serif);
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--pine-deep);
+}
+
+.api-modal-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.help-circle-btn,
+.close-circle-btn {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 1px solid #ddd5c7;
+  background: #f8f4ec;
+  color: var(--ink-soft);
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.help-circle-btn:hover,
+.close-circle-btn:hover {
+  background: #ede6d8;
+  color: var(--ink);
+}
+
+.api-help-panel {
+  background: #f4f8f5;
+  border: 1px solid #cde0d4;
+  border-radius: 13px;
+  padding: 13px 15px;
+  margin-bottom: 15px;
+  font-size: 12.5px;
+  line-height: 1.65;
+  color: var(--ink);
+}
+
+.api-help-panel h3 {
+  font-size: 13.5px;
+  margin-bottom: 6px;
+  color: var(--pine-deep);
+}
+
+.api-help-panel ul {
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.api-help-panel code {
+  background: #e2f0e8;
+  padding: 1px 5px;
+  border-radius: 4px;
+  font-size: 11.5px;
+}
+
+.help-tip {
+  margin-top: 8px;
+  color: var(--pine);
+}
+
+.api-form {
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.form-group label {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ink-soft);
+}
+
+.form-group input {
+  padding: 10px 12px;
+  border: 1.5px solid #dfd8cc;
+  border-radius: 11px;
+  font-size: 13.5px;
+  background: #ffffff;
+  color: var(--ink);
+  outline: none;
+  transition: border-color 0.2s ease;
+}
+
+.form-group input:focus {
+  border-color: var(--pine);
+}
+
+.provider-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.provider-tab,
+.think-tab {
+  padding: 9px 12px;
+  border-radius: 11px;
+  border: 1.5px solid #dfd8cc;
+  background: #faf7f0;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--ink-soft);
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+
+.provider-tab.active,
+.think-tab.active {
+  border-color: var(--pine);
+  background: #eef6f1;
+  color: var(--pine-deep);
+}
+
+.form-error {
+  font-size: 12.5px;
+  color: #b43238;
+  background: #fdf2f2;
+  padding: 8px 11px;
+  border-radius: 9px;
+}
+
+.api-form-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 4px;
+}
+
+.api-form-actions button {
+  flex: 1;
+}
+
+.api-form-footer {
+  text-align: center;
+  margin-top: 2px;
+}

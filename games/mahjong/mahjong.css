@@ -1,0 +1,456 @@
+/* =========================================================
+   🀄 Bobby 牌桌 · 期望值麻将（翡翠绒布 × 胡桃木框 × 象牙骨牌，仅娱乐积分）
+   ========================================================= */
+.mj-modal {
+  width: 100%;
+  max-width: 610px;
+  border-radius: 18px;
+  background: linear-gradient(160deg, #3e2b1d 0%, #2b1d13 100%);
+  padding: 10px;
+  box-shadow: 0 28px 68px rgba(10, 8, 6, 0.52);
+  animation: bubblePop 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.mj-table {
+  position: relative;
+  border-radius: 12px;
+  background:
+    radial-gradient(ellipse at 50% 38%, rgba(42, 108, 78, 0.45) 0%, rgba(20, 58, 42, 0.96) 76%),
+    #163a2a;
+  border: 1px solid rgba(226, 194, 132, 0.32);
+  box-shadow: inset 0 0 42px rgba(6, 22, 15, 0.65);
+  padding: 18px 20px 16px;
+  color: #f6f2e8;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.mj-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid rgba(232, 206, 156, 0.16);
+}
+
+.mj-title-wrap h2 {
+  font-family: var(--font-serif);
+  font-size: 18px;
+  font-weight: 700;
+  color: #fdf8ec;
+  letter-spacing: 0.6px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.mj-fun-badge {
+  font-family: var(--font-sans);
+  font-size: 10px;
+  font-weight: 700;
+  color: #21170d;
+  background: #e6c47e;
+  padding: 2px 7px;
+  border-radius: 4px;
+  letter-spacing: 0.3px;
+}
+
+.mj-subtitle {
+  margin-top: 3px;
+  font-size: 11.5px;
+  color: rgba(240, 230, 208, 0.68);
+}
+
+.mj-close-btn {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  border: 1px solid rgba(232, 206, 156, 0.24);
+  background: rgba(12, 28, 20, 0.55);
+  color: #f0e6d0;
+  font-size: 18px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.16s ease, color 0.16s ease;
+}
+
+.mj-close-btn:hover {
+  background: rgba(184, 59, 43, 0.78);
+  color: #ffffff;
+}
+
+.mj-scoreboard {
+  display: grid;
+  grid-template-columns: 1fr 1fr auto;
+  gap: 8px;
+  align-items: center;
+}
+
+.mj-stat-box {
+  background: rgba(10, 26, 19, 0.48);
+  border: 1px solid rgba(232, 206, 156, 0.16);
+  border-radius: 9px;
+  padding: 8px 12px;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.mj-stat-label {
+  font-size: 11.5px;
+  color: rgba(240, 230, 208, 0.7);
+}
+
+.mj-stat-val {
+  font-family: var(--font-mono);
+  font-size: 15px;
+  font-weight: 700;
+  color: #f5d388;
+}
+
+.mj-stat-val--loss {
+  color: #ff9c94;
+}
+
+.mj-bailout-btn {
+  border: 1px solid rgba(232, 206, 156, 0.36);
+  background: rgba(184, 59, 43, 0.82);
+  color: #fffaf0;
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 8px 11px;
+  border-radius: 9px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: filter 0.15s ease;
+}
+
+.mj-bailout-btn:hover {
+  filter: brightness(1.12);
+}
+
+/* 牌面区域（Bobby 庄家 vs 玩家闲家） */
+.mj-arena {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  background: rgba(8, 24, 17, 0.34);
+  border: 1px solid rgba(232, 206, 156, 0.14);
+  border-radius: 11px;
+  padding: 13px 16px;
+}
+
+.mj-side {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.mj-side-info {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 112px;
+}
+
+.mj-side-name {
+  font-family: var(--font-serif);
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #faf6eb;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.mj-side-avatar {
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  object-fit: cover;
+  border: 1px solid rgba(232, 206, 156, 0.4);
+}
+
+.mj-hand-rank {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #f3cf80;
+  min-height: 17px;
+}
+
+.mj-tiles-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* 3D 象牙麻将骨牌 */
+.mj-tile {
+  position: relative;
+  width: 58px;
+  height: 78px;
+  border-radius: 9px;
+  background: linear-gradient(180deg, #fffefb 0%, #f5efe1 100%);
+  border: 1.5px solid #dfd3ba;
+  box-shadow:
+    0 5px 0 #266348,
+    0 7px 14px rgba(4, 14, 9, 0.45),
+    inset 0 1px 0 #ffffff;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  user-select: none;
+  transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease, border-color 0.2s ease;
+  animation: tileDealIn 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes tileDealIn {
+  0% { opacity: 0; transform: translateY(-12px) scale(0.84); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.mj-tile--back {
+  background: linear-gradient(155deg, #2b7b59 0%, #1b543c 100%);
+  border-color: #469c77;
+  box-shadow:
+    0 5px 0 #123828,
+    0 7px 14px rgba(4, 14, 9, 0.45),
+    inset 0 1px 0 rgba(255, 255, 255, 0.24);
+}
+
+.mj-tile--back::after {
+  content: "伟";
+  font-family: var(--font-serif);
+  font-size: 20px;
+  font-weight: 700;
+  color: rgba(246, 232, 198, 0.36);
+  border: 1.5px solid rgba(246, 232, 198, 0.24);
+  width: 34px;
+  height: 48px;
+  border-radius: 5px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.mj-tile--selectable {
+  cursor: pointer;
+}
+
+.mj-tile--selectable:hover {
+  transform: translateY(-6px);
+  border-color: #f0c264;
+  box-shadow:
+    0 9px 0 #266348,
+    0 14px 20px rgba(4, 14, 9, 0.5),
+    0 0 12px rgba(240, 194, 100, 0.4);
+}
+
+.mj-tile--selected {
+  transform: translateY(-9px);
+  border-color: var(--seal-red);
+  box-shadow:
+    0 10px 0 #942b20,
+    0 14px 22px rgba(4, 14, 9, 0.55),
+    0 0 16px rgba(235, 92, 76, 0.55);
+}
+
+.mj-tile-num {
+  font-family: var(--font-serif);
+  font-size: 23px;
+  font-weight: 800;
+  line-height: 1.05;
+}
+
+.mj-tile-suit {
+  font-family: var(--font-serif);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.mj-tile--wan .mj-tile-num,
+.mj-tile--wan .mj-tile-suit { color: #b82924; }
+.mj-tile--tiao .mj-tile-num,
+.mj-tile--tiao .mj-tile-suit { color: #1d7548; }
+.mj-tile--tong .mj-tile-num,
+.mj-tile--tong .mj-tile-suit { color: #25569c; }
+.mj-tile--honor-zhong .mj-tile-num { color: #c4231e; font-size: 28px; }
+.mj-tile--honor-fa .mj-tile-num { color: #197848; font-size: 28px; }
+.mj-tile--honor-bai .mj-tile-num { color: #2f5c8f; font-size: 24px; border: 2px solid #2f5c8f; padding: 2px 6px; border-radius: 4px; }
+
+.mj-divider {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 11px;
+  color: rgba(240, 230, 208, 0.55);
+}
+
+.mj-divider::before,
+.mj-divider::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: rgba(232, 206, 156, 0.16);
+}
+
+.mj-pot-pill {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  color: #fce2a4;
+  background: rgba(184, 59, 43, 0.42);
+  border: 1px solid rgba(240, 194, 100, 0.35);
+  padding: 2px 10px;
+  border-radius: 999px;
+}
+
+/* Bobby 牌桌毒舌点评框 */
+.mj-bobby-comment {
+  background: rgba(252, 249, 242, 0.95);
+  color: var(--ink);
+  border-radius: 10px;
+  border-left: 3.5px solid var(--gold-warm);
+  padding: 10px 14px;
+  font-family: var(--font-serif);
+  font-size: 13.5px;
+  line-height: 1.55;
+  min-height: 46px;
+}
+
+.mj-bobby-comment--win {
+  border-left-color: #21885e;
+  background: #f4fbf7;
+}
+
+.mj-bobby-comment--lose {
+  border-left-color: var(--seal-red);
+  background: #fef6f5;
+}
+
+/* 下注筹码 & 操作按钮 */
+.mj-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.mj-bet-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.mj-bet-chips {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.mj-chip-btn {
+  border: 1.5px solid rgba(232, 206, 156, 0.35);
+  background: rgba(12, 32, 23, 0.65);
+  color: #f6ead0;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  padding: 6px 11px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+
+.mj-chip-btn:hover:not(:disabled) {
+  border-color: #f3cf80;
+  background: rgba(243, 207, 128, 0.18);
+}
+
+.mj-chip-btn.active {
+  background: #e6c072;
+  color: #1f160c;
+  border-color: #fff0c8;
+  box-shadow: 0 0 12px rgba(230, 192, 114, 0.4);
+}
+
+.mj-chip-btn:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+}
+
+.mj-action-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.mj-btn {
+  flex: 1;
+  padding: 10px 12px;
+  border-radius: 9px;
+  border: 1px solid transparent;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.14s ease, filter 0.16s ease, opacity 0.16s ease;
+}
+
+.mj-btn:hover:not(:disabled) {
+  filter: brightness(1.08);
+  transform: translateY(-1px);
+}
+
+.mj-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.mj-btn--deal {
+  background: linear-gradient(135deg, #e6c072, #c6923a);
+  color: #1e150b;
+}
+
+.mj-btn--swap {
+  background: rgba(255, 252, 244, 0.12);
+  border-color: rgba(232, 206, 156, 0.34);
+  color: #faf4e6;
+}
+
+.mj-btn--double {
+  background: linear-gradient(135deg, #c94635, #9f291c);
+  color: #fff9f2;
+}
+
+.mj-btn--showdown {
+  background: linear-gradient(135deg, #2d8a63, #1e6246);
+  color: #faf8f2;
+}
+
+.mj-math-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding-top: 8px;
+  border-top: 1px dashed rgba(232, 206, 156, 0.18);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: rgba(240, 230, 208, 0.68);
+}
+
+.mj-rules-tip {
+  font-family: var(--font-sans);
+  font-size: 10.5px;
+  color: rgba(240, 230, 208, 0.54);
+}

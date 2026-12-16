@@ -1,0 +1,261 @@
+/* =========================================================
+   动态黑板粉笔动画层 & Bobby Live2D 质感持续动效
+   ========================================================= */
+.classroom-scene {
+  --board-left: 34.2%;
+  --board-top: 27.2%;
+  --board-width: 24.5%;
+  --board-height: 27.5%;
+  --podium-left: 63.5254%;
+  --podium-bottom: 41.233%;
+  --podium-height: 28.646%;
+}
+
+.bobby-stage-anchor {
+  left: var(--podium-left);
+  bottom: var(--podium-bottom);
+  height: var(--podium-height);
+}
+
+/* 动态黑板板书层（覆盖在黑板左半区，支持逐笔书写动画与粉笔擦拭切换） */
+.chalkboard-live {
+  position: absolute;
+  left: var(--board-left);
+  top: var(--board-top);
+  width: var(--board-width);
+  height: var(--board-height);
+  z-index: 2;
+  pointer-events: auto;
+  cursor: pointer;
+  overflow: hidden;
+  border-radius: 3px;
+}
+
+.chalkboard-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  filter: drop-shadow(0 0 1.4px rgba(255, 255, 250, 0.25));
+}
+
+.chalk-stroke {
+  fill: none;
+  stroke: rgba(246, 245, 238, 0.9);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 600;
+  stroke-dashoffset: 600;
+  animation: chalkDraw 1.55s cubic-bezier(0.22, 0.61, 0.36, 1) forwards;
+}
+
+.chalk-stroke--yellow {
+  stroke: rgba(255, 230, 148, 0.92);
+}
+
+.chalk-stroke--coral {
+  stroke: rgba(255, 166, 152, 0.92);
+}
+
+.chalk-stroke--cyan {
+  stroke: rgba(162, 232, 214, 0.88);
+}
+
+.chalk-fill-fade {
+  opacity: 0;
+  animation: chalkFadeIn 0.85s ease forwards;
+}
+
+.chalk-text {
+  font-family: "Noto Serif SC", "Kaiti SC", "STKaiti", Georgia, serif;
+  fill: rgba(248, 247, 240, 0.92);
+  opacity: 0;
+  animation: chalkTextIn 0.75s ease forwards;
+}
+
+.chalk-text--yellow {
+  fill: rgba(255, 232, 154, 0.95);
+}
+
+.chalk-text--coral {
+  fill: rgba(255, 174, 158, 0.95);
+}
+
+.chalk-text--mono {
+  font-family: var(--font-mono);
+}
+
+@keyframes chalkDraw {
+  to { stroke-dashoffset: 0; }
+}
+
+@keyframes chalkFadeIn {
+  to { opacity: 1; }
+}
+
+@keyframes chalkTextIn {
+  0% { opacity: 0; transform: translateY(3px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+
+/* 换板书时的粉笔灰擦拭波纹 */
+.chalkboard-wipe {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  background: linear-gradient(
+    105deg,
+    transparent 0%,
+    rgba(244, 246, 240, 0.14) 36%,
+    rgba(255, 255, 250, 0.34) 50%,
+    rgba(244, 246, 240, 0.12) 64%,
+    transparent 100%
+  );
+  transform: translateX(-120%);
+}
+
+.chalkboard-live.is-wiping .chalkboard-wipe {
+  animation: chalkWipeSweep 0.62s ease-in-out;
+}
+
+.chalkboard-live.is-wiping .chalkboard-svg {
+  opacity: 0.18;
+  transition: opacity 0.25s ease;
+}
+
+@keyframes chalkWipeSweep {
+  0% { opacity: 0; transform: translateX(-110%); }
+  25% { opacity: 1; }
+  85% { opacity: 0.9; }
+  100% { opacity: 0; transform: translateX(115%); }
+}
+
+.chalkboard-badge {
+  position: absolute;
+  right: 6px;
+  bottom: 5px;
+  padding: 2px 7px;
+  border-radius: 4px;
+  background: rgba(16, 30, 24, 0.62);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  color: rgba(248, 246, 238, 0.86);
+  font-size: 10px;
+  letter-spacing: 0.3px;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+  pointer-events: none;
+}
+
+.chalkboard-live:hover .chalkboard-badge {
+  opacity: 1;
+}
+
+/* Bobby Live2D 风格常驻呼吸、微晃、鼠标视差、写板书与说话动效 */
+.bobby-character {
+  --bobby-tilt: 0deg;
+  --bobby-shift: 0px;
+  transform: translateX(var(--bobby-shift)) rotate(var(--bobby-tilt));
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.bobby-character:hover,
+.bobby-character:focus-visible {
+  transform: translateX(var(--bobby-shift)) rotate(var(--bobby-tilt)) scale(1.045);
+}
+
+.bobby-portrait {
+  transform-origin: bottom center;
+  animation: bobbyIdleBreathe 3.8s ease-in-out infinite;
+}
+
+.bobby-character[data-mood-posture="sleepy"] .bobby-portrait {
+  animation: bobbySleepyBob 4.6s ease-in-out infinite;
+}
+
+.bobby-character[data-mood-posture="inspired"] .bobby-portrait {
+  filter: drop-shadow(0 10px 22px rgba(12, 20, 15, 0.28)) drop-shadow(0 0 12px rgba(235, 198, 118, 0.36));
+}
+
+.bobby-character[data-mood-posture="tense"] .bobby-portrait {
+  animation: bobbyTenseIdle 2.2s ease-in-out infinite;
+}
+
+.bobby-character.bobby-write .bobby-portrait {
+  animation: bobbyWriteGesture 0.9s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.bobby-character.bobby-speak .bobby-portrait {
+  animation: bobbySpeakBob 0.55s ease-in-out;
+}
+
+@keyframes bobbyIdleBreathe {
+  0%, 100% { transform: scaleY(1) scaleX(1) rotate(0deg); }
+  50% { transform: scaleY(1.018) scaleX(0.994) rotate(0.55deg); }
+}
+
+@keyframes bobbySleepyBob {
+  0%, 100% { transform: scaleY(0.99) rotate(-1.2deg); }
+  55% { transform: scaleY(0.972) rotate(1.5deg); }
+  75% { transform: scaleY(1.008) rotate(-0.3deg); }
+}
+
+@keyframes bobbyTenseIdle {
+  0%, 100% { transform: scaleY(1) rotate(0deg); }
+  25% { transform: scaleY(1.012) rotate(-0.8deg); }
+  75% { transform: scaleY(1.012) rotate(0.8deg); }
+}
+
+@keyframes bobbyWriteGesture {
+  0% { transform: rotate(0deg) scale(1); }
+  28% { transform: rotate(-2.4deg) scale(1.02, 0.99); }
+  58% { transform: rotate(1.4deg) scale(0.99, 1.02); }
+  100% { transform: rotate(0deg) scale(1); }
+}
+
+@keyframes bobbySpeakBob {
+  0%, 100% { transform: scaleY(1); }
+  30% { transform: scaleY(1.025) scaleX(0.988); }
+  65% { transform: scaleY(0.992) scaleX(1.006); }
+}
+
+/* 🎂 生日整活触发时，整面黑板切换为矫正修复后的真实生日黑板报（位于 Bobby 身后） */
+.birthday-board-overlay {
+  position: absolute;
+  left: var(--full-board-left, 39.6%);
+  top: var(--full-board-top, 36.8%);
+  width: var(--full-board-width, 38.8%);
+  height: var(--full-board-height, 20.8%);
+  z-index: 2;
+  border-radius: 2px;
+  overflow: hidden;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.45s ease;
+  box-shadow: inset 0 0 18px rgba(18, 36, 28, 0.42);
+}
+
+.birthday-board-overlay.is-active {
+  opacity: 0.96;
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+.birthday-board-overlay img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.classroom-scene.is-birthday-board .chalkboard-live {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+}
+.classroom-scene[data-scene-id="classic"] .chalkboard-live {
+  display: none;
+}
+
+.classroom-scene:not([data-scene-id="classic"]) .desk-object--eraser {
+  display: none;
+}
