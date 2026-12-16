@@ -79,7 +79,8 @@ Bobby.scene = (function () {
     const mm = String(now.getMinutes()).padStart(2, "0");
     if (dom.clockHh) dom.clockHh.textContent = hh;
     if (dom.clockMm) dom.clockMm.textContent = mm;
-    if (Storage.getScenePreference() === "auto") {
+    if (Storage.getScenePreference() === "auto" &&
+        dom.classroomScene.dataset.sceneId !== resolveSceneByTime()) {
       applyScene("auto");
     }
   }
