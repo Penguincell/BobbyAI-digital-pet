@@ -34,6 +34,8 @@
     Bobby.escape.bindEvents();
     Bobby.fanpai.bindEvents();
     Bobby.complex.bindEvents();
+    Bobby.chalktoss.bindEvents();
+    Bobby.w2048.bindEvents();
     Bobby.settings.bindEvents();
     Bobby.sessions.bindEvents();
     Bobby.chat.bindEvents();

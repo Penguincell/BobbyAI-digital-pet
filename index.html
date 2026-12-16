@@ -46,6 +46,8 @@
   <link rel="stylesheet" href="games/escape/escape.css" />
   <link rel="stylesheet" href="games/fanpai/fanpai.css" />
   <link rel="stylesheet" href="games/complex/complex.css" />
+  <link rel="stylesheet" href="games/chalktoss/chalktoss.css" />
+  <link rel="stylesheet" href="games/w2048/w2048.css" />
   <link rel="stylesheet" href="css/mobile.css" />
   <link rel="stylesheet" href="css/collection.css" />
   <link rel="stylesheet" href="css/moments.css" />
@@ -94,11 +96,15 @@
         </button>
         <button id="open-complex-btn" class="glass-btn" type="button" title="复数题错了就枪毙！60 秒高中复数送分题极限生存">
           <span aria-hidden="true">⚡</span>
-          <span>复数保命</span>
+          <span>复数</span>
         </button>
       </div>
 
       <div class="home-topbar-actions">
+        <button id="open-chalktoss-btn" class="glass-btn" type="button" title="抛粉笔头狙击：拉弹弓算抛物线，砸醒摸鱼同学！">
+          <span aria-hidden="true">🎯</span>
+          <span>抛粉笔</span>
+        </button>
         <button id="open-mahjong-btn" class="glass-btn" type="button" title="跟 Bobby 搓一局期望值麻将（仅娱乐积分）">
           <span aria-hidden="true">🀄</span>
           <span>搓一局</span>
@@ -236,6 +242,19 @@
         <div id="complex-stamp" class="complex-stamp" aria-hidden="true"></div>
       </div>
 
+      <!-- 🎯 「抛粉笔头」二次函数弹道实时方程黑板层 -->
+      <div id="chalktoss-board" class="chalktoss-board" aria-live="polite">
+        <div class="chalktoss-board-top">
+          <span class="chalktoss-board-tag">🎯 二次函数弹道分析</span>
+          <span id="chalktoss-board-wind">吊扇风：无风</span>
+        </div>
+        <div class="chalktoss-board-body">
+          <div id="chalktoss-board-eq" class="chalktoss-board-eq">y = −a x² + b x</div>
+          <div id="chalktoss-board-params" class="chalktoss-board-params">按住屏幕向后拉弹弓，实时解算抛物线！</div>
+        </div>
+        <div class="chalktoss-board-sub">提示：调整仰角与拉力，把粉笔头精准抛向前景课桌上的摸鱼同学</div>
+      </div>
+
       <div class="bobby-stage-anchor">
         <!-- 紧贴 Bobby 头顶上方的精装对话气泡（下指小尾巴，绝不遮挡左侧动态黑板） -->
         <div id="bobby-speech-bubble" class="speech-bubble" role="status" aria-live="polite">
@@ -336,6 +355,11 @@
         <div id="weiwei-books-shelf" class="weiwei-books-shelf" aria-label="伟伟道来封面展示">
           <!-- 由脚本 动态渲染 -->
         </div>
+
+        <button id="open-w2048-btn" class="weiwei-w2048-entry" type="button" title="合成《伟伟道来》1～11 册 2048 小游戏">
+          <span aria-hidden="true">🧩</span>
+          <span>玩一把《伟伟道来》2048 →</span>
+        </button>
         <p class="weiwei-tagline">“有嘛不会的，点‘伟伟道来’，我给你娓娓道来。”</p>
       </div>
     </div>
@@ -439,6 +463,27 @@
       </div>
       <div id="complex-options" class="complex-options"></div>
       <div id="complex-foot" class="complex-foot">键盘 1-4 秒答 · 错一题立刻触发 Bobby 枪毙处刑！</div>
+    </div>
+
+    <!-- 🎯 「抛粉笔头」二次函数弹道狙击：全屏实景物理画布 + 底部 HUD -->
+    <canvas id="chalktoss-canvas" class="chalktoss-canvas" aria-label="抛粉笔头弹道狙击画布"></canvas>
+    <div id="chalktoss-hud-bar" class="chalktoss-hud-bar hidden" role="region" aria-label="抛粉笔头狙击">
+      <div class="chalktoss-hud-row">
+        <div class="chalktoss-stats">
+          <span id="chalktoss-timer" class="chalktoss-pill">⏱️ 45.0s</span>
+          <span id="chalktoss-score">得分：0</span>
+          <span id="chalktoss-combo">连击：×1</span>
+          <span id="chalktoss-wind" class="chalktoss-pill">无风</span>
+        </div>
+        <div class="chalktoss-actions">
+          <button id="chalktoss-restart-btn" class="chalktoss-btn" type="button">🔄 重来</button>
+          <button id="chalktoss-close-btn" class="chalktoss-btn" type="button">✕ 退出</button>
+        </div>
+      </div>
+      <div class="chalktoss-tip">
+        <span>按住屏幕任意处向后拉弹弓瞄准，黑板实时显示抛物线方程</span>
+        <span id="chalktoss-best">最高分：0</span>
+      </div>
     </div>
   </section>
 
@@ -893,6 +938,41 @@
       </div>
     </div>
   </div>
+  <!-- 🧩 《伟伟道来》2048 合成版弹窗 -->
+  <div id="w2048-backdrop" class="w2048-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="w2048-title">
+    <div class="w2048-modal">
+      <div class="w2048-header">
+        <div>
+          <h2 id="w2048-title">🧩 《伟伟道来》2048</h2>
+          <div class="w2048-header-sub">两本同册合成下一册，一路合到第 11 册大学教辅！</div>
+        </div>
+        <button id="w2048-close-btn" class="w2048-close-btn" type="button" title="关闭">×</button>
+      </div>
+      <div class="w2048-body">
+        <div class="w2048-hud">
+          <div class="w2048-scores">
+            <div class="w2048-score-box">
+              <span>当前得分</span>
+              <strong id="w2048-score">0</strong>
+            </div>
+            <div class="w2048-score-box">
+              <span>最高纪录</span>
+              <strong id="w2048-best">0</strong>
+            </div>
+          </div>
+          <button id="w2048-new-btn" class="w2048-new-btn" type="button">🔄 新开一局</button>
+        </div>
+
+        <div id="w2048-grid" class="w2048-grid" aria-label="伟伟道来 2048 棋盘"></div>
+
+        <div id="w2048-bobby-line" class="w2048-bobby-line">
+          Bobby：“用方向键 / WASD 或滑动屏幕，把两本《伟伟道来》合成下一册！”
+        </div>
+        <div class="w2048-foot">支持键盘方向键 / WASD / 手机滑动操作</div>
+      </div>
+    </div>
+  </div>
+
   <dialog id="collection" aria-labelledby="collection-title">
     <header>
       <div>
@@ -935,6 +1015,8 @@
   <script src="games/escape/escape.js"></script>
   <script src="games/fanpai/fanpai.js"></script>
   <script src="games/complex/complex.js"></script>
+  <script src="games/chalktoss/chalktoss.js"></script>
+  <script src="games/w2048/w2048.js"></script>
   <script src="js/chat/settings.js"></script>
   <script src="js/chat/sessions.js"></script>
   <script src="js/chat/chat.js"></script>
