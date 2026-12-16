@@ -1,0 +1,56 @@
+/* 立绘只有上半身，讲台下的动作放在独立特写里。 */
+#chalk-incident {
+  position: absolute;
+  z-index: 9;
+  left: calc(var(--podium-left) - clamp(195px, 15vw, 240px));
+  bottom: calc(var(--podium-bottom) - 7%);
+  width: clamp(150px, 12vw, 190px);
+  padding: 0;
+  overflow: hidden;
+  border: 3px solid #fffaf0;
+  border-radius: 12px;
+  background: linear-gradient(#d3ab80,#f1d2a8);
+  box-shadow: 0 6px 20px #24180f55;
+  cursor: pointer;
+}
+#chalk-incident:disabled { opacity: 1; cursor: default; }
+#chalk-incident svg { display: block; width: 100%; }
+#chalk-incident span {
+  position: absolute;
+  top: 5px;
+  left: 5px;
+  padding: 3px 6px;
+  border-radius: 5px;
+  background: #fff9eb;
+  color: #624532;
+  font: bold 13px var(--font-serif);
+}
+#chalk-incident.crushed span { color: var(--seal-red); }
+.falling .chalk-stick { animation: chalk-drop .85s ease-in both; }
+.chalk-dust, .crushed .chalk-stick { visibility: hidden; }
+.crushed .chalk-dust { visibility: visible; animation: chalk-scatter .24s ease-out; transform-origin: 95px 84px; }
+.falling .chalk-shoe { animation: chalk-step 2.5s ease-in-out both; }
+@keyframes chalk-drop {
+  0% { transform: translate(-40px,-110px) rotate(-45deg); }
+  55% { transform: translate(-5px,6px); }
+  76% { transform: translate(4px,-12px); }
+  100% { transform: translate(0,0); }
+}
+@keyframes chalk-step {
+  0%,44% { transform: translate(156px,-38px); }
+  58% { transform: translate(25px,-42px); }
+  68%,78% { transform: translate(0,6px); }
+  100% { transform: translate(-175px,-30px); }
+}
+#chalk-incident.extra-steps .chalk-shoe { animation: chalk-stomp 4s ease-in-out both; }
+@keyframes chalk-stomp {
+  0%,27.5% { transform: translate(156px,-38px); }
+  36% { transform: translate(25px,-42px); }
+  42.5%,51%,66.25%,81.25%,86% { transform: translate(0,6px); }
+  60%,75% { transform: translate(3px,-34px); }
+  100% { transform: translate(-175px,-30px); }
+}
+@keyframes chalk-scatter { from { transform: scale(.4); } }
+@media (max-width: 920px) {
+  #chalk-incident { left: calc(var(--podium-left) - 54vw); width: min(40vw,170px); bottom: var(--podium-bottom); }
+}

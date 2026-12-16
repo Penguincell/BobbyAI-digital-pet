@@ -46,6 +46,7 @@
   <link rel="stylesheet" href="css/mobile.css" />
   <link rel="stylesheet" href="css/collection.css" />
   <link rel="stylesheet" href="games/lesson/lesson.css" />
+  <link rel="stylesheet" href="css/moments.css" />
 </head>
 <body>
   <!-- =========================================================
@@ -123,6 +124,27 @@
       <div id="birthday-board-overlay" class="birthday-board-overlay" role="button" tabindex="0" title="点击收起生日黑板报，切回数学板书">
         <img src="assets/birthday-board.png" alt="祝 Bobby 生日快乐黑板报" draggable="false" />
       </div>
+
+      <button id="chalk-incident" hidden type="button" aria-label="指着粉笔碎片问 Bobby">
+        <svg viewBox="0 0 200 120" aria-hidden="true">
+          <path stroke="#c89f77" stroke-width="2" d="M0 55H200M0 102H200M30 55V0M170 55V102M83 102V120"/>
+          <g class="chalk-stick">
+            <rect x="72" y="78" width="42" height="12" rx="4" fill="#fffef3" stroke="#c1bbaa"/>
+            <ellipse cx="111" cy="84" rx="4" ry="6" fill="#eee9d7"/>
+          </g>
+          <g class="chalk-dust" fill="#fffef3" stroke="#c1bbaa">
+            <path d="M67 81l15 -4 4 10 -17 5Z M91 79l5 2 -5 6 -4 -4Z M102 83l12 3 -2 10 -14 -5Z"/>
+            <circle cx="60" cy="89" r="3"/><circle cx="95" cy="97" r="2"/><circle cx="125" cy="83" r="3"/>
+          </g>
+          <g class="chalk-shoe">
+            <path fill="#283544" d="M105 -50H163L154 54H105Z"/>
+            <path fill="#213c36" stroke="#192d28" stroke-width="2" d="M156 48Q136 59 106 43L72 63Q41 65 45 85H157Q164 73 156 48Z"/>
+            <path fill="#f8f5e7" d="M44 77Q98 80 160 75V86H44Z"/>
+            <path stroke="#fffbe9" stroke-width="4" d="M84 56l9 9M95 50l9 9M106 45l9 9"/>
+          </g>
+        </svg>
+        <span>讲台下</span>
+      </button>
 
       <!-- 动态黑板粉笔板书层（点击可切换下一板，每 14 秒自动擦写更新） -->
       <div id="chalkboard-live" class="chalkboard-live" role="button" tabindex="0" title="点击切换黑板数学板书">
@@ -615,7 +637,7 @@
           <div class="cb-card">
             <div class="cb-card-title">
               <span>今日课表与班务</span>
-              <span class="cb-badge cb-badge--warn">12:15 拖堂预警</span>
+              <span id="cb-overtime" class="cb-badge cb-badge--warn">12:15 拖堂预警</span>
             </div>
 
             <div class="cb-schedule-list">
@@ -643,7 +665,7 @@
 
             <div class="cb-duty-row">
               <span><strong>今日值日生：</strong>数学课代表</span>
-              <button id="cb-duty-chalk-btn" class="cb-duty-btn" type="button">触发掉粉笔</button>
+              <button id="cb-duty-chalk-btn" class="cb-duty-btn" type="button">掉一截粉笔</button>
             </div>
 
             <ul class="cb-notice-list">
@@ -777,6 +799,7 @@
   <script src="js/bobby/collection.js"></script>
   <script src="js/mobile.js"></script>
   <script src="games/lesson/lesson.js"></script>
+  <script src="js/classroom/moments.js"></script>
   <script src="js/main.js"></script>
 </body>
 </html>

@@ -56,7 +56,7 @@
   .scene-frame {
     display: block;
     position: relative;
-    overflow: hidden;
+    overflow: clip;
     height: clamp(210px, 64vw, 348px);
   }
   .classroom-scene {

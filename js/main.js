@@ -7,8 +7,7 @@
     Bobby.cacheDom();
     Bobby.scene.applyScene(Storage.getScenePreference());
     Bobby.scene.updateSoundButtonUI();
-    Bobby.scene.updateLedClock();
-    runtime.clockTimer = setInterval(Bobby.scene.updateLedClock, 15000);
+
     Bobby.blackboard.renderChalkboard(0, { animateWipe: false });
     Bobby.blackboard.startChalkboardAutoCycle();
     Bobby.interaction.startBobbyAmbientLoop();
@@ -38,6 +37,7 @@
     Bobby.lesson.bindEvents();
     Bobby.mobile.bindEvents();
     Bobby.collection.bindEvents();
+    Bobby.moments.init();
 
     // 连续未访问 >= 2 天判断
     const visitInfo = Storage.checkAndUpdateLastVisit();
@@ -49,7 +49,7 @@
       Bobby.state.scheduleIdleStateLine();
     } else {
       // 初次/重新打开首页立即触发状态文案
-      Bobby.interaction.showSpeechBubble(Bobby.state.pickStateLine(Storage.getState()));
+      Bobby.interaction.showSpeechBubble(Bobby.moments.lunchLine(new Date()) || Bobby.state.pickStateLine(Storage.getState()));
       runtime.hasShownIdleSinceLastFeed = true;
     }
   }

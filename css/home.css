@@ -6,7 +6,7 @@
   width: 100%;
   height: 100vh;
   height: 100dvh;
-  overflow: hidden;
+  overflow: clip;
 }
 
 /* 教室场景层：锁死背景图原生的 16:9 比例并铺满视口。

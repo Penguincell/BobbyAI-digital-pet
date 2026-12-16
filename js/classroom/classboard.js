@@ -76,10 +76,7 @@ Bobby.classboard = (function () {
   function openClassboardModal() {
     if (!dom.classboardBackdrop) return;
     Sound.toggle();
-    const now = new Date();
-    if (dom.cbLiveTime) {
-      dom.cbLiveTime.textContent = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
-    }
+    Bobby.scene.updateLedClock();
     renderClassReviews();
     dom.classboardBackdrop.classList.remove("hidden");
   }
@@ -134,14 +131,9 @@ Bobby.classboard = (function () {
     }
     if (dom.cbDutyChalkBtn) {
       dom.cbDutyChalkBtn.addEventListener("click", () => {
-        Sound.combo();
-        const line = "粉笔掉了！低头一瞅今儿值日生是自己课代表，上去又多踩两脚——台下一片“好没素质——”！";
-        if (dom.cbReviewReply) dom.cbReviewReply.textContent = `班务播报：${line}`;
-        const { appliedDelta } = Storage.updateState({ mood: 1 });
-        Bobby.state.renderStatusBars(appliedDelta);
-        Bobby.interaction.showSpeechBubble(line, { isHappy: true });
-        Bobby.interaction.triggerBobbyAnim("bobby-bounce");
         closeClassboardModal();
+        dom.homeView.scrollTop = 0;
+        Bobby.moments.dropChalk();
       });
     }
     dom.cbQuickTags.forEach((chip) => {

@@ -5,9 +5,10 @@ Bobby.scene = (function () {
   const { dom, runtime } = Bobby;
 
   function resolveSceneByTime() {
-    const hour = new Date().getHours();
+    const now = new Date();
+    const hour = now.getHours();
     if (hour >= 18 || hour < 6) return "nigang-night";
-    if (hour >= 11 && hour < 14) return "nigang-courtyard";
+    if (hour >= 11 && hour < 14 && !Bobby.moments.lunchLine(now)) return "nigang-courtyard";
     return "nigang-day";
   }
 
@@ -79,6 +80,7 @@ Bobby.scene = (function () {
     const mm = String(now.getMinutes()).padStart(2, "0");
     if (dom.clockHh) dom.clockHh.textContent = hh;
     if (dom.clockMm) dom.clockMm.textContent = mm;
+    Bobby.moments.updateLunch(now, hh + ":" + mm);
     if (Storage.getScenePreference() === "auto" &&
         dom.classroomScene.dataset.sceneId !== resolveSceneByTime()) {
       applyScene("auto");
@@ -90,17 +92,15 @@ Bobby.scene = (function () {
     Sound.clock();
     const now = new Date();
     const h = now.getHours();
-    const m = now.getMinutes();
-    const mins = h * 60 + m;
-    let line = "";
-    if (mins >= 12 * 60 + 15 && mins <= 12 * 60 + 40) {
-      line = "12 点 15 下课？急嘛呀！当年带高三我回回讲到 12 点 40~ 把这步导数听完再去食堂！";
+    let line = Bobby.moments.lunchLine(now);
+    if (line) {
+      line = Bobby.moments.remind(now, line);
     } else if (h >= 22 || h < 5) {
-      line = `都 ${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")} 了还熬夜刷题呢？别学我昨晚打麻将两点才睡，早点歇着儿吧！`;
+      line = `都 ${String(h).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")} 了还熬夜刷题呢？别学我昨晚打麻将两点才睡，早点歇着儿吧！`;
     } else if (h >= 6 && h < 9) {
       line = "学校排课真不好，别的理重都是下午数学课，就我们是第一节课，都困死了~ 赶紧醒醒神！";
     } else {
-      line = `瞅啥表呢，现在才 ${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}！没到下课点儿，接着听我讲！`;
+      line = `瞅啥表呢，现在才 ${String(h).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}！没到下课点儿，接着听我讲！`;
     }
     Bobby.interaction.showSpeechBubble(line);
     Bobby.interaction.triggerBobbyAnim("bobby-nod");
