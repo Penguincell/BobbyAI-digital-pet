@@ -43,6 +43,7 @@
   <link rel="stylesheet" href="games/mahjong/mahjong.css" />
   <link rel="stylesheet" href="css/classboard.css" />
   <link rel="stylesheet" href="games/redpacket/redpacket.css" />
+  <link rel="stylesheet" href="css/mobile.css" />
 </head>
 <body>
   <!-- =========================================================
@@ -81,7 +82,7 @@
           <span aria-hidden="true">🧧</span>
           <span>抢红包</span>
         </button>
-        <button id="sound-toggle-btn" class="glass-btn" type="button" title="切换互动音效">
+        <button aria-label="切换音效" id="sound-toggle-btn" class="glass-btn" type="button" title="切换互动音效">
           <svg id="sound-icon-on" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
             <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
@@ -94,7 +95,7 @@
           <span id="sound-toggle-label">音效开</span>
         </button>
         <span id="home-api-pill" class="mode-pill mode-pill--offline">离线对话模式</span>
-        <button id="home-open-settings-btn" class="glass-btn" type="button" title="配置 API 密钥">
+        <button aria-label="API 设置" id="home-open-settings-btn" class="glass-btn" type="button" title="配置 API 密钥">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <circle cx="12" cy="12" r="3"></circle>
             <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
@@ -105,6 +106,7 @@
     </header>
 
     <!-- 教室场景层：背景 + 站在讲台后的 Bobby（只露上半身，台沿压住他） -->
+    <div class="scene-frame">
     <main id="classroom-scene" class="classroom-scene" data-scene-theme="afternoon" aria-label="教室场景">
       <!-- 全屏 2D 校园教室背景层 -->
       <div id="classroom-backdrop" class="classroom-backdrop" aria-hidden="true"></div>
@@ -157,6 +159,17 @@
       <!-- 桌面上的黑板擦：站在 Bobby 身前，盖住他的衣角，避免被人物吞掉 -->
       <div class="desk-object desk-object--eraser" aria-hidden="true"></div>
     </main>
+    </div>
+    <nav class="mobile-actions" aria-label="课堂活动">
+      <button id="mobile-pranks">课堂整活</button>
+      <button id="mobile-books">书架</button>
+      <button id="mobile-board">班牌</button>
+      <button id="mobile-chat">伟伟道来 ↗</button>
+    </nav>
+    <dialog id="mobile-sheet" aria-labelledby="sheet-title">
+      <header><strong id="sheet-title"></strong><form method="dialog"><button aria-label="关闭">×</button></form></header>
+      <div id="sheet-content"></div>
+    </dialog>
 
     <!-- 窄屏时给舞台留出高度，面板顺次排到下面 -->
     <div class="stage-spacer" aria-hidden="true"></div>
@@ -723,6 +736,7 @@
   <script src="js/chat/settings.js"></script>
   <script src="js/chat/sessions.js"></script>
   <script src="js/chat/chat.js"></script>
+  <script src="js/mobile.js"></script>
   <script src="js/main.js"></script>
 </body>
 </html>

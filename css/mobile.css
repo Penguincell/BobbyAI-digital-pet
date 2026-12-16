@@ -1,0 +1,162 @@
+.scene-frame { display: contents; }
+.mobile-actions { display: none; }
+#mobile-sheet {
+  margin: auto;
+  width: min(94vw, 520px);
+  max-height: 88dvh;
+  border: 0;
+  border-radius: 18px;
+  background: #faf7ee;
+  padding: 0 14px 14px;
+  color: var(--pine);
+  overscroll-behavior: contain;
+}
+#mobile-sheet::backdrop { background: #10272099; }
+#mobile-sheet header {
+  position: sticky;
+  top: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #faf7ee;
+  padding: 6px 0;
+}
+#mobile-sheet button, .mobile-actions button {
+  border: 0;
+  border-radius: 10px;
+  background: white;
+  color: var(--pine);
+  font: inherit;
+  min-height: 44px;
+}
+#mobile-sheet header button { width: 44px; font-size: 24px; }
+#sheet-content { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+#sheet-content button { padding: 12px; font-size: 13px; text-align: left; line-height: 1.5; }
+#sheet-content strong { display: block; margin-bottom: 6px; font-size: 15px; }
+#sheet-content img { display: block; height: 102px; margin: 0 auto 8px; }
+#sheet-content.mobile-books button { text-align: center; }
+
+@media (max-width: 920px) {
+  #home-view {
+    overflow-y: auto;
+    background: #edeae1;
+    padding-bottom: calc(80px + env(safe-area-inset-bottom));
+    scroll-padding-bottom: 84px;
+  }
+  #home-view > * { flex-shrink: 0; }
+  .home-topbar { padding: 7px 10px; background: #faf8f2; gap: 4px; }
+  .home-topbar-left, .home-topbar-actions { gap: 4px; }
+  .brand-text span, #home-api-pill, #scene-switcher-label, #sound-toggle-label,
+  #home-open-settings-btn span, .stage-spacer, #prank-dock, #weiwei-dock,
+  #book-preview-stage, .classroom-class-tablet { display: none; }
+  .brand-pill { padding: 0; box-shadow: none; border: 0; background: none; }
+  .home-topbar .glass-btn { min-width: 40px; height: 42px; padding: 0 7px; font-size: 13px; gap: 3px; }
+  .glass-btn svg { width: 18px; height: 18px; }
+  .scene-menu { left: -30px; max-height: 65dvh; overflow: auto; }
+  .scene-frame {
+    display: block;
+    position: relative;
+    overflow: hidden;
+    height: clamp(210px, 64vw, 348px);
+  }
+  .classroom-scene {
+    height: 200%;
+    width: auto;
+    aspect-ratio: 16/9;
+    left: 50%;
+    right: auto;
+    top: 50%;
+    transform: translate(calc(12vw - var(--podium-left)), calc(var(--podium-bottom) - 88%));
+  }
+  #home-view .speech-bubble {
+    position: relative;
+    inset: auto;
+    width: auto;
+    margin: -18px 12px 12px;
+    padding: 13px 16px;
+    transform: none;
+    box-shadow: 0 4px 14px #251d1412;
+  }
+  .speech-text { font-size: 15px; }
+  #home-view :is(.feed-sidebar,.status-sidebar) {
+    position: relative;
+    inset: auto;
+    width: auto;
+    margin: 0 12px 12px;
+    padding: 12px 14px;
+    box-shadow: none;
+  }
+  .panel-header { padding: 0; margin-bottom: 8px; }
+  .feed-card-list, .status-bars-list { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 6px 14px; }
+  .feed-card { padding: 6px 0; gap: 6px; }
+  .feed-card-img { width: 36px; height: 36px; }
+  .feed-card-title { font-size: 14px; white-space: normal; }
+  .feed-card-sub, .feed-card + .feed-card::before, .status-footer-note { display: none; }
+  .status-item-label { gap: 4px; }
+  .mobile-actions {
+    position: fixed;
+    inset: auto 0 0;
+    display: grid;
+    grid-template-columns: 1.2fr .8fr .8fr 1.5fr;
+    gap: 5px;
+    z-index: 55;
+    background: #fffdf7;
+    box-shadow: 0 -2px 14px #30251615;
+    padding: 8px 10px calc(8px + env(safe-area-inset-bottom));
+  }
+  .mobile-actions button { font-size: 14px; background: #efede4; font-weight: 600; }
+  #mobile-chat { background: var(--pine); color: white; }
+  .song-player-bar, .song-lyric-banner { position: fixed; width: 94vw; min-width: 0; bottom: 78px; z-index: 60; }
+  .song-lyric-banner { bottom: 136px; }
+  .modal-backdrop { padding: 8px; }
+  .modal-backdrop > div { max-height: calc(100dvh - 16px); overflow: auto; overscroll-behavior: contain; }
+  .api-modal { padding: 16px; }
+  .api-modal h2 { font-size: 17px; }
+  .api-form-footer { flex-wrap: wrap; }
+  input, textarea, #chat-input { font-size: 16px; }
+  #chat-view { height: 100dvh; }
+  .chat-header { padding: 0 10px; gap: 6px; }
+  .chat-header-left, .chat-header-right { gap: 6px; }
+  .chat-title-group, .ask-mode-hint { display: none; }
+  .chat-header button { padding: 6px 9px; font-size: 13px; min-height: 38px; }
+  .chat-messages { padding: 12px; }
+  .msg-body { min-width: 0; max-width: 82%; }
+  .msg-bubble { overflow-wrap: anywhere; font-size: 15px; padding: 10px 12px; }
+  .chat-composer-area { padding: 8px 10px max(8px,env(safe-area-inset-bottom)); }
+  .ask-mode-bar { justify-content: center; }
+  .usage-stats-bar { font-size: 10px; overflow-wrap: anywhere; }
+  .cb-modal { padding: 6px; }
+  .cb-topbar { padding: 9px; }
+  .cb-body { padding: 8px; grid-template-columns: minmax(0,1fr); }
+  .cb-school-sub, .cb-live-time { display: none; }
+}
+@media (max-width: 460px) {
+  .brand-text, #open-mahjong-btn span:first-child, #open-redpacket-btn span:first-child { display: none; }
+  .home-topbar .glass-btn { padding: 0 5px; }
+}
+@media (max-height: 530px) and (max-width: 920px) {
+  .quick-prompts-wrap, .usage-stats-bar { display: none; }
+  .chat-header { height: 46px; }
+  .chat-composer-area { padding-block: 4px; }
+  .scene-frame { height: 220px; }
+}
+@media (max-width: 920px) {
+  .home-topbar .glass-btn { background: #eae9e0; color: var(--pine); border: none; box-shadow: none; }
+  #scene-switcher-btn::after { content: "场景"; }
+  .scene-frame { background: #c8b49a; }
+  .classroom-scene { height: max(200%, 64vw); }
+  .feed-card { min-height: 54px; }
+  .status-bars-list { row-gap: 14px; }
+  .status-item-val { font-size: 11px; }
+  #chat-view { height: var(--chat-height,100dvh); }
+  .chat-composer-area:focus-within .quick-prompts-wrap { display: none; }
+  .api-form input, .cb-review-input { font-size: 16px; }
+}
+@media (max-width: 360px) {
+  #scene-switcher-btn::after { content: none; }
+  .feed-card-title { font-size: 12px; }
+  .feed-card-img { width: 30px; height: 30px; }
+  .status-item-label { font-size: 13px; }
+  .status-icon-badge { display: none; }
+}
+@media (max-width: 920px) { .cb-review-input { min-width: 0; } }

@@ -214,5 +214,5 @@ Bobby.pranks = (function () {
     }
   }
 
-  return { bindEvents, setPrankDrawerOpen, clearBobbyTransform, applyBobbyTransform, renderPrankShelf };
+  return { handlePrankClick, bindEvents, setPrankDrawerOpen, clearBobbyTransform, applyBobbyTransform, renderPrankShelf };
 })();

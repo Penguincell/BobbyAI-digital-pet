@@ -72,5 +72,5 @@ Bobby.bookshelf = (function () {
     });
   }
 
-  return { bindEvents, renderBooksShowcase };
+  return { showBookPreview, hideBookPreview, bindEvents, renderBooksShowcase };
 })();

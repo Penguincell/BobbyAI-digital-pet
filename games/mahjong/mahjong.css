@@ -454,3 +454,21 @@
   font-size: 10.5px;
   color: rgba(240, 230, 208, 0.54);
 }
+
+@media (max-width: 520px) {
+  .mj-modal { padding: 5px; }
+  .mj-table { padding: 12px 10px; gap: 10px; }
+  .mj-title-wrap h2 { font-size: 16px; }
+  .mj-fun-badge { display: none; }
+  .mj-arena { padding: 10px 8px; }
+  .mj-side { gap: 6px; }
+  .mj-side-info { min-width: 0; }
+  .mj-side-name { font-size: 12px; }
+  .mj-tiles-row { gap: 6px; }
+  .mj-tile { width: clamp(43px,13vw,56px); height: 68px; }
+  .mj-tile--back::after { width: 28px; }
+  .mj-btn { padding: 8px 4px; min-height: 44px; }
+  .mj-chip-btn { padding: 9px; }
+  .mj-stat-box { padding: 8px; }
+  .mj-action-row, .mj-scoreboard { flex-wrap: wrap; }
+}

@@ -156,5 +156,5 @@ Bobby.classboard = (function () {
     }
   }
 
-  return { bindEvents };
+  return { openClassboardModal, bindEvents };
 })();

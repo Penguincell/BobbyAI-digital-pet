@@ -35,6 +35,7 @@
     Bobby.settings.bindEvents();
     Bobby.sessions.bindEvents();
     Bobby.chat.bindEvents();
+    Bobby.mobile.bindEvents();
 
     // 连续未访问 >= 2 天判断
     const visitInfo = Storage.checkAndUpdateLastVisit();
