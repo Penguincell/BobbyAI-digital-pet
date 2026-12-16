@@ -3314,7 +3314,7 @@ body {
   transition: height 0.38s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.prank-dock:hover,
+.prank-dock:not(.prank-dock--dismissed):hover,
 .prank-dock.prank-dock--open {
   left: 0;
   right: 0;
@@ -3343,7 +3343,7 @@ body {
   z-index: 0;
 }
 
-.prank-dock:hover .prank-gradient-mask,
+.prank-dock:not(.prank-dock--dismissed):hover .prank-gradient-mask,
 .prank-dock.prank-dock--open .prank-gradient-mask {
   opacity: 1;
   pointer-events: none;
@@ -3360,7 +3360,7 @@ body {
 }
 
 .prank-entry-btn,
-.prank-dock:hover .prank-shelf,
+.prank-dock:not(.prank-dock--dismissed):hover .prank-shelf,
 .prank-dock.prank-dock--open .prank-shelf {
   pointer-events: auto;
 }
@@ -3381,7 +3381,7 @@ body {
   transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), background 0.18s ease, border-color 0.18s ease, box-shadow 0.2s ease;
 }
 
-.prank-dock:hover .prank-entry-btn,
+.prank-dock:not(.prank-dock--dismissed):hover .prank-entry-btn,
 .prank-dock.prank-dock--open .prank-entry-btn {
   background: #ffffff;
   border-color: var(--seal-red);
@@ -3412,7 +3412,7 @@ body {
   transition: transform 0.28s ease, color 0.2s ease;
 }
 
-.prank-dock:hover .prank-btn-chevron,
+.prank-dock:not(.prank-dock--dismissed):hover .prank-btn-chevron,
 .prank-dock.prank-dock--open .prank-btn-chevron {
   transform: rotate(180deg);
   color: var(--seal-red);
@@ -3433,7 +3433,7 @@ body {
   transition: max-height 0.34s ease, padding-top 0.34s ease, opacity 0.24s ease;
 }
 
-.prank-dock:hover .prank-shelf,
+.prank-dock:not(.prank-dock--dismissed):hover .prank-shelf,
 .prank-dock.prank-dock--open .prank-shelf {
   max-height: 224px;
   padding-top: 14px;
@@ -3467,7 +3467,7 @@ body {
     box-shadow 0.22s ease;
 }
 
-.prank-dock:hover .prank-card,
+.prank-dock:not(.prank-dock--dismissed):hover .prank-card,
 .prank-dock.prank-dock--open .prank-card {
   transform: scale(1) translateY(var(--dy, 0px)) rotate(var(--tilt, 0deg));
   opacity: 1;
@@ -3551,7 +3551,7 @@ body {
   transition: opacity 0.3s ease, transform 0.3s ease, max-height 0.3s ease, margin-top 0.3s ease;
 }
 
-.prank-dock:hover .prank-tagline,
+.prank-dock:not(.prank-dock--dismissed):hover .prank-tagline,
 .prank-dock.prank-dock--open .prank-tagline {
   max-height: 32px;
   margin-top: 6px;
@@ -6589,8 +6589,23 @@ window.BobbySound = (function () {
 
   function setPrankDrawerOpen(open) {
     if (!dom.prankDock || !dom.prankToggleBtn) return;
+    if (open) {
+      dom.prankDock.classList.remove("prank-dock--dismissed");
+    }
     dom.prankDock.classList.toggle("prank-dock--open", Boolean(open));
     dom.prankToggleBtn.setAttribute("aria-expanded", String(Boolean(open)));
+  }
+
+  function dismissPrankDrawerImmediately() {
+    if (!dom.prankDock || !dom.prankToggleBtn) return;
+    dom.prankDock.classList.remove("prank-dock--open");
+    dom.prankDock.classList.add("prank-dock--dismissed");
+    dom.prankToggleBtn.setAttribute("aria-expanded", "false");
+    setTimeout(() => {
+      if (dom.prankDock && !dom.prankDock.matches(":hover")) {
+        dom.prankDock.classList.remove("prank-dock--dismissed");
+      }
+    }, 350);
   }
 
   function renderPrankShelf() {
@@ -6738,8 +6753,8 @@ window.BobbySound = (function () {
       });
     }
 
-    // 触发后收起顶部抽屉，让用户完整欣赏 Bobby 的变身反应
-    setPrankDrawerOpen(false);
+    // 触发后立刻强制收起顶部整活栏（即使鼠标还停在原位置也立刻退回主屏幕看 Bobby 反应）
+    dismissPrankDrawerImmediately();
     runtime.hasShownIdleSinceLastFeed = false;
     scheduleIdleStateLine();
   }
@@ -8149,6 +8164,10 @@ window.BobbySound = (function () {
         Sound.toggle();
         const isOpen = dom.prankDock.classList.contains("prank-dock--open");
         setPrankDrawerOpen(!isOpen);
+      });
+      // 鼠标移开“课堂整活”热区后恢复悬停展开能力
+      dom.prankDock.addEventListener("mouseleave", () => {
+        dom.prankDock.classList.remove("prank-dock--dismissed");
       });
       // 点击页面空白处自动收起已固定的“课堂整活”栏目
       document.addEventListener("click", (e) => {
