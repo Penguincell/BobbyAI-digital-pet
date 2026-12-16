@@ -13,7 +13,10 @@ Bobby.blackboard = (function () {
     }
   }
 
-  function showBirthdayBoard(durationMs = 15000) {
+  function showBoard(wallpaper = false) {
+    const board = dom.birthdayBoardOverlay;
+    board.classList.toggle("is-wallpaper", wallpaper);
+    board.title = "点击恢复数学板书";
     clearTimeout(runtime.birthdayBoardTimer);
     if (dom.birthdayBoardOverlay) {
       dom.birthdayBoardOverlay.classList.add("is-active");
@@ -21,7 +24,7 @@ Bobby.blackboard = (function () {
     if (dom.classroomScene) {
       dom.classroomScene.classList.add("is-birthday-board");
     }
-    runtime.birthdayBoardTimer = setTimeout(hideBirthdayBoard, durationMs);
+    runtime.birthdayBoardTimer = setTimeout(hideBirthdayBoard, wallpaper ? 12000 : 15000);
   }
 
   const CHALKBOARDS = [
@@ -172,5 +175,5 @@ Bobby.blackboard = (function () {
     }
   }
 
-  return { bindEvents, showBirthdayBoard, renderChalkboard, startChalkboardAutoCycle };
+  return { bindEvents, showBoard, renderChalkboard, startChalkboardAutoCycle };
 })();

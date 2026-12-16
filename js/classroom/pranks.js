@@ -173,8 +173,11 @@ Bobby.pranks = (function () {
     if (tf) {
       applyBobbyTransform(tf);
     }
+    if (act.id === "ugly_wallpaper") {
+      Bobby.blackboard.showBoard(true);
+    }
     if (act.id === "canteen_birthday") {
-      Bobby.blackboard.showBirthdayBoard(15000);
+      Bobby.blackboard.showBoard();
     }
 
     if (outcome.fx) {

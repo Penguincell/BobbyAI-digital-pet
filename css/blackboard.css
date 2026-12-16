@@ -259,3 +259,11 @@
 .classroom-scene:not([data-scene-id="classic"]) .desk-object--eraser {
   display: none;
 }
+
+.ls-wallpaper { display: none; }
+.is-wallpaper.is-active .ls-wallpaper {
+  display: block; color: transparent;
+  background: #132f32 url("../assets/canteen-wallpaper.jpg") center / cover no-repeat;
+}
+.is-wallpaper.is-active .ls-wallpaper { width: 49%; height: 100%; }
+.is-wallpaper.is-active img { display: none; }
