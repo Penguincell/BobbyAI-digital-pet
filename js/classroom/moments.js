@@ -112,13 +112,6 @@ Bobby.moments = (function () {
 
   function tick() {
     Bobby.scene.updateLedClock();
-    if (Date.now() < nextChalk) return;
-    if (free() && chalk.hidden && !lunchLine(new Date()) &&
-        dom.classroomScene.dataset.sceneId !== "nigang-courtyard" &&
-        !dom.classroomScene.classList.contains("is-birthday-board")) {
-      dropChalk();
-    }
-    planChalk();
   }
 
   function init() {
@@ -131,7 +124,6 @@ Bobby.moments = (function () {
         : "不是，你看我干嘛？你看见我踩了吗？");
       Bobby.interaction.triggerBobbyAnim("bobby-shake");
     };
-    planChalk();
     tick();
     runtime.clockTimer = setInterval(tick, 15000);
   }
