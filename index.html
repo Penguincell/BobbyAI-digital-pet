@@ -45,6 +45,7 @@
   <link rel="stylesheet" href="games/redpacket/redpacket.css" />
   <link rel="stylesheet" href="games/escape/escape.css" />
   <link rel="stylesheet" href="games/fanpai/fanpai.css" />
+  <link rel="stylesheet" href="games/complex/complex.css" />
   <link rel="stylesheet" href="css/mobile.css" />
   <link rel="stylesheet" href="css/collection.css" />
   <link rel="stylesheet" href="css/moments.css" />
@@ -90,6 +91,10 @@
         <button id="open-fanpai-btn" class="glass-btn" type="button" title="翻牌子躲筛选：看黑板出题，10 秒选出最优数学解法！">
           <span aria-hidden="true">🎴</span>
           <span>翻牌子</span>
+        </button>
+        <button id="open-complex-btn" class="glass-btn" type="button" title="复数题错了就枪毙！60 秒高中复数送分题极限生存">
+          <span aria-hidden="true">⚡</span>
+          <span>复数保命</span>
         </button>
       </div>
 
@@ -213,6 +218,22 @@
           <div id="fanpai-board-bar-fill" class="fanpai-board-bar-fill"></div>
         </div>
         <div id="fanpai-stamp" class="fanpai-stamp" aria-hidden="true"></div>
+      </div>
+
+      <!-- ⚡ 「复数题错了就枪毙」限时生存：高清 LaTeX 题目直接显示在黑板左半区 -->
+      <div id="complex-board" class="complex-board" aria-live="polite">
+        <div class="complex-board-top">
+          <span id="complex-board-tag" class="complex-board-tag">⚡ 复数保命 · 第 1 题</span>
+          <span id="complex-board-timer" class="complex-board-timer">60.0s</span>
+        </div>
+        <div class="complex-board-q">
+          <img id="complex-board-img" class="complex-board-img" src="" alt="复数题目" draggable="false" />
+          <div id="complex-board-summary" class="complex-board-summary hidden"></div>
+        </div>
+        <div class="complex-board-bar">
+          <div id="complex-board-bar-fill" class="complex-board-bar-fill"></div>
+        </div>
+        <div id="complex-stamp" class="complex-stamp" aria-hidden="true"></div>
       </div>
 
       <div class="bobby-stage-anchor">
@@ -397,6 +418,27 @@
       </div>
       <div id="fanpai-cards" class="fanpai-cards"></div>
       <div id="fanpai-foot" class="fanpai-foot">按键盘 1-4 可秒翻牌子</div>
+    </div>
+
+    <!-- ⚡ 「复数题错了就枪毙」底部 4 选 1 极速作答条 + 全屏处刑特效层 -->
+    <div id="complex-exec-fx" class="complex-exec-fx" aria-hidden="true">
+      <div class="complex-exec-flash"></div>
+      <div class="complex-exec-banner">🚨 复数题错选！触发剁手/枪毙处刑！全班站起来互相举报！</div>
+      <div class="complex-exec-bang">💥 BANG!!</div>
+    </div>
+    <div id="complex-hud-bar" class="complex-hud-bar hidden" role="region" aria-label="复数题错了就枪毙">
+      <div class="complex-hud-top">
+        <div class="complex-hud-meta">
+          <span class="complex-hud-pill">⚡ 复数保命 60s</span>
+          <span id="complex-streak" class="complex-hud-streak">已连对 <strong>0</strong> 题</span>
+        </div>
+        <div class="complex-hud-actions">
+          <button id="complex-restart-btn" class="complex-mini-btn" type="button">🔄 重开</button>
+          <button id="complex-close-btn" class="complex-mini-btn" type="button">✕ 退出</button>
+        </div>
+      </div>
+      <div id="complex-options" class="complex-options"></div>
+      <div id="complex-foot" class="complex-foot">键盘 1-4 秒答 · 错一题立刻触发 Bobby 枪毙处刑！</div>
     </div>
   </section>
 
@@ -892,6 +934,7 @@
   <script src="games/redpacket/redpacket.js"></script>
   <script src="games/escape/escape.js"></script>
   <script src="games/fanpai/fanpai.js"></script>
+  <script src="games/complex/complex.js"></script>
   <script src="js/chat/settings.js"></script>
   <script src="js/chat/sessions.js"></script>
   <script src="js/chat/chat.js"></script>

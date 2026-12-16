@@ -570,6 +570,9 @@ Bobby.fanpai = (function () {
     if (Bobby.escape && typeof Bobby.escape.closeEscapeModal === "function") {
       Bobby.escape.closeEscapeModal();
     }
+    if (Bobby.complex && typeof Bobby.complex.closeComplex === "function") {
+      Bobby.complex.closeComplex();
+    }
     if (Bobby.singing && typeof Bobby.singing.isSingingNow === "function" && Bobby.singing.isSingingNow()) {
       Bobby.singing.stopYangtzeSong({ silent: true });
     }

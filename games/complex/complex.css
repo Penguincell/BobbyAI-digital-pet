@@ -1,0 +1,387 @@
+/* =========================================================
+   ⚡ 「复数题错了就枪毙」限时生存（黑板出题 + 枪毙处刑动画）
+   ========================================================= */
+
+.classroom-scene.is-complex-mode .chalkboard-live {
+  opacity: 0;
+  pointer-events: none;
+}
+
+#home-view.is-complex-mode .weiwei-dock {
+  opacity: 0;
+  pointer-events: none;
+  transform: translateX(-50%) translateY(24px);
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+/* 黑板左半区高清 LaTeX 复数题目层（位于 Bobby 身后 z-index: 2） */
+.complex-board {
+  position: absolute;
+  left: var(--full-board-left, 34.8%);
+  top: var(--full-board-top, 35.0%);
+  width: calc(var(--full-board-width, 48.2%) * 0.54);
+  height: var(--full-board-height, 22.6%);
+  z-index: 2;
+  padding: 12px 16px 10px;
+  display: none;
+  flex-direction: column;
+  justify-content: space-between;
+  pointer-events: none;
+  color: rgba(248, 247, 238, 0.96);
+  font-family: "Noto Serif SC", "Kaiti SC", Georgia, serif;
+  overflow: hidden;
+}
+
+.complex-board.is-active {
+  display: flex;
+}
+
+.complex-board-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: clamp(10.5px, 0.95vw, 13px);
+}
+
+.complex-board-tag {
+  padding: 2px 8px;
+  border-radius: 4px;
+  background: rgba(16, 30, 24, 0.52);
+  border: 1px solid rgba(255, 232, 154, 0.3);
+  color: #ffe382;
+  font-weight: 700;
+}
+
+.complex-board-timer {
+  font-family: var(--font-mono);
+  font-weight: 700;
+  color: #9ff0cc;
+}
+
+.complex-board-timer.is-urgent {
+  color: #ff8a7a;
+}
+
+.complex-board-q {
+  flex: 1;
+  min-height: 0;
+  padding: 2px 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.complex-board-img {
+  width: 100%;
+  height: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  display: block;
+  filter: drop-shadow(0 1px 4px rgba(0, 0, 0, 0.35));
+}
+
+.complex-board-img.hidden,
+.complex-board-summary.hidden {
+  display: none;
+}
+
+.complex-board-summary {
+  text-align: center;
+  font-size: clamp(13.5px, 1.35vw, 20px);
+  font-weight: 700;
+  line-height: 1.5;
+  color: #ffe799;
+}
+
+.complex-board-bar {
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.16);
+  overflow: hidden;
+}
+
+.complex-board-bar-fill {
+  height: 100%;
+  width: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #9cead6 0%, #ffe285 60%, #ff6b57 100%);
+  transition: width 0.08s linear;
+}
+
+.complex-stamp {
+  position: absolute;
+  right: 12px;
+  bottom: 16px;
+  padding: 4px 12px;
+  border-radius: 6px;
+  font-size: clamp(12px, 1.25vw, 17px);
+  font-weight: 800;
+  letter-spacing: 1px;
+  transform: rotate(-7deg) scale(1.25);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.14s ease, transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.complex-stamp.is-show {
+  opacity: 1;
+  transform: rotate(-7deg) scale(1);
+}
+
+.complex-stamp--ok {
+  color: #9ff0cc;
+  border: 2px solid #9ff0cc;
+  background: rgba(16, 46, 34, 0.8);
+}
+
+.complex-stamp--dead {
+  color: #ff9c8f;
+  border: 2px solid #ff6b57;
+  background: rgba(78, 14, 12, 0.88);
+}
+
+/* Bobby 举枪处刑姿态与后坐力动画 */
+.bobby-character.bobby-complex-execute .bobby-portrait {
+  transform: scale(1.15) translateY(-6px);
+  filter: contrast(1.1) drop-shadow(0 0 22px rgba(226, 48, 36, 0.72));
+  animation: complexGunRecoil 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes complexGunRecoil {
+  0%   { transform: scale(1.02) translateY(0); }
+  22%  { transform: scale(1.26) translateY(-10px) rotate(-2.5deg); }
+  45%  { transform: scale(1.12) translateY(-4px) rotate(1.5deg); }
+  100% { transform: scale(1.15) translateY(-6px) rotate(0deg); }
+}
+
+/* 全屏处刑警报与漫画枪口闪光特效层 */
+#home-view.is-complex-shake {
+  animation: complexScreenShake 0.48s cubic-bezier(0.36, 0.07, 0.19, 0.97);
+}
+
+@keyframes complexScreenShake {
+  0%, 100% { transform: translate(0, 0); }
+  15% { transform: translate(-7px, 4px); }
+  30% { transform: translate(7px, -5px); }
+  45% { transform: translate(-6px, -3px); }
+  60% { transform: translate(5px, 4px); }
+  78% { transform: translate(-3px, 2px); }
+}
+
+.complex-exec-fx {
+  position: fixed;
+  inset: 0;
+  z-index: 88;
+  pointer-events: none;
+  display: none;
+}
+
+.complex-exec-fx.is-active {
+  display: block;
+}
+
+.complex-exec-flash {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 64% 48%, rgba(255, 240, 180, 0.65) 0%, rgba(220, 38, 38, 0.42) 48%, rgba(45, 6, 6, 0.55) 100%);
+  animation: complexFlashFade 1.1s ease-out forwards;
+}
+
+@keyframes complexFlashFade {
+  0%   { opacity: 1; }
+  30%  { opacity: 0.85; }
+  100% { opacity: 0.18; }
+}
+
+.complex-exec-banner {
+  position: absolute;
+  top: 70px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 9px 22px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #b8251e 0%, #8f1612 100%);
+  border: 2px solid #ffd580;
+  color: #fffaf0;
+  font-family: var(--font-serif);
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  white-space: nowrap;
+  box-shadow: 0 12px 32px rgba(140, 16, 12, 0.55);
+  animation: complexBannerPop 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes complexBannerPop {
+  0%   { opacity: 0; transform: translateX(-50%) scale(0.78); }
+  100% { opacity: 1; transform: translateX(-50%) scale(1); }
+}
+
+.complex-exec-bang {
+  position: absolute;
+  left: 50%;
+  top: 44%;
+  transform: translate(-50%, -50%) rotate(-8deg);
+  padding: 10px 26px;
+  border-radius: 14px;
+  background: #c92a22;
+  border: 4px solid #ffe484;
+  color: #fffef5;
+  font-family: var(--font-mono), Impact, sans-serif;
+  font-size: clamp(28px, 4vw, 52px);
+  font-weight: 900;
+  letter-spacing: 3px;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5);
+  animation: complexBangPop 0.95s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes complexBangPop {
+  0%   { opacity: 0; transform: translate(-50%, -50%) scale(0.35) rotate(-14deg); }
+  20%  { opacity: 1; transform: translate(-50%, -50%) scale(1.14) rotate(-6deg); }
+  75%  { opacity: 1; transform: translate(-50%, -50%) scale(1) rotate(-8deg); }
+  100% { opacity: 0; transform: translate(-50%, -58%) scale(1.06) rotate(-8deg); }
+}
+
+/* 底部悬浮 4 选 1 极速作答条（清透日光宣纸白） */
+.complex-hud-bar {
+  position: fixed;
+  left: 50%;
+  bottom: 18px;
+  transform: translateX(-50%);
+  width: min(620px, calc(100vw - 28px));
+  z-index: 55;
+  padding: 11px 15px 10px;
+  border-radius: 16px;
+  background: rgba(252, 250, 246, 0.96);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(28, 25, 23, 0.14);
+  box-shadow: 0 20px 48px rgba(16, 20, 18, 0.26);
+  color: var(--ink);
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.complex-hud-bar.hidden {
+  display: none;
+}
+
+.complex-hud-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.complex-hud-meta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  font-size: 12.5px;
+  font-weight: 700;
+}
+
+.complex-hud-pill {
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(184, 59, 43, 0.12);
+  color: var(--seal-red, #b83b2b);
+  font-size: 12px;
+}
+
+.complex-hud-streak strong {
+  color: var(--pine-deep, #194837);
+}
+
+.complex-hud-actions {
+  display: flex;
+  gap: 6px;
+}
+
+.complex-mini-btn {
+  padding: 4px 10px;
+  border-radius: 8px;
+  border: 1px solid rgba(28, 25, 23, 0.13);
+  background: #ffffff;
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.complex-mini-btn:hover {
+  background: #f3efe6;
+}
+
+.complex-options {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.complex-opt-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-height: 56px;
+  padding: 8px 10px;
+  border-radius: 11px;
+  border: 1.5px solid rgba(28, 25, 23, 0.13);
+  background: #ffffff;
+  color: var(--ink);
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(20, 24, 22, 0.07);
+  transition: transform 0.12s ease, border-color 0.12s ease, background 0.12s ease;
+}
+
+.complex-opt-btn:hover:not(:disabled) {
+  transform: translateY(-3px);
+  border-color: var(--pine, #1f533e);
+}
+
+.complex-opt-btn:disabled {
+  cursor: default;
+}
+
+.complex-opt-key {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--ink-muted);
+}
+
+.complex-opt-val {
+  font-family: var(--font-mono), "Noto Serif SC", serif;
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--ink);
+}
+
+.complex-opt-btn.is-correct {
+  border-color: #218358;
+  background: #ecf9f2;
+}
+
+.complex-opt-btn.is-wrong {
+  border-color: #c93b2b;
+  background: #fdf0ee;
+}
+
+.complex-foot {
+  font-size: 11.5px;
+  color: var(--ink-muted);
+  text-align: center;
+}
+
+@media (max-width: 680px) {
+  .complex-options {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
