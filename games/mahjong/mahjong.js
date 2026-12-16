@@ -77,16 +77,17 @@ Bobby.mahjong = (function () {
   }
 
   function createTileNode(tile, { faceDown = false, selectable = false, selected = false, onClick = null } = {}) {
-    const el = document.createElement("div");
+    const el = document.createElement(selectable ? "button" : "div");
     if (faceDown) {
       el.className = "mj-tile mj-tile--back";
       return el;
     }
     el.className = `mj-tile ${tile.cls}${selectable ? " mj-tile--selectable" : ""}${selected ? " mj-tile--selected" : ""}`;
-    el.innerHTML = `
-      <span class="mj-tile-num">${tile.numText}</span>
-      ${tile.suitText ? `<span class="mj-tile-suit">${tile.suitText}</span>` : ""}
-    `;
+    el.title = tile.numText + tile.suitText;
+    el.setAttribute("aria-label", el.title);
+    if (selectable) el.setAttribute("aria-pressed", String(selected));
+    else el.setAttribute("role", "img");
+    el.innerHTML = Bobby.mahjongFace(tile);
     if (selectable && onClick) {
       el.addEventListener("click", onClick);
     }

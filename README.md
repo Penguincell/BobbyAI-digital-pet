@@ -189,7 +189,7 @@ BobbyAI-digital-pet/
 │   └── chat/          # 会话、设置、在线接口、离线匹配和回复渲染
 ├── games/
 │   ├── lesson/        # 模拟数学课
-│   ├── mahjong/       # 麻将逻辑与样式
+│   ├── mahjong/       # 麻将逻辑、样式与矢量牌面（faces.js）
 │   └── redpacket/     # 抢红包逻辑与样式
 ├── assets/            # 图片和音频
 └── README.md
