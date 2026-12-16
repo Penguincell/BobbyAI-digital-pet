@@ -180,7 +180,6 @@
     <aside class="feed-sidebar" aria-label="投喂 Bobby">
       <div class="panel-header">
         <h2>投喂 Bobby</h2>
-        <button id="lesson-start">上课铃 ↗</button>
       </div>
       <div id="feed-card-list" class="feed-card-list">
         <!-- 由脚本 根据 BobbyConfig.FEED_ITEMS 动态渲染 -->
@@ -241,11 +240,19 @@
       <div class="prank-gradient-mask" aria-hidden="true"></div>
 
       <div class="prank-dock-inner">
-        <button id="prank-toggle-btn" class="prank-entry-btn" type="button" aria-expanded="false" title="鼠标悬停或点击展开 9 项 Bobby 课堂整活">
-          <span class="prank-btn-tag">9项整活</span>
-          <span class="prank-btn-title">课堂整活</span>
-          <span class="prank-btn-chevron">▼</span>
-        </button>
+        <div class="class-actions">
+          <button id="prank-toggle-btn" class="prank-entry-btn" type="button" aria-expanded="false" title="鼠标悬停或点击展开 9 项 Bobby 课堂整活">
+            <span class="prank-btn-tag">9项整活</span>
+            <span class="prank-btn-title">课堂整活</span>
+            <span class="prank-btn-chevron">▼</span>
+          </button>
+          <button id="lesson-start" type="button" aria-haspopup="dialog" aria-label="上课铃，进入模拟数学课堂">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M5 9a7 7 0 0 1 14 0c0 6 2 6 2 8H3c0-2 2-2 2-8ZM10 21h4"/>
+            </svg>
+            上课铃
+          </button>
+        </div>
 
         <div id="prank-shelf" class="prank-shelf" aria-label="Bobby 课堂互动整活扇形卡片"></div>
         <p class="prank-tagline">“这帮小兔崽子，下课就知道拿老师整活——抽一张看看我啥反应？”</p>
