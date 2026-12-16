@@ -2493,21 +2493,39 @@ body {
   gap: 7px;
 }
 
-/* 首页左右面板：更克制的和纸手账卡片（窄而挺括，不抢背景插画风头） */
+/* 首页投喂与情绪面板：深墨黑板熏玻璃 + 古铜细线 + 朱砂方点（高级校园 HUD 质感） */
 .feed-sidebar,
 .status-sidebar {
-  width: 228px;
-  background: rgba(250, 248, 244, 0.86);
-  backdrop-filter: blur(16px) saturate(1.1);
-  -webkit-backdrop-filter: blur(16px) saturate(1.1);
-  border-radius: 12px;
-  padding: 15px 14px;
-  border: 1px solid rgba(28, 25, 23, 0.11);
-  box-shadow: 0 10px 30px rgba(18, 16, 14, 0.14);
+  width: 236px;
+  background: linear-gradient(168deg, rgba(22, 34, 28, 0.8) 0%, rgba(16, 23, 20, 0.86) 100%);
+  backdrop-filter: blur(20px) saturate(1.35);
+  -webkit-backdrop-filter: blur(20px) saturate(1.35);
+  border-radius: 14px;
+  padding: 14px 14px 13px;
+  border: 1px solid rgba(235, 220, 190, 0.2);
+  box-shadow:
+    0 18px 42px rgba(10, 14, 12, 0.34),
+    inset 0 1px 0 rgba(255, 250, 236, 0.14);
+  color: #f6f2e9;
+  overflow: hidden;
+}
+
+/* 顶部极细朱砂与古铜双色装饰条 */
+.feed-sidebar::before,
+.status-sidebar::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 16px;
+  right: 16px;
+  height: 2px;
+  border-radius: 0 0 2px 2px;
+  background: linear-gradient(90deg, var(--seal-red) 0%, rgba(214, 176, 108, 0.72) 55%, transparent 100%);
+  opacity: 0.9;
 }
 
 .feed-sidebar {
-  top: 78px;
+  top: 76px;
 }
 
 .status-sidebar {
@@ -2517,61 +2535,122 @@ body {
 }
 
 .panel-header {
-  padding-bottom: 9px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 10px;
   margin-bottom: 11px;
-  border-bottom: 1px solid rgba(28, 25, 23, 0.09);
+  border-bottom: 1px solid rgba(235, 220, 190, 0.13);
 }
 
 .panel-header h2 {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
   font-family: var(--font-serif);
-  font-size: 15.5px;
+  font-size: 14.5px;
   font-weight: 700;
-  color: var(--ink);
-  letter-spacing: 0.6px;
+  color: #faf7f0;
+  letter-spacing: 0.8px;
 }
 
+.panel-header h2::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 2px;
+  background: var(--seal-red);
+  box-shadow: 0 0 8px rgba(184, 59, 43, 0.7);
+}
+
+.panel-hint {
+  font-size: 10.5px;
+  color: rgba(232, 222, 200, 0.62);
+  background: rgba(255, 250, 238, 0.07);
+  border: 1px solid rgba(235, 220, 190, 0.12);
+  padding: 2px 7px;
+  border-radius: 4px;
+  letter-spacing: 0.3px;
+}
+
+.status-sidebar .tiny-link-btn {
+  color: rgba(232, 222, 200, 0.64);
+  text-decoration: none;
+  font-size: 11px;
+  padding: 2px 7px;
+  border-radius: 4px;
+  border: 1px solid rgba(235, 220, 190, 0.14);
+  background: rgba(255, 250, 238, 0.05);
+  transition: color 0.16s ease, border-color 0.16s ease, background 0.16s ease;
+}
+
+.status-sidebar .tiny-link-btn:hover {
+  color: #ffffff;
+  border-color: rgba(214, 176, 108, 0.55);
+  background: rgba(255, 250, 238, 0.12);
+}
+
+/* 投喂卡片：暗玻璃立体浮雕条目 */
 .feed-card-list {
-  gap: 7px;
+  gap: 8px;
 }
 
 .feed-card {
-  padding: 7px 8px;
+  position: relative;
+  padding: 7px 9px 7px 8px;
   gap: 10px;
-  border-radius: 9px;
-  border: 1px solid rgba(28, 25, 23, 0.08);
-  background: rgba(255, 255, 255, 0.78);
+  border-radius: 10px;
+  border: 1px solid rgba(235, 220, 190, 0.11);
+  background: rgba(255, 252, 244, 0.055);
+  box-shadow: inset 0 1px 0 rgba(255, 250, 238, 0.06);
+}
+
+.feed-card::after {
+  content: "›";
+  font-size: 16px;
+  font-weight: 600;
+  color: rgba(214, 176, 108, 0.42);
+  transition: transform 0.18s ease, color 0.18s ease;
 }
 
 .feed-card:hover:not(:disabled) {
-  transform: translateX(3px);
-  background: #ffffff;
-  border-color: rgba(184, 59, 43, 0.36);
-  box-shadow: 0 4px 14px rgba(28, 25, 23, 0.08);
+  transform: translateX(4px);
+  background: rgba(255, 252, 244, 0.13);
+  border-color: rgba(214, 176, 108, 0.56);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.24);
+}
+
+.feed-card:hover:not(:disabled)::after {
+  transform: translateX(2px);
+  color: #f0c97e;
 }
 
 .feed-card-img {
-  width: 50px;
-  height: 50px;
+  width: 46px;
+  height: 46px;
   border-radius: 8px;
-  border: 1px solid rgba(28, 25, 23, 0.08);
-  box-shadow: 0 2px 6px rgba(20, 17, 14, 0.1);
+  border: 1px solid rgba(235, 212, 162, 0.35);
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.32);
+  background: #232c27;
 }
 
 .feed-card-title {
-  font-size: 14px;
+  font-family: var(--font-serif);
+  font-size: 13.5px;
   font-weight: 600;
-  color: var(--ink);
+  color: #faf7f0;
+  letter-spacing: 0.3px;
 }
 
 .feed-card-sub {
-  font-size: 11px;
-  color: var(--ink-muted);
+  font-size: 10.5px;
+  color: rgba(232, 222, 200, 0.62);
   margin-top: 2px;
 }
 
-/* 状态栏：精密手账刻度感 */
+/* 情绪状态栏：10 格精密仪器刻度条 */
 .status-bars-list {
-  gap: 13px;
+  gap: 12px;
 }
 
 .status-item-head {
@@ -2580,45 +2659,72 @@ body {
 
 .status-item-label {
   gap: 7px;
-  font-size: 13.5px;
+  font-size: 13px;
   font-weight: 600;
+  color: #f6f2e9;
 }
 
 .status-icon-badge {
   width: 24px;
   height: 24px;
   border-radius: 6px;
+  background: rgba(255, 250, 238, 0.09) !important;
+  border: 1px solid rgba(235, 220, 190, 0.14);
   box-shadow: none;
 }
 
 .status-svg-icon {
-  width: 15px;
-  height: 15px;
+  width: 14px;
+  height: 14px;
+  filter: brightness(1.45) saturate(1.25);
 }
 
 .status-item-val {
   font-family: var(--font-mono);
   font-size: 11px;
-  color: var(--ink-muted);
+  color: rgba(240, 226, 198, 0.82);
+  letter-spacing: 0.2px;
 }
 
 .status-track {
-  height: 5px;
-  border-radius: 3px;
-  background: rgba(28, 25, 23, 0.09);
-  box-shadow: none;
+  position: relative;
+  height: 7px;
+  border-radius: 4px;
+  background: rgba(255, 250, 238, 0.1);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.36);
+  overflow: hidden;
+}
+
+/* 10 等分精密刻度网格线 */
+.status-track::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: repeating-linear-gradient(
+    90deg,
+    transparent 0,
+    transparent calc(10% - 1.5px),
+    rgba(16, 23, 20, 0.68) calc(10% - 1.5px),
+    rgba(16, 23, 20, 0.68) 10%
+  );
 }
 
 .status-fill {
-  border-radius: 3px;
-  box-shadow: none;
+  border-radius: 4px;
+  box-shadow: 0 0 10px rgba(255, 240, 200, 0.22);
 }
+
+.delta-float--pos { color: #6be2b4; }
+.delta-float--neg { color: #ff7d82; }
 
 .status-footer-note {
   margin-top: 12px;
   padding-top: 9px;
+  border-top: 1px dashed rgba(235, 220, 190, 0.16);
   font-size: 10.5px;
-  color: var(--ink-muted);
+  color: rgba(232, 222, 200, 0.56);
+  letter-spacing: 0.2px;
 }
 
 /* 对话气泡：紧贴 Bobby 头部右侧（左指小尾巴对准人物，完全避开黑板板书与上方电子钟） */
