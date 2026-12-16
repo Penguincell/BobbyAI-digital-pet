@@ -351,6 +351,9 @@ Bobby.escape = (function () {
       closeEscapeModal();
       return;
     }
+    if (Bobby.fanpai && typeof Bobby.fanpai.closeFanpai === "function") {
+      Bobby.fanpai.closeFanpai();
+    }
     clearLoops();
     clearStagePose();
     state.open = true;

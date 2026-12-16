@@ -32,6 +32,7 @@
     Bobby.classboard.bindEvents();
     Bobby.redpacket.bindEvents();
     Bobby.escape.bindEvents();
+    Bobby.fanpai.bindEvents();
     Bobby.settings.bindEvents();
     Bobby.sessions.bindEvents();
     Bobby.chat.bindEvents();

@@ -44,6 +44,7 @@
   <link rel="stylesheet" href="css/classboard.css" />
   <link rel="stylesheet" href="games/redpacket/redpacket.css" />
   <link rel="stylesheet" href="games/escape/escape.css" />
+  <link rel="stylesheet" href="games/fanpai/fanpai.css" />
   <link rel="stylesheet" href="css/mobile.css" />
   <link rel="stylesheet" href="css/collection.css" />
   <link rel="stylesheet" href="css/moments.css" />
@@ -85,6 +86,10 @@
             <line x1="17" y1="9" x2="23" y2="15"></line>
           </svg>
           <span id="sound-toggle-label">音效开</span>
+        </button>
+        <button id="open-fanpai-btn" class="glass-btn" type="button" title="翻牌子躲筛选：看黑板出题，10 秒选出最优数学解法！">
+          <span aria-hidden="true">🎴</span>
+          <span>翻牌子</span>
         </button>
       </div>
 
@@ -191,6 +196,23 @@
         <div id="chalkboard-svg-host" style="width:100%;height:100%;"></div>
         <div class="chalkboard-wipe" aria-hidden="true"></div>
         <span id="chalkboard-badge" class="chalkboard-badge">点击换板书 ↻</span>
+      </div>
+
+      <!-- 🎴 「翻牌子」躲筛选：题目直接用粉笔显示在黑板左半区（位于 Bobby 身后，零遮挡） -->
+      <div id="fanpai-board" class="fanpai-board" aria-live="polite">
+        <div class="fanpai-board-top">
+          <span id="fanpai-board-tag" class="fanpai-board-tag">翻牌子 · 躲筛选</span>
+          <span id="fanpai-board-timer" class="fanpai-board-timer">10.0s</span>
+        </div>
+        <div class="fanpai-board-q">
+          <img id="fanpai-board-img" class="fanpai-board-img" src="" alt="数学题目" draggable="false" />
+          <div id="fanpai-board-prompt" class="fanpai-board-prompt hidden"></div>
+          <div id="fanpai-board-formula" class="fanpai-board-formula hidden"></div>
+        </div>
+        <div class="fanpai-board-bar">
+          <div id="fanpai-board-bar-fill" class="fanpai-board-bar-fill"></div>
+        </div>
+        <div id="fanpai-stamp" class="fanpai-stamp" aria-hidden="true"></div>
       </div>
 
       <div class="bobby-stage-anchor">
@@ -359,6 +381,22 @@
       <div id="escape-stats-foot" class="escape-stats-foot">
         战绩：成功溜走 0 次 · 被抓罚站 0 次 · 最快逃离：--
       </div>
+    </div>
+
+    <!-- 🎴 「翻牌子」躲筛选底部四张方法牌控制条 -->
+    <div id="fanpai-hud-bar" class="fanpai-hud-bar hidden" role="region" aria-label="翻牌子躲筛选">
+      <div class="fanpai-hud-top">
+        <div class="fanpai-hud-meta">
+          <span id="fanpai-round-pill" class="fanpai-hud-pill">🎴 第 1 / 6 题</span>
+          <span id="fanpai-score" class="fanpai-hud-score">躲过 <strong>0</strong> · 被筛选 <strong>0</strong></span>
+        </div>
+        <div class="fanpai-hud-actions">
+          <button id="fanpai-restart-btn" class="fanpai-mini-btn" type="button" title="重新抽题">🔄 换一套</button>
+          <button id="fanpai-close-btn" class="fanpai-mini-btn" type="button" title="退出翻牌子">✕ 退出</button>
+        </div>
+      </div>
+      <div id="fanpai-cards" class="fanpai-cards"></div>
+      <div id="fanpai-foot" class="fanpai-foot">按键盘 1-4 可秒翻牌子</div>
     </div>
   </section>
 
@@ -853,6 +891,7 @@
   <script src="js/classroom/classboard.js"></script>
   <script src="games/redpacket/redpacket.js"></script>
   <script src="games/escape/escape.js"></script>
+  <script src="games/fanpai/fanpai.js"></script>
   <script src="js/chat/settings.js"></script>
   <script src="js/chat/sessions.js"></script>
   <script src="js/chat/chat.js"></script>
