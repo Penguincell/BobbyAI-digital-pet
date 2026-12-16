@@ -137,6 +137,7 @@ Bobby.pranks = (function () {
     }
     const outcome = act.run();
     if (!outcome) return;
+    Bobby.collection.record(act.id, outcome.text);
 
     if (outcome.sound && typeof Sound[outcome.sound] === "function") {
       Sound[outcome.sound]();
@@ -214,5 +215,5 @@ Bobby.pranks = (function () {
     }
   }
 
-  return { bindEvents, setPrankDrawerOpen, clearBobbyTransform, applyBobbyTransform, renderPrankShelf };
+  return { handlePrankClick, bindEvents, setPrankDrawerOpen, clearBobbyTransform, applyBobbyTransform, renderPrankShelf };
 })();

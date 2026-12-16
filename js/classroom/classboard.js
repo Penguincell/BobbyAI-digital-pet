@@ -104,6 +104,7 @@ Bobby.classboard = (function () {
     }
     Sound[res.isWarning ? "combo" : "feed"]();
     Bobby.interaction.showSpeechBubble(res.reply, { isWarning: Boolean(res.isWarning), isHappy: Boolean(res.isHappy) });
+    Bobby.collection.record("review", res.reply);
     Bobby.interaction.triggerBobbyAnim(res.isWarning ? "bobby-shake" : "bobby-nod");
     if (dom.cbReviewInput) dom.cbReviewInput.value = "";
   }
@@ -156,5 +157,5 @@ Bobby.classboard = (function () {
     }
   }
 
-  return { bindEvents };
+  return { openClassboardModal, bindEvents };
 })();

@@ -192,6 +192,7 @@
 
 /* 3D 象牙麻将骨牌 */
 .mj-tile {
+  padding: 0;
   position: relative;
   width: 58px;
   height: 78px;
@@ -263,29 +264,13 @@
     0 0 16px rgba(235, 92, 76, 0.55);
 }
 
-.mj-tile-num {
-  font-family: var(--font-serif);
-  font-size: 23px;
-  font-weight: 800;
-  line-height: 1.05;
+.mj-face {
+  width: 90%;
+  height: 92%;
+  font-family: KaiTi, STKaiti, "Noto Serif CJK SC", serif;
+  font-weight: bold;
+  pointer-events: none;
 }
-
-.mj-tile-suit {
-  font-family: var(--font-serif);
-  font-size: 13px;
-  font-weight: 700;
-  line-height: 1;
-}
-
-.mj-tile--wan .mj-tile-num,
-.mj-tile--wan .mj-tile-suit { color: #b82924; }
-.mj-tile--tiao .mj-tile-num,
-.mj-tile--tiao .mj-tile-suit { color: #1d7548; }
-.mj-tile--tong .mj-tile-num,
-.mj-tile--tong .mj-tile-suit { color: #25569c; }
-.mj-tile--honor-zhong .mj-tile-num { color: #c4231e; font-size: 28px; }
-.mj-tile--honor-fa .mj-tile-num { color: #197848; font-size: 28px; }
-.mj-tile--honor-bai .mj-tile-num { color: #2f5c8f; font-size: 24px; border: 2px solid #2f5c8f; padding: 2px 6px; border-radius: 4px; }
 
 .mj-divider {
   display: flex;
@@ -453,4 +438,22 @@
   font-family: var(--font-sans);
   font-size: 10.5px;
   color: rgba(240, 230, 208, 0.54);
+}
+
+@media (max-width: 520px) {
+  .mj-modal { padding: 5px; }
+  .mj-table { padding: 12px 10px; gap: 10px; }
+  .mj-title-wrap h2 { font-size: 16px; }
+  .mj-fun-badge { display: none; }
+  .mj-arena { padding: 10px 8px; }
+  .mj-side { gap: 6px; }
+  .mj-side-info { min-width: 0; }
+  .mj-side-name { font-size: 12px; }
+  .mj-tiles-row { gap: 6px; }
+  .mj-tile { width: clamp(43px,13vw,56px); height: 68px; }
+  .mj-tile--back::after { width: 28px; }
+  .mj-btn { padding: 8px 4px; min-height: 44px; }
+  .mj-chip-btn { padding: 9px; }
+  .mj-stat-box { padding: 8px; }
+  .mj-action-row, .mj-scoreboard { flex-wrap: wrap; }
 }

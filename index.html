@@ -43,6 +43,9 @@
   <link rel="stylesheet" href="games/mahjong/mahjong.css" />
   <link rel="stylesheet" href="css/classboard.css" />
   <link rel="stylesheet" href="games/redpacket/redpacket.css" />
+  <link rel="stylesheet" href="css/mobile.css" />
+  <link rel="stylesheet" href="css/collection.css" />
+  <link rel="stylesheet" href="games/lesson/lesson.css" />
 </head>
 <body>
   <!-- =========================================================
@@ -52,13 +55,13 @@
     <!-- 顶部悬浮极简胶囊栏（不遮挡教室吊灯与光影） -->
     <header class="home-topbar">
       <div class="home-topbar-left">
-        <div class="brand-pill">
+        <button class="brand-pill" id="open-collection" aria-label="翻开伟伟道来第 0 册，查看成就和语录">
           <span class="brand-seal">伟</span>
           <div class="brand-text">
             <strong>BobbyAI</strong>
-            <span>每个人的专属宠物</span>
+            <span>第 0 册 · 语录图鉴</span>
           </div>
-        </div>
+        </button>
         <div class="scene-switcher-wrap">
           <button id="scene-switcher-btn" class="glass-btn" type="button" title="切换教室背景场景" aria-haspopup="true" aria-expanded="false">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -81,7 +84,7 @@
           <span aria-hidden="true">🧧</span>
           <span>抢红包</span>
         </button>
-        <button id="sound-toggle-btn" class="glass-btn" type="button" title="切换互动音效">
+        <button aria-label="切换音效" id="sound-toggle-btn" class="glass-btn" type="button" title="切换互动音效">
           <svg id="sound-icon-on" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
             <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
@@ -94,7 +97,7 @@
           <span id="sound-toggle-label">音效开</span>
         </button>
         <span id="home-api-pill" class="mode-pill mode-pill--offline">离线对话模式</span>
-        <button id="home-open-settings-btn" class="glass-btn" type="button" title="配置 API 密钥">
+        <button aria-label="API 设置" id="home-open-settings-btn" class="glass-btn" type="button" title="配置 API 密钥">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <circle cx="12" cy="12" r="3"></circle>
             <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
@@ -105,6 +108,7 @@
     </header>
 
     <!-- 教室场景层：背景 + 站在讲台后的 Bobby（只露上半身，台沿压住他） -->
+    <div class="scene-frame">
     <main id="classroom-scene" class="classroom-scene" data-scene-theme="afternoon" aria-label="教室场景">
       <!-- 全屏 2D 校园教室背景层 -->
       <div id="classroom-backdrop" class="classroom-backdrop" aria-hidden="true"></div>
@@ -157,6 +161,17 @@
       <!-- 桌面上的黑板擦：站在 Bobby 身前，盖住他的衣角，避免被人物吞掉 -->
       <div class="desk-object desk-object--eraser" aria-hidden="true"></div>
     </main>
+    </div>
+    <nav class="mobile-actions" aria-label="课堂活动">
+      <button id="mobile-pranks">课堂整活</button>
+      <button id="mobile-books">书架</button>
+      <button id="mobile-board">班牌</button>
+      <button id="mobile-chat">伟伟道来 ↗</button>
+    </nav>
+    <dialog id="mobile-sheet" aria-labelledby="sheet-title">
+      <header><strong id="sheet-title"></strong><form method="dialog"><button aria-label="关闭">×</button></form></header>
+      <div id="sheet-content"></div>
+    </dialog>
 
     <!-- 窄屏时给舞台留出高度，面板顺次排到下面 -->
     <div class="stage-spacer" aria-hidden="true"></div>
@@ -165,7 +180,6 @@
     <aside class="feed-sidebar" aria-label="投喂 Bobby">
       <div class="panel-header">
         <h2>投喂 Bobby</h2>
-        <span class="panel-hint">点击互动</span>
       </div>
       <div id="feed-card-list" class="feed-card-list">
         <!-- 由脚本 根据 BobbyConfig.FEED_ITEMS 动态渲染 -->
@@ -185,6 +199,8 @@
         状态实时联动首页台词与答疑语气
       </div>
     </aside>
+
+    <button id="mobile-collection">伟伟道来 · 第 0 册 <span id="collection-count"></span></button>
 
     <!-- 悬停《伟伟道来》封面时在左侧窗前空位展示大图封面（不遮挡 Bobby） -->
     <div id="book-preview-stage" class="book-preview-stage" aria-hidden="true">
@@ -224,11 +240,19 @@
       <div class="prank-gradient-mask" aria-hidden="true"></div>
 
       <div class="prank-dock-inner">
-        <button id="prank-toggle-btn" class="prank-entry-btn" type="button" aria-expanded="false" title="鼠标悬停或点击展开 9 项 Bobby 课堂整活">
-          <span class="prank-btn-tag">9项整活</span>
-          <span class="prank-btn-title">课堂整活</span>
-          <span class="prank-btn-chevron">▼</span>
-        </button>
+        <div class="class-actions">
+          <button id="prank-toggle-btn" class="prank-entry-btn" type="button" aria-expanded="false" title="鼠标悬停或点击展开 9 项 Bobby 课堂整活">
+            <span class="prank-btn-tag">9项整活</span>
+            <span class="prank-btn-title">课堂整活</span>
+            <span class="prank-btn-chevron">▼</span>
+          </button>
+          <button id="lesson-start" type="button" aria-haspopup="dialog" aria-label="上课铃，进入模拟数学课堂">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M5 9a7 7 0 0 1 14 0c0 6 2 6 2 8H3c0-2 2-2 2-8ZM10 21h4"/>
+            </svg>
+            上课铃
+          </button>
+        </div>
 
         <div id="prank-shelf" class="prank-shelf" aria-label="Bobby 课堂互动整活扇形卡片"></div>
         <p class="prank-tagline">“这帮小兔崽子，下课就知道拿老师整活——抽一张看看我啥反应？”</p>
@@ -700,6 +724,32 @@
       </div>
     </div>
   </div>
+  <dialog id="lesson" aria-label="Bobby 随堂课">
+    <header><span id="lesson-time"></span><form method="dialog"><button aria-label="退出课堂">×</button></form></header>
+    <h2 id="lesson-title"></h2>
+    <div id="lesson-board"></div>
+    <p id="lesson-talk" aria-live="polite"></p>
+    <div id="lesson-choices"></div>
+  </dialog>
+
+  <dialog id="collection" aria-labelledby="collection-title">
+    <header>
+      <div>
+        <small>伟伟道来　/　第 0 册</small>
+        <h2 id="collection-title">语言艺术与人类筛选</h2>
+      </div>
+      <form method="dialog"><button aria-label="合上第 0 册">×</button></form>
+    </header>
+    <div class="collection-tabs">
+      <button id="all-pages">全部成就</button>
+      <button id="found-pages">已收录</button>
+      <span id="collection-progress"></span>
+    </div>
+    <progress id="collection-meter"></progress>
+    <div id="collection-list"></div>
+  </dialog>
+  <div id="collection-toast" role="status" hidden></div>
+
   <script src="js/config.js"></script>
   <script src="js/bobby/personality.js"></script>
   <script src="js/bobby/dialogue.js"></script>
@@ -717,12 +767,16 @@
   <script src="js/classroom/singing.js"></script>
   <script src="js/classroom/blackboard.js"></script>
   <script src="js/classroom/scene.js"></script>
+  <script src="games/mahjong/faces.js"></script>
   <script src="games/mahjong/mahjong.js"></script>
   <script src="js/classroom/classboard.js"></script>
   <script src="games/redpacket/redpacket.js"></script>
   <script src="js/chat/settings.js"></script>
   <script src="js/chat/sessions.js"></script>
   <script src="js/chat/chat.js"></script>
+  <script src="js/bobby/collection.js"></script>
+  <script src="js/mobile.js"></script>
+  <script src="games/lesson/lesson.js"></script>
   <script src="js/main.js"></script>
 </body>
 </html>

@@ -70,6 +70,7 @@ Bobby.feeding = (function () {
         runtime.lastFedItemId = null;
       } else {
         Sound.feed();
+        Bobby.collection.record(item.id, item.reaction);
         const { appliedDelta } = Storage.updateState(item.delta);
         Bobby.interaction.showSpeechBubble(item.reaction, { isHappy: (item.delta?.mood || 0) > 0 });
         Bobby.state.renderStatusBars(appliedDelta);

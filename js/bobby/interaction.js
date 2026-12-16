@@ -141,6 +141,7 @@ Bobby.interaction = (function () {
       triggerBobbyAnim("bobby-shake");
       spawnBobbyFx("💢 耐心 -1", { xPct, yPct, variant: "warn" });
       runtime.bobbyClickCombo = 0;
+      Bobby.collection.record("combo", text);
       runtime.hasShownIdleSinceLastFeed = false;
       Bobby.state.scheduleIdleStateLine();
       return;

@@ -114,6 +114,7 @@ Bobby.redpacket = (function () {
       }
       const line = `不儿！我 ${bobbyMs}ms 自己发自己抢，居然被你 ${playerMs}ms 抢走 ¥${myAmt} 手气最佳？！你装外挂了吧！今晚加一套卷子！`;
       if (dom.rpBobbyLine) dom.rpBobbyLine.textContent = `Bobby：“${line}”`;
+      Bobby.collection.record("packet", line);
       const { appliedDelta } = Storage.updateState({ mood: -1 });
       Bobby.state.renderStatusBars(appliedDelta);
       Bobby.interaction.showSpeechBubble(line, { isWarning: true });
