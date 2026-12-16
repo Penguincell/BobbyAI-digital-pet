@@ -267,3 +267,6 @@
 }
 .is-wallpaper.is-active .ls-wallpaper { width: 49%; height: 100%; }
 .is-wallpaper.is-active img { display: none; }
+.is-wallpaper.is-laughing .ls-wallpaper {
+  background: #fff url("../assets/naiwa_bobby.gif") center / contain no-repeat;
+}

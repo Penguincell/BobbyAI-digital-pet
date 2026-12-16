@@ -6,7 +6,8 @@ Bobby.blackboard = (function () {
     clearTimeout(runtime.birthdayBoardTimer);
     runtime.birthdayBoardTimer = null;
     if (dom.birthdayBoardOverlay) {
-      dom.birthdayBoardOverlay.classList.remove("is-active");
+      dom.birthdayBoardOverlay.classList.remove("is-active", "is-laughing");
+      dom.birthdayBoardOverlay.tabIndex = -1;
     }
     if (dom.classroomScene) {
       dom.classroomScene.classList.remove("is-birthday-board");
@@ -15,8 +16,11 @@ Bobby.blackboard = (function () {
 
   function showBoard(wallpaper = false) {
     const board = dom.birthdayBoardOverlay;
+    board.classList.remove("is-laughing");
+    board.tabIndex = 0;
     board.classList.toggle("is-wallpaper", wallpaper);
-    board.title = "点击恢复数学板书";
+    board.title = wallpaper ? "点一下照片试试" : "点击恢复数学板书";
+    board.setAttribute("aria-label", board.title);
     clearTimeout(runtime.birthdayBoardTimer);
     if (dom.birthdayBoardOverlay) {
       dom.birthdayBoardOverlay.classList.add("is-active");
@@ -168,9 +172,25 @@ Bobby.blackboard = (function () {
       });
     }
     if (dom.birthdayBoardOverlay) {
-      dom.birthdayBoardOverlay.addEventListener("click", () => {
+      const board = dom.birthdayBoardOverlay;
+      board.addEventListener("click", () => {
+        if (board.classList.contains("is-wallpaper") && !board.classList.contains("is-laughing")) {
+          board.classList.add("is-laughing");
+          board.title = "点击恢复数学板书";
+          board.setAttribute("aria-label", "奶娃 Bobby 捧腹大笑，点击恢复数学板书");
+          Sound.combo();
+          clearTimeout(runtime.birthdayBoardTimer);
+          runtime.birthdayBoardTimer = setTimeout(hideBirthdayBoard, 5000);
+          return;
+        }
         Sound.poke();
         hideBirthdayBoard();
+      });
+      board.addEventListener("keydown", event => {
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          board.click();
+        }
       });
     }
   }
