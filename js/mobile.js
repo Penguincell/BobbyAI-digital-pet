@@ -12,7 +12,7 @@ Bobby.mobile = (function () {
       document.getElementById("mobile-pranks").after(lesson);
       document.querySelector(".scene-frame").after(dom.speechBubble);
     } else {
-      document.querySelector(".class-actions").append(lesson);
+      document.querySelector(".feed-sidebar .panel-header").append(lesson);
       document.querySelector(".bobby-stage-anchor").prepend(dom.speechBubble);
     }
   }
