@@ -31,6 +31,8 @@ Bobby.escape = (function () {
     "后排那几个，手放桌面上让我看见！"
   ];
 
+  const CAUGHT_TWICE_LINE = "两次都被我抓到了吧！翻完牌子也逃不掉——乖乖回座位听讲，再被我抓到直接站教室后头！";
+
   const state = {
     open: false,
     running: false,
@@ -43,7 +45,10 @@ Bobby.escape = (function () {
     lastFrameAt: 0,
     watchStartedAt: 0,
     phaseTimer: null,
-    rafId: null
+    rafId: null,
+    punishment: null,       // null | "complex" | "fanpai"
+    punishmentToken: null,
+    suspendedAt: 0
   };
 
   function getStats() {
@@ -242,13 +247,13 @@ Bobby.escape = (function () {
       stats.losses += 1;
       saveStats(stats);
       Sound.combo();
-      if (bobbyBadge) bobbyBadge.textContent = reason === "timeout" ? "⏰ 12:40 拖满全场" : "🚨 当场抓包！";
+      if (bobbyBadge) bobbyBadge.textContent = reason === "timeout" ? "⏰ 12:40 拖满全场" : "🚨 两次被抓 · 逃亡失败";
       const { appliedDelta } = Storage.updateState({ patience: -1 });
       Bobby.state.renderStatusBars(appliedDelta);
       Bobby.interaction.showSpeechBubble(
         reason === "timeout"
           ? "12:40 终于下课！慢着——食堂糖醋排骨早没了，今儿吃清炒包菜去吧！"
-          : "好嘛！书包都背上了还想猫腰溜后门？站教室后头听课去，今天这题讲不完谁也别吃饭！",
+          : CAUGHT_TWICE_LINE,
         { isWarning: true }
       );
       Bobby.interaction.triggerBobbyAnim("bobby-bounce");
@@ -279,12 +284,18 @@ Bobby.escape = (function () {
           Sound.combo();
           if (strikes) strikes.textContent = `${state.strikes}/2`;
           if (state.strikes >= 2) {
+            // 第二次被抓：立刻记失败，再开启「翻牌子」作为最后一次惩罚
             finishGame({ won: false, reason: "caught" });
+            openFanpaiPunishment();
             return;
           }
           state.progress = Math.max(0, state.progress - 20);
-          Bobby.interaction.showSpeechBubble("⚠️ 后排那个！饭卡先放下！退回座位坐好，再抓到直接站后头！（进度 -20%）", { isWarning: true });
-          Bobby.interaction.triggerBobbyAnim("bobby-shake");
+          if (fill) fill.style.width = `${state.progress.toFixed(1)}%`;
+          if (runner) runner.style.left = `${state.progress.toFixed(1)}%`;
+          if (pct) pct.textContent = `${Math.round(state.progress)}%`;
+          // 第一次被抓：进入「复数枪毙」保命小游戏，通关/退出后回到逃亡现场
+          openComplexPunishment();
+          return;
         }
       } else {
         state.progress = Math.min(100, state.progress + (dt / 1000) * SNEAK_SPEED);
@@ -318,6 +329,9 @@ Bobby.escape = (function () {
 
     state.running = true;
     state.holding = false;
+    state.punishment = null;
+    state.punishmentToken = null;
+    state.suspendedAt = 0;
     state.progress = 0;
     state.strikes = 0;
     state.caughtInThisWatch = false;
@@ -346,7 +360,100 @@ Bobby.escape = (function () {
     state.rafId = requestAnimationFrame(loop);
   }
 
-  function openEscapeModal() {
+  // 第一次被 Bobby 抓到：暂停逃亡，打开「复数枪毙」；退出小游戏后回到逃亡现场
+  function openComplexPunishment() {
+    if (!state.open || state.punishmentToken) return;
+    clearLoops();
+    state.running = false;
+    state.holding = false;
+    state.suspendedAt = performance.now();
+    clearStagePose();
+    const { hud } = els();
+    if (hud) hud.classList.add("hidden");
+    const token = Symbol("complex-punishment");
+    state.punishment = "complex";
+    state.punishmentToken = token;
+    if (Bobby.complex && typeof Bobby.complex.openComplex === "function") {
+      Bobby.complex.openComplex({
+        fromEscape: true,
+        onClose: () => handlePunishmentClosed("complex", token),
+        message: "第一次被抓？先过「复数枪毙」这一关保命！60 秒内错一道题就枪毙——活着出来再接着逃！"
+      });
+    }
+  }
+
+  // 第二次被 Bobby 抓到：逃亡已判定失败，打开「翻牌子」；退出后显示失败结果
+  function openFanpaiPunishment() {
+    if (!state.open || state.punishmentToken) return;
+    clearLoops();
+    state.running = false;
+    state.holding = false;
+    state.suspendedAt = performance.now();
+    clearStagePose();
+    const { hud } = els();
+    if (hud) hud.classList.add("hidden");
+    const token = Symbol("fanpai-punishment");
+    state.punishment = "fanpai";
+    state.punishmentToken = token;
+    if (Bobby.fanpai && typeof Bobby.fanpai.openFanpai === "function") {
+      Bobby.fanpai.openFanpai({
+        fromEscape: true,
+        onClose: () => handlePunishmentClosed("fanpai", token),
+        message: "第二次被我抓到了！两次被抓＝逃亡失败——不过先把这套牌子翻完，选解法躲过筛选再说！"
+      });
+    }
+  }
+
+  function handlePunishmentClosed(kind, token) {
+    if (state.punishmentToken !== token) return;
+    state.punishmentToken = null;
+    state.punishment = null;
+
+    if (!state.open) return;
+
+    if (kind === "complex") {
+      resumeEscapeAfterPunishment();
+      return;
+    }
+
+    // 第二次被抓的逃亡失败面板在「翻牌子」结束后重新显示
+    state.suspendedAt = 0;
+    const { hud, bobbyBadge } = els();
+    if (hud) hud.classList.remove("hidden");
+    if (bobbyBadge) bobbyBadge.textContent = "🚨 两次被抓 · 逃亡失败";
+    Bobby.interaction.showSpeechBubble(CAUGHT_TWICE_LINE, { isWarning: true });
+    Bobby.interaction.triggerBobbyAnim("bobby-shake");
+    renderStats();
+  }
+
+  function resumeEscapeAfterPunishment() {
+    if (!state.open) return;
+    const now = performance.now();
+    if (state.suspendedAt) {
+      // 受罚期间不计入逃拖堂总时长，进度保持不变继续
+      state.startedAt += now - state.suspendedAt;
+      state.suspendedAt = 0;
+    }
+    state.running = true;
+    state.holding = false;
+    state.caughtInThisWatch = false;
+    state.lastFrameAt = now;
+    const { hud, bobbyBadge, sneakBtn, startBtn, strikes } = els();
+    if (hud) hud.classList.remove("hidden");
+    if (strikes) strikes.textContent = `${state.strikes}/2`;
+    if (bobbyBadge) bobbyBadge.textContent = "🟢 背身写板书";
+    if (sneakBtn) {
+      sneakBtn.disabled = false;
+      sneakBtn.classList.remove("is-holding");
+      sneakBtn.textContent = "🏃 按住偷偷开溜（或按住空格键）";
+    }
+    if (startBtn) startBtn.textContent = "🔄 重来";
+    Sound.toggle();
+    setPhase("write");
+    state.rafId = requestAnimationFrame(loop);
+  }
+
+  function openEscapeModal({ autoStart = true } = {}) {
     const { hud, bobbyBadge, sneakBtn, startBtn, clock, strikes, fill, runner, pct, stageLabel } = els();
     if (!hud) return;
     if (state.open) {
@@ -381,10 +488,19 @@ Bobby.escape = (function () {
     }
     if (startBtn) startBtn.textContent = "▶ 开始逃亡";
     hud.classList.remove("hidden");
-    Bobby.interaction.showSpeechBubble("12:15 下课铃响了？急嘛呀！咱再讲两分钟——（盯紧我背身，停笔预警只有一瞬间！）");
+    if (autoStart) {
+      startGame();
+    } else {
+      Bobby.interaction.showSpeechBubble("12:15 下课铃响了？急嘛呀！咱再讲两分钟——（盯紧我背身，停笔预警只有一瞬间！）");
+    }
   }
 
   function closeEscapeModal() {
+    const activePunishment = state.punishment;
+    // 先让回调失效，这样关闭受罚小游戏时不会误恢复/误结束逃亡
+    state.punishment = null;
+    state.punishmentToken = null;
+    state.suspendedAt = 0;
     clearLoops();
     clearStagePose();
     state.open = false;
@@ -396,13 +512,29 @@ Bobby.escape = (function () {
     if (hud) hud.classList.add("hidden");
     runtime.hasShownIdleSinceLastFeed = false;
     Bobby.state.scheduleIdleStateLine();
+    if (activePunishment === "complex" && Bobby.complex && typeof Bobby.complex.closeComplex === "function") {
+      Bobby.complex.closeComplex();
+    }
+    if (activePunishment === "fanpai" && Bobby.fanpai && typeof Bobby.fanpai.closeFanpai === "function") {
+      Bobby.fanpai.closeFanpai();
+    }
   }
 
   function bindEvents() {
-    const openBtn = document.getElementById("open-escape-btn");
+    const doorBtn = document.getElementById("classroom-exit-door");
     const { closeBtn, sneakBtn, startBtn } = els();
 
-    if (openBtn) openBtn.addEventListener("click", openEscapeModal);
+    if (doorBtn) {
+      doorBtn.addEventListener("click", () => {
+        if (state.open) {
+          // 正在逃亡或受罚时不重复触发；失败/通关结算后点门可直接再开一局
+          if (state.running || state.punishment) return;
+          startGame();
+          return;
+        }
+        openEscapeModal();
+      });
+    }
     if (closeBtn) closeBtn.addEventListener("click", closeEscapeModal);
     if (startBtn) startBtn.addEventListener("click", startGame);
 
@@ -425,7 +557,7 @@ Bobby.escape = (function () {
     }
 
     window.addEventListener("keydown", (e) => {
-      if (!state.open) return;
+      if (!state.open || state.punishment) return;
       if (e.key === "Escape") {
         closeEscapeModal();
         return;
@@ -437,7 +569,7 @@ Bobby.escape = (function () {
       }
     });
     window.addEventListener("keyup", (e) => {
-      if (!state.open) return;
+      if (!state.open || state.punishment) return;
       if (e.code === "Space") {
         e.preventDefault();
         setHolding(false);

@@ -262,7 +262,9 @@ Bobby.fanpai = (function () {
     godHits: 0,
     qStartAt: 0,
     rafId: null,
-    nextTimer: null
+    nextTimer: null,
+    source: "menu",       // "menu" | "escape"
+    onClose: null
   };
 
   function getStats() {
@@ -517,14 +519,16 @@ Bobby.fanpai = (function () {
     showStamp(perfect ? "🏆 零筛选通关" : `筛选 ${state.screened} 次`, perfect ? "god" : "fail");
 
     if (cards) {
+      const exitKey = state.source === "escape" ? "接受判罚" : "回教室";
+      const exitLabel = state.source === "escape" ? "🚨 收起牌子，逃亡失败" : "✕ 收起牌子，恢复数学板书";
       cards.innerHTML = `
         <button type="button" class="fanpai-card is-picked-pass" style="grid-column: span 2;" id="fanpai-again-card">
           <span class="fanpai-card-key">再来一轮</span>
           <span class="fanpai-card-label">🎴 重新抽 6 道题翻牌子</span>
         </button>
         <button type="button" class="fanpai-card" style="grid-column: span 2;" id="fanpai-exit-card">
-          <span class="fanpai-card-key">回教室</span>
-          <span class="fanpai-card-label">✕ 收起牌子，恢复数学板书</span>
+          <span class="fanpai-card-key">${exitKey}</span>
+          <span class="fanpai-card-label">${exitLabel}</span>
         </button>
       `;
       const again = document.getElementById("fanpai-again-card");
@@ -560,14 +564,15 @@ Bobby.fanpai = (function () {
     renderQuestion();
   }
 
-  function openFanpai() {
+  function openFanpai(options = {}) {
+    const opts = options || {};
     const { board, hud } = els();
     if (!board || !hud) return;
     if (state.open) {
       closeFanpai();
       return;
     }
-    Bobby.closeClassroomGame();
+    if (!opts.fromEscape) Bobby.closeClassroomGame();
     if (Bobby.singing && typeof Bobby.singing.isSingingNow === "function" && Bobby.singing.isSingingNow()) {
       Bobby.singing.stopYangtzeSong({ silent: true });
     }
@@ -584,13 +589,20 @@ Bobby.fanpai = (function () {
     if (dom.homeView) dom.homeView.classList.add("is-fanpai-mode");
 
     state.open = true;
+    state.source = opts.fromEscape ? "escape" : "menu";
+    state.onClose = typeof opts.onClose === "function" ? opts.onClose : null;
     board.classList.add("is-active");
     hud.classList.remove("hidden");
-    Bobby.interaction.showSpeechBubble("来，往黑板这儿瞅！这回牌子该翻到嘛儿了？选错方法直接被筛选！");
+    Bobby.interaction.showSpeechBubble(
+      typeof opts.message === "string" ? opts.message : "来，往黑板这儿瞅！这回牌子该翻到嘛儿了？选错方法直接被筛选！"
+    );
     startGame();
   }
 
   function closeFanpai() {
+    const onClose = state.onClose;
+    state.onClose = null;
+    state.source = "menu";
     clearTimers();
     const { board, hud } = els();
     state.open = false;
@@ -602,12 +614,11 @@ Bobby.fanpai = (function () {
     if (hud) hud.classList.add("hidden");
     runtime.hasShownIdleSinceLastFeed = false;
     Bobby.state.scheduleIdleStateLine();
+    if (typeof onClose === "function") onClose();
   }
 
   function bindEvents() {
-    const openBtn = document.getElementById("open-fanpai-btn");
     const { restartBtn, closeBtn, cards } = els();
-    if (openBtn) openBtn.addEventListener("click", openFanpai);
     if (restartBtn) restartBtn.addEventListener("click", startGame);
     if (closeBtn) closeBtn.addEventListener("click", closeFanpai);
 

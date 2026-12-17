@@ -10,6 +10,106 @@
   transition: opacity 0.2s ease, transform 0.2s ease;
 }
 
+/* 🚪 右侧后门：不再是顶栏按钮，直接点教室右边的门开始「逃拖堂」 */
+.classroom-exit-door {
+  position: absolute;
+  left: var(--escape-door-left, 87.6%);
+  top: var(--escape-door-top, 24%);
+  width: var(--escape-door-width, 10.2%);
+  height: var(--escape-door-height, 44%);
+  z-index: 5;
+  padding: 0;
+  border: 1.5px solid rgba(255, 229, 166, 0.46);
+  border-radius: 12px;
+  background: linear-gradient(180deg, rgba(255, 237, 184, 0.075), rgba(255, 237, 184, 0.02));
+  box-shadow: inset 0 0 24px rgba(255, 230, 160, 0.14), 0 0 0 1px rgba(255, 255, 255, 0.08), 0 0 18px rgba(255, 220, 130, 0.18);
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease, opacity 0.2s ease;
+  animation: exitDoorGlow 2.8s ease-in-out infinite;
+}
+
+.classroom-scene[data-scene-id="nigang-day"] .classroom-exit-door {
+  --escape-door-left: 88.7%;
+  --escape-door-top: 25.3%;
+  --escape-door-width: 6.25%;
+  --escape-door-height: 44.2%;
+}
+
+.classroom-scene[data-scene-id="nigang-night"] .classroom-exit-door {
+  --escape-door-left: 88.0%;
+  --escape-door-top: 26.8%;
+  --escape-door-width: 6.8%;
+  --escape-door-height: 55.2%;
+}
+
+.classroom-exit-door:hover,
+.classroom-exit-door:focus-visible {
+  outline: none;
+  background: rgba(255, 231, 165, 0.16);
+  border-color: rgba(255, 240, 190, 0.95);
+  box-shadow: inset 0 0 28px rgba(255, 235, 170, 0.24), 0 0 30px rgba(255, 214, 110, 0.55);
+  transform: scale(1.015);
+  animation: none;
+}
+
+.classroom-exit-door:active {
+  transform: scale(0.995);
+}
+
+.classroom-exit-door-tip {
+  position: absolute;
+  left: 50%;
+  bottom: 6%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(22, 30, 27, 0.82);
+  border: 1px solid rgba(255, 228, 160, 0.38);
+  color: #ffefc4;
+  font-size: 11.5px;
+  font-weight: 700;
+  line-height: 1.35;
+  letter-spacing: 0.2px;
+  pointer-events: none;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.28);
+}
+
+.classroom-exit-door:hover .classroom-exit-door-tip,
+.classroom-exit-door:focus-visible .classroom-exit-door-tip {
+  background: rgba(24, 33, 29, 0.94);
+  color: #fff8df;
+  border-color: rgba(255, 240, 190, 0.9);
+}
+
+.classroom-exit-door::after {
+  content: "";
+  position: absolute;
+  inset: -1.5px;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  box-shadow: 0 0 0 2px rgba(255, 235, 170, 0.55) inset;
+  transition: opacity 0.2s ease;
+}
+
+.classroom-exit-door:hover::after,
+.classroom-exit-door:focus-visible::after {
+  opacity: 1;
+}
+
+@keyframes exitDoorGlow {
+  0%, 100% { box-shadow: inset 0 0 24px rgba(255, 230, 160, 0.1), 0 0 0 1px rgba(255, 255, 255, 0.08), 0 0 14px rgba(255, 220, 130, 0.12); }
+  50% { box-shadow: inset 0 0 28px rgba(255, 230, 160, 0.18), 0 0 0 1px rgba(255, 255, 255, 0.12), 0 0 24px rgba(255, 222, 140, 0.3); }
+}
+
+/* 其它整活/游戏模式下隐身，受罚小游戏期间也不抢占操作 */
+#home-view:is(.is-complex-mode, .is-fanpai-mode, .is-chalktoss-mode) .classroom-exit-door {
+  opacity: 0;
+  pointer-events: none;
+  animation: none;
+}
+
 /* Bobby 回头扫视时，教室四周泛起红色压迫感警戒边 */
 .classroom-scene::after {
   content: "";

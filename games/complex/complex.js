@@ -50,7 +50,9 @@ Bobby.complex = (function () {
     lastIdx: -1,
     rafId: null,
     nextTimer: null,
-    fxTimer: null
+    fxTimer: null,
+    source: "menu",       // "menu" | "escape"
+    onClose: null
   };
 
   function getStats() {
@@ -254,14 +256,16 @@ Bobby.complex = (function () {
     Bobby.interaction.spawnBobbyFx("💥 BANG!", { xPct: 26, yPct: 36, variant: "warn" });
 
     if (opts) {
+      const backKey = state.source === "escape" ? "继续逃亡" : "回教室";
+      const backLabel = state.source === "escape" ? "🏃 溜回后门接着逃" : "✕ 溜回座位";
       opts.innerHTML = `
         <button type="button" class="complex-opt-btn is-correct" style="grid-column: span 2;" id="complex-retry-btn">
           <span class="complex-opt-key">不服再来</span>
           <span class="complex-opt-val">🔄 重新保命（60s）</span>
         </button>
         <button type="button" class="complex-opt-btn" style="grid-column: span 2;" id="complex-exit-btn">
-          <span class="complex-opt-key">回教室</span>
-          <span class="complex-opt-val">✕ 溜回座位</span>
+          <span class="complex-opt-key">${backKey}</span>
+          <span class="complex-opt-val">${backLabel}</span>
         </button>
       `;
       const retry = document.getElementById("complex-retry-btn");
@@ -309,14 +313,16 @@ Bobby.complex = (function () {
     Bobby.collection.record("complex_survive", `复数极限生存 60s 连对 ${state.streak} 题零失误`);
 
     if (opts) {
+      const backKey = state.source === "escape" ? "继续逃亡" : "回教室";
+      const backLabel = state.source === "escape" ? "🏃 溜回后门接着逃" : "✕ 恢复数学板书";
       opts.innerHTML = `
         <button type="button" class="complex-opt-btn is-correct" style="grid-column: span 2;" id="complex-retry-btn">
           <span class="complex-opt-key">刷新纪录</span>
           <span class="complex-opt-val">⚡ 再刷 60 秒</span>
         </button>
         <button type="button" class="complex-opt-btn" style="grid-column: span 2;" id="complex-exit-btn">
-          <span class="complex-opt-key">回教室</span>
-          <span class="complex-opt-val">✕ 恢复数学板书</span>
+          <span class="complex-opt-key">${backKey}</span>
+          <span class="complex-opt-val">${backLabel}</span>
         </button>
       `;
       const retry = document.getElementById("complex-retry-btn");
@@ -384,14 +390,15 @@ Bobby.complex = (function () {
     state.rafId = requestAnimationFrame(tick);
   }
 
-  function openComplex() {
+  function openComplex(options = {}) {
+    const opts = options || {};
     const { board, hud } = els();
     if (!board || !hud) return;
     if (state.open) {
       closeComplex();
       return;
     }
-    Bobby.closeClassroomGame();
+    if (!opts.fromEscape) Bobby.closeClassroomGame();
     if (Bobby.singing && typeof Bobby.singing.isSingingNow === "function" && Bobby.singing.isSingingNow()) {
       Bobby.singing.stopYangtzeSong({ silent: true });
     }
@@ -406,13 +413,20 @@ Bobby.complex = (function () {
     if (dom.homeView) dom.homeView.classList.add("is-complex-mode");
 
     state.open = true;
+    state.source = opts.fromEscape ? "escape" : "menu";
+    state.onClose = typeof opts.onClose === "function" ? opts.onClose : null;
     board.classList.add("is-active");
     hud.classList.remove("hidden");
-    Bobby.interaction.showSpeechBubble("来，60 秒复数送分题极限生存！要是复数题错了就枪毙——开始！");
+    Bobby.interaction.showSpeechBubble(
+      typeof opts.message === "string" ? opts.message : "来，60 秒复数送分题极限生存！要是复数题错了就枪毙——开始！"
+    );
     startGame();
   }
 
   function closeComplex() {
+    const onClose = state.onClose;
+    state.onClose = null;
+    state.source = "menu";
     clearLoops();
     clearExecFx();
     const { board, hud } = els();
@@ -425,12 +439,11 @@ Bobby.complex = (function () {
     if (hud) hud.classList.add("hidden");
     runtime.hasShownIdleSinceLastFeed = false;
     Bobby.state.scheduleIdleStateLine();
+    if (typeof onClose === "function") onClose();
   }
 
   function bindEvents() {
-    const openBtn = document.getElementById("open-complex-btn");
     const { restartBtn, closeBtn, opts } = els();
-    if (openBtn) openBtn.addEventListener("click", openComplex);
     if (restartBtn) restartBtn.addEventListener("click", startGame);
     if (closeBtn) closeBtn.addEventListener("click", closeComplex);
 

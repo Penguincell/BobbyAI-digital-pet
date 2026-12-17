@@ -31,10 +31,19 @@ Bobby.mobile = (function () {
     document.getElementById("sheet-title").textContent = "小游戏";
     content.replaceChildren();
     content.className = "mobile-game-list";
-    for (const id of ["fanpai", "complex", "chalktoss", "escape", "mahjong", "redpacket"]) {
+    for (const id of ["chalktoss", "mahjong", "redpacket"]) {
       const entry = document.getElementById("open-" + id + "-btn");
       addGame(id, entry.textContent.trim().replace(/\s+/g, " "));
     }
+    // 窄屏教室场景里右后门不在可视范围，保留一个入口直达「逃拖堂」
+    const escapeButton = document.createElement("button");
+    escapeButton.textContent = "🚪 逃拖堂";
+    escapeButton.onclick = () => {
+      sheet.close();
+      dom.homeView.scrollTop = 0;
+      Bobby.escape.openEscapeModal();
+    };
+    content.append(escapeButton);
     addGame("w2048", "🧩 《伟伟道来》2048");
     sheet.showModal();
     sheet.scrollTop = 0;
