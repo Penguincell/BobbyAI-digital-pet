@@ -231,7 +231,8 @@ window.BobbyConfig = {
     "assets/photos/emoji_3.jpg",
     "assets/photos/emoji_4.jpg",
     "assets/photos/emoji_6.jpg",
-    "assets/photos/emoji_7.jpg"
+    "assets/photos/emoji_7.jpg",
+    "assets/photos/emoji_8.png"
   ],
 
   PET_CLICK_LINES: [
@@ -368,7 +369,7 @@ window.BobbyConfig = {
       icon: "💻",
       title: "换桌面丑照",
       tag: "整蛊",
-      desc: "连放 7 张丑照，放映完有惊喜",
+      desc: "连放 8 张丑照，放映完有惊喜",
       run() {
         return {
           text: "……这啥呀？不是，你们从哪儿找的图呀~ 这又是谁拍的啊？！赶紧给我换回去，不然今晚全班多加一套导数压轴卷！",

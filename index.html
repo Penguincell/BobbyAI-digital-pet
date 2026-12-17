@@ -51,6 +51,7 @@
   <link rel="stylesheet" href="css/mobile.css" />
   <link rel="stylesheet" href="css/collection.css" />
   <link rel="stylesheet" href="css/moments.css" />
+  <link rel="stylesheet" href="css/clock.css" />
 </head>
 <body>
   <!-- =========================================================
@@ -125,7 +126,7 @@
       <div class="classroom-vignette" aria-hidden="true"></div>
 
       <!-- 黑板上方实时 LED 电子钟 -->
-      <button id="classroom-led-clock" class="classroom-led-clock" type="button" title="教室实时电子钟（点一下看看 Bobby 拖不拖堂）">
+      <button id="classroom-led-clock" class="classroom-led-clock" type="button" title="教室电子钟（点一下看看 Bobby 拖不拖堂）">
         <span id="clock-hh">16</span><span class="clock-colon">:</span><span id="clock-mm">25</span>
       </button>
 
@@ -183,6 +184,12 @@
         </div>
         <img src="assets/scene/birthday-board.png" alt="祝 Bobby 生日快乐黑板报" draggable="false" />
       </div>
+
+      <button type="button" id="clock-edit" title="调整教室时间" aria-label="调整教室时间" aria-haspopup="dialog">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/>
+        </svg>
+      </button>
 
       <button id="chalk-incident" hidden type="button" aria-label="指着粉笔碎片问 Bobby">
         <svg viewBox="0 0 200 120" aria-hidden="true">
@@ -262,6 +269,7 @@
         <!-- 紧贴 Bobby 头顶上方的精装对话气泡（下指小尾巴，绝不遮挡左侧动态黑板） -->
         <div id="bobby-speech-bubble" class="speech-bubble" role="status" aria-live="polite">
           <div id="bobby-speech-text" class="speech-text"></div>
+          <button id="clock-birthday" type="button" hidden>🎂 庆祝生日</button>
           <div class="speech-tail"></div>
         </div>
 
@@ -989,6 +997,23 @@
     </div>
   </div>
 
+  <dialog id="clock-dialog" aria-labelledby="clock-title">
+    <form id="clock-form">
+      <header><h2 id="clock-title">教室时间</h2><button id="clock-close" type="button" aria-label="关闭">×</button></header>
+      <label for="clock-value">调整电子钟</label>
+      <input id="clock-value" type="time" required />
+      <fieldset>
+        <legend>走时速度</legend>
+        <label><input type="radio" name="speed" value="1" checked />正常</label>
+        <label><input type="radio" name="speed" value="10" />10 倍</label>
+        <label><input type="radio" name="speed" value="60" />60 倍</label>
+      </fieldset>
+      <p class="clock-hint">多调调试试——说不定藏了彩蛋？</p>
+      <p>只改变教室和班牌的时间。刷新页面后恢复现实时间。</p>
+      <footer><button type="button" id="clock-reset">恢复现实时间</button><button type="submit">确定</button></footer>
+    </form>
+  </dialog>
+
   <dialog id="collection" aria-labelledby="collection-title">
     <header>
       <div>
@@ -1038,6 +1063,7 @@
   <script src="js/chat/chat.js"></script>
   <script src="js/bobby/collection.js"></script>
   <script src="js/mobile.js"></script>
+  <script src="js/classroom/clock.js"></script>
   <script src="js/classroom/moments.js"></script>
   <script src="js/main.js"></script>
 </body>

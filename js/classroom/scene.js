@@ -5,8 +5,7 @@ Bobby.scene = (function () {
   const { dom, runtime } = Bobby;
 
   function resolveSceneByTime() {
-    const now = new Date();
-    const hour = now.getHours();
+    const hour = Bobby.clock.now().getHours();
     if (hour >= 18 || hour < 6) return "nigang-night";
     return "nigang-day";
   }
@@ -73,13 +72,12 @@ Bobby.scene = (function () {
     if (dom.soundToggleBtn) dom.soundToggleBtn.classList.toggle("sound-btn--muted", !on);
   }
 
-  function updateLedClock() {
-    const now = new Date();
-    const hh = String(now.getHours()).padStart(2, "0");
-    const mm = String(now.getMinutes()).padStart(2, "0");
+  function updateLedClock(force = false) {
+    const now = Bobby.clock.now();
+    const [hh, mm] = Bobby.clock.format(now).split(":");
     if (dom.clockHh) dom.clockHh.textContent = hh;
     if (dom.clockMm) dom.clockMm.textContent = mm;
-    Bobby.moments.updateLunch(now, hh + ":" + mm);
+    Bobby.moments.updateTime(now, hh + ":" + mm, force);
     if (Storage.getScenePreference() === "auto" &&
         dom.classroomScene.dataset.sceneId !== resolveSceneByTime()) {
       applyScene("auto");
@@ -89,18 +87,8 @@ Bobby.scene = (function () {
   function handleClockClick() {
     if (runtime.isFeeding) return;
     Sound.clock();
-    const now = new Date();
-    const h = now.getHours();
-    let line = Bobby.moments.lunchLine(now);
-    if (line) {
-      line = Bobby.moments.remind(now, line);
-    } else if (h >= 22 || h < 5) {
-      line = `都 ${String(h).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")} 了还熬夜刷题呢？别学我昨晚打麻将两点才睡，早点歇着儿吧！`;
-    } else if (h >= 6 && h < 9) {
-      line = "学校排课真不好，别的理重都是下午数学课，就我们是第一节课，都困死了~ 赶紧醒醒神！";
-    } else {
-      line = `瞅啥表呢，现在才 ${String(h).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}！没到下课点儿，接着听我讲！`;
-    }
+    const now = Bobby.clock.now();
+    const line = Bobby.moments.clockReply(now);
     Bobby.interaction.showSpeechBubble(line);
     Bobby.interaction.triggerBobbyAnim("bobby-nod");
     runtime.hasShownIdleSinceLastFeed = false;

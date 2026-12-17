@@ -352,6 +352,24 @@
   filter: saturate(1.22) drop-shadow(0 0 14px rgba(235, 140, 88, 0.5));
 }
 
+/* 10:13 的腮红和立绘同步摇摆，避免晃到眼镜上。 */
+.bobby-birthday-blush:has(.bobby-portrait[src$="bobby-figure.png"])::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  transform-origin: bottom center;
+  background:
+    radial-gradient(ellipse 5.5% 2.9% at 44.5% 23.5%, #fa3659b8, transparent),
+    radial-gradient(ellipse 6% 3.1% at 59.5% 22.8%, #fa3659b8, transparent);
+  animation: bobbySquirm 0.48s ease-in-out 5, birthdayBlush 6s ease-in-out both;
+}
+
+@keyframes birthdayBlush {
+  0%, 100% { opacity: 0; }
+  13%, 78% { opacity: 1; }
+}
+
 .bobby-character.bobby-fx-shocked .bobby-portrait {
   animation: bobbyShockFreeze 2.2s ease-in-out 1;
   filter: grayscale(0.88) contrast(1.22) drop-shadow(0 0 12px rgba(72, 132, 198, 0.55));

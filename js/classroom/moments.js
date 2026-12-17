@@ -13,7 +13,7 @@ Bobby.moments = (function () {
   let previousLine;
   let lastClick = 0;
   let reminders = 0;
-  let nextChalk = 0;
+  const birthday = document.getElementById("clock-birthday");
   let crushTimer, hideTimer, secondStep, thirdStep;
 
   function lunchLine(now) {
@@ -25,8 +25,9 @@ Bobby.moments = (function () {
   function remind(now, line) {
     const min = now.getMinutes();
     if (min < 15 || min >= 40) return line;
-    reminders = now.getTime() - lastClick < 30000 ? reminders + 1 : 1;
-    lastClick = now.getTime();
+    const clickedAt = Date.now();
+    reminders = clickedAt - lastClick < 30000 ? reminders + 1 : 1;
+    lastClick = clickedAt;
     if (reminders === 1) return line;
     if (reminders === 2) return "你再看，那个钟也不能替你把这道题做出来。";
     if (reminders === 3) {
@@ -38,19 +39,38 @@ Bobby.moments = (function () {
 
   function free() {
     return !document.hidden && runtime.currentView === "home" && !runtime.isFeeding &&
-      !Bobby.singing.isSingingNow() && !document.querySelector("dialog[open], .modal-backdrop:not(.hidden)");
+      !Bobby.singing.isSingingNow() && !document.querySelector("dialog[open], .modal-backdrop:not(.hidden), .w2048-backdrop:not(.hidden), #home-view[class*='mode']");
   }
 
-  function updateLunch(now, time) {
-    const line = lunchLine(now);
+  function timeLine(now) {
+    const hour = now.getHours();
+    const minute = now.getMinutes();
+    if (hour >= 2 && hour < 6) return "还没睡？我昨儿打麻将两点散的场，你做题比我打麻将还上头？赶紧睡觉去！";
+    if (Bobby.clock.isBirthday(now)) return "十点十三……你们怎么都盯着钟看？课代表，你手里藏的嘛呀？";
+    if (hour === 13 && minute === 14) return "一三一四？谁又把我的征婚牌摆天文馆门口了？先把你跟数学的关系处明白！";
+    return lunchLine(now);
+  }
+
+  function clockReply(now) {
+    const lunch = lunchLine(now);
+    if (lunch) return remind(now, lunch);
+    return timeLine(now) || `瞅啥表呢，现在才 ${Bobby.clock.format(now)}！没到下课点儿，接着听我讲！`;
+  }
+
+  function updateTime(now, time, force) {
+    const line = timeLine(now);
+    if (force) reminders = 0;
+    if (force || previousLine !== line) birthday.hidden = !Bobby.clock.isBirthday(now);
     const min = now.getMinutes();
     dom.cbLiveTime.textContent = time;
-    document.getElementById("cb-overtime").textContent = !line || min < 15 ? "12:15 拖堂预警"
+    document.getElementById("cb-overtime").textContent = !lunchLine(now) || min < 15 ? "12:15 拖堂预警"
       : min >= 40 ? "终于下课了" : min === 15 ? "下课铃响了" : "已拖堂 " + (min - 15) + " 分钟";
-    if (previousLine !== undefined && line && previousLine !== line && free()) {
+    // 彩蛋结束时只替换它自己的台词，不打断玩家刚触发的互动。
+    const changed = previousLine !== undefined && previousLine !== line;
+    if ((force || (changed && (line || dom.speechText.textContent === previousLine))) && free()) {
       clearTimeout(runtime.idleTimer);
-      if (min === 15) BobbySound.feed();
-      Bobby.interaction.showSpeechBubble(line);
+      if (time === "12:15") BobbySound.feed();
+      Bobby.interaction.showSpeechBubble(line || Bobby.state.pickStateLine(BobbyStorage.getState()));
     }
     previousLine = line;
   }
@@ -106,15 +126,11 @@ Bobby.moments = (function () {
     }, 1700);
   }
 
-  function planChalk() {
-    nextChalk = Date.now() + 45000 + Math.random() * 75000;
-  }
-
-  function tick() {
-    Bobby.scene.updateLedClock();
-  }
-
   function init() {
+    birthday.onclick = () => {
+      const act = BobbyConfig.INTERACT_EVENTS.find(item => item.id === "canteen_birthday");
+      Bobby.pranks.handlePrankClick(act);
+    };
     chalk.onclick = () => {
       chalk.hidden = true;
       if (!free()) return;
@@ -124,8 +140,7 @@ Bobby.moments = (function () {
         : "不是，你看我干嘛？你看见我踩了吗？");
       Bobby.interaction.triggerBobbyAnim("bobby-shake");
     };
-    tick();
-    runtime.clockTimer = setInterval(tick, 15000);
+    Bobby.clock.init();
   }
-  return { init, updateLunch, lunchLine, remind, dropChalk };
+  return { init, updateTime, timeLine, clockReply, dropChalk };
 })();

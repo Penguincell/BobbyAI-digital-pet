@@ -121,7 +121,7 @@ Bobby.blackboard = (function () {
     return true;
   }
 
-  // 换桌面丑照：点卡片后把 7 张丑照洗牌，按随机、不重复的顺序逐张放映
+  // 换桌面丑照：点卡片后把图库中的照片洗牌，按随机、不重复的顺序逐张放映
   function startWallpaperSlideshow() {
     const board = dom.birthdayBoardOverlay;
     if (!board) return;
@@ -170,7 +170,7 @@ Bobby.blackboard = (function () {
     wallpaperMorphTimers.push(timerId);
   }
 
-  // 7 张都放映完后：Bobby → 白光 → 奶龙形状 → 彩色奶龙动图 → 白光 → Bobby
+  // 照片全部放映完后：Bobby → 白光 → 奶龙形状 → 彩色奶龙动图 → 白光 → Bobby
   function beginWallpaperMorph() {
     if (wallpaperMorphRunning || !wallpaperOrder.length) return;
     clearTimeout(wallpaperAutoTimer);
@@ -483,7 +483,7 @@ Bobby.blackboard = (function () {
           // 变身动画进行中不响应黑板点击，避免打断白光/奶龙变身
           if (dom.classroomScene && dom.classroomScene.dataset.bobbyMorph) return;
           if (wallpaperIndex >= wallpaperOrder.length - 1) {
-            // 7 张都已放映：点击黑板立刻开始变身（不点也会在片刻后自动开始）
+            // 照片全部已放映：点击黑板立刻开始变身（不点也会在片刻后自动开始）
             beginWallpaperMorph();
           } else {
             clearTimeout(wallpaperAutoTimer);

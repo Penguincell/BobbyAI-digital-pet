@@ -4,20 +4,20 @@ Bobby.w2048 = (function () {
 
   const STATS_KEY = "bobby_w2048_stats_v1";
 
-  // 2 -> 第1册, 4 -> 第2册 ... 2048 -> 第11册（每档高对比专属书脊配色，0.1 秒一眼区分）
+  // 2 -> 第1册, 4 -> 第2册 ... 2048 -> 第11册，每册一个对应章节的线稿
   const BOOK_MAP = {
-    2:    { vol: "第1册", bg: "#f9ece9", fg: "#8f2c22", bd: "#e5bdb6", img: "assets/books/book-01.jpg", line: "第 1 册预备知识，高中数学地基打牢咯！" },
-    4:    { vol: "第2册", bg: "#fbeed9", fg: "#9a4b14", bd: "#ecc894", img: "assets/books/book-02.jpg", line: "合成第 2 册导数！别一上来就只会洛必达！" },
-    8:    { vol: "第3册", bg: "#fcf4cc", fg: "#805a08", bd: "#e9d46e", img: "assets/books/book-03.jpg", line: "第 3 册三角向量解锁，辅助角公式别忘咯！" },
-    16:   { vol: "第4册", bg: "#e2f5e6", fg: "#1b6b3a", bd: "#9cd9ad", img: "assets/books/book-04.jpg", line: "第 4 册数列不等式！裂项相消两秒收工！" },
-    32:   { vol: "第5册", bg: "#2e7d5e", fg: "#ffffff", bd: "#1f5c44", img: "assets/books/book-05.jpg", line: "第 5 册圆锥曲线！这册不齐次化你就被筛选了！" },
-    64:   { vol: "第6册", bg: "#286e9e", fg: "#ffffff", bd: "#1b5075", img: "assets/books/book-06.jpg", line: "第 6 册概率统计！记住：久赌必输，期望值为负！" },
-    128:  { vol: "第7册", bg: "#76389c", fg: "#ffffff", bd: "#582478", img: "assets/books/book-07.jpg", line: "第 7 册立体几何！亲编正册全齐活了，算你有点悟性！" },
-    256:  { vol: "第8册", bg: "#c94c7a", fg: "#ffffff", bd: "#9e335b", img: "assets/books/book-08.jpg", line: "不儿，第 8 册你们学生恶搞加进去的也合成了？！" },
-    512:  { vol: "第9册", bg: "#1c5d6b", fg: "#ffffff", bd: "#12424d", img: "assets/books/book-09.jpg", line: "第 9 册大学线性代数！降阶公式得全文背诵啊！" },
-    1024: { vol: "第10册", bg: "#8c4327", fg: "#ffffff", bd: "#662d17", img: "assets/books/book-10.jpg", line: "第 10 册微积分上！泰勒展开精度压制安排上了！" },
-    2048: { vol: "第11册", bg: "#3a2e85", fg: "#ffe799", bd: "#251c5c", img: "assets/books/book-11.jpg", line: "🎉 2048 终极合成《伟伟道来》第 11 册！行，这回算你把 Bobby 筛选了！" },
-    4096: { vol: "唯我独尊", bg: "#b83b2b", fg: "#fffef6", bd: "#d4962a", img: null, line: "🔥 天上天下，唯我独尊！4096 封神，深中数学组直接给你颁免修证！" }
+    2:    { vol: "第1册", color: "#a91e32", art: "M2 25H40M19 2V34M3 4Q19 46 35 4", line: "第 1 册预备知识，高中数学地基打牢咯！" },
+    4:    { vol: "第2册", color: "#dc5a0a", art: "M2 32Q27 32 36 2M4 36L39 9M22 20a1.7 1.7 0 1 0 3.4 0a1.7 1.7 0 1 0 -3.4 0", line: "合成第 2 册导数！别一上来就只会洛必达！" },
+    8:    { vol: "第3册", color: "#efad00", art: "M1 18H41M5 2V34M2 18C8 -4 16 -4 21 18S34 40 40 18", line: "第 3 册三角向量解锁，辅助角公式别忘咯！" },
+    16:   { vol: "第4册", color: "#28921c", art: "M2 29H40M7 33V2M7 29L32 7V29M26 7H32V13", line: "第 4 册数列与复数！裂项相消两秒收工！" },
+    32:   { vol: "第5册", color: "#167964", art: "M4 11H26V33H4ZM4 11L14 2H36V24L26 33M26 11L36 2M14 2V24H36M4 33L14 24", line: "第 5 册立体几何！辅助线画哪儿，先想明白。" },
+    64:   { vol: "第6册", color: "#186db0", art: "M1 18H41M21 1V35M3 18A18 12 0 1 0 39 18A18 12 0 1 0 3 18M9 16V20M33 16V20", line: "第 6 册解析几何！椭圆的焦点找着了吗？" },
+    128:  { vol: "第7册", color: "#8924b7", art: "M1 31H41M1 28C13 28 13 4 21 4S29 28 41 28M21 6V31M14 15V31M28 15V31", line: "第 7 册概率统计！亲编正册全齐活了，算你有点悟性！" },
+    256:  { vol: "第8册", color: "#cf427d", art: "M1 30H40M10 35V2M10 30L30 7M23 7H30V14M10 30L34 19M28 18L34 19L31 25", line: "不儿，第 8 册你们学生恶搞加进去的也合成了？！" },
+    512:  { vol: "第9册", color: "#155e76", art: "M1 28H40M7 34V2M2 26Q14 -13 39 29M13 9V28M19 9V28M25 13V28M31 19V28", line: "第 9 册微积分！分部积分，谁来给我背一下？" },
+    1024: { vol: "第10册", color: "#9b452e", art: "M12 8L2 18L12 28M30 8L40 18L30 28M26 3L16 33", line: "第 10 册程序设计！循环写完了，能停下来吗？" },
+    2048: { vol: "第11册", color: "#49378d", art: "M1 10H10M1 26H10M10 4H21A14 14 0 0 1 21 32H10ZM35 18H41", line: "🎉 2048 终极合成《伟伟道来》第 11 册！行，这回算你把 Bobby 筛选了！" },
+    4096: { vol: "唯我独尊", color: "#192d3e", art: "M5 25L1 7L12 16L21 3L30 16L41 7L37 25ZM6 31H36", line: "🔥 天上天下，唯我独尊！4096 封神，深中数学组直接给你颁免修证！" }
   };
 
   const state = {
@@ -102,6 +102,28 @@ Bobby.w2048 = (function () {
     return false;
   }
 
+  // 方形书封共用版式，数字保持在同一条视觉中线上。
+  function tileCover(value) {
+    const book = BOOK_MAP[value] || BOOK_MAP[4096];
+    const ultimate = value >= 4096;
+    const accent = ultimate ? "#f9d78d" : book.color;
+    const size = [0, 62, 59, 51, 42, 34, 28][String(value).length];
+    const text = value === 8 || ultimate ? "#241e1c" : "#fff";
+    return `
+      <svg class="w2048-tile" viewBox="0 0 120 120" role="img" aria-label="${value} · ${book.vol}">
+        <rect width="120" height="120" fill="${ultimate ? book.color : '#fffefa'}"/>
+        <g font-weight="900" letter-spacing="-1">
+          <text x="8" y="21" font-size="17.5" fill="${accent}">BOBBY</text>
+          <text x="8" y="35" font-size="15" fill="${ultimate ? '#fff' : '#191918'}">MATH</text>
+        </g>
+        <path transform="translate(80 9) scale(.76)" d="${book.art}" stroke="${accent}" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="98" cy="78" r="36" fill="${accent}" opacity=".16"/>
+        <path d="M0 59 Q62 21 120 64V120H0Z" fill="${accent}"/>
+        <text x="59.2" y="${73 + size * .35}" font-size="${size}" text-anchor="middle" font-weight="900" letter-spacing="-1.6" fill="${text}">${value}</text>
+        <text x="60" y="113" text-anchor="middle" fill="${text}" font-size="12" font-weight="bold">${book.vol}</text>
+      </svg>`;
+  }
+
   function render() {
     const { grid, score, best } = els();
     const stats = getStats();
@@ -116,24 +138,7 @@ Bobby.w2048 = (function () {
         const cell = document.createElement("div");
         cell.className = "w2048-cell";
         if (val > 0) {
-          const meta = BOOK_MAP[val] || { vol: `${val}`, bg: "#2e4038", fg: "#ffffff", bd: "#1e2c26", img: null };
-          if (meta.img) {
-            const lgClass = val >= 1024 ? " w2048-tile--lg" : "";
-            cell.innerHTML = `
-              <div class="w2048-tile${lgClass}" style="--tile-bg:${meta.bg};--tile-fg:${meta.fg};--tile-border:${meta.bd};">
-                <img class="w2048-tile-mini" src="${meta.img}" alt="" draggable="false" />
-                <div class="w2048-tile-num">${val}</div>
-                <div class="w2048-tile-vol">${meta.vol}</div>
-              </div>
-            `;
-          } else {
-            cell.innerHTML = `
-              <div class="w2048-tile w2048-tile--ultimate">
-                <div>天上天下<br/>唯我独尊</div>
-                <span style="font-size:11px;opacity:0.9;">${val}</span>
-              </div>
-            `;
-          }
+          cell.innerHTML = tileCover(val);
         }
         grid.appendChild(cell);
       }

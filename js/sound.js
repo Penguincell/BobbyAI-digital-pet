@@ -48,6 +48,12 @@ window.BobbySound = (function () {
     combo() {
       playTone({ freq: 240, endFreq: 165, duration: 0.11, type: "sawtooth", gain: 0.032 });
     },
+    birthday() {
+      const beats = [0, .24, .34, .68, 1.02, 1.36, 2.04, 2.28, 2.38, 2.72, 3.06, 3.40];
+      [392, 392, 440, 392, 523, 494, 392, 392, 440, 392, 587, 523].forEach((freq, i) => {
+        playTone({ freq, endFreq: freq, duration: (beats[i + 1] ?? 4.1) - beats[i], delay: beats[i], gain: .045 });
+      });
+    },
     feed() {
       playTone({ freq: 523, endFreq: 587, duration: 0.08, type: "sine", gain: 0.045, delay: 0 });
       playTone({ freq: 659, endFreq: 784, duration: 0.11, type: "sine", gain: 0.045, delay: 0.07 });
