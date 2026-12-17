@@ -4,7 +4,23 @@ Bobby.blackboard = (function () {
   const Storage = window.BobbyStorage;
   const { dom, runtime } = Bobby;
   let babyLaughAudio = null;
-  let wallpaperPhotoIdx = 0;
+  const WALLPAPER_LAST_HOLD_MS = 1600;
+  const WALLPAPER_ALIVE_REVEAL_MS = 300;
+  const WALLPAPER_MORPH_SEQUENCE = ["beam", "shape", "alive", "fade", "beam-back", "bobby-back"];
+  const WALLPAPER_MORPH_DURATIONS = {
+    beam: 700,
+    shape: 240,
+    alive: 4600,
+    fade: 240,
+    "beam-back": 240,
+    "bobby-back": 430
+  };
+  let wallpaperOrder = [];
+  let wallpaperIndex = -1;
+  let wallpaperAutoTimer = null;
+  let wallpaperMorphTimers = [];
+  let wallpaperMorphRunning = false;
+  let wallpaperAssetsPreloaded = false;
 
   function getRickrollVideo() {
     return document.getElementById("rickroll-video");
@@ -22,6 +38,7 @@ Bobby.blackboard = (function () {
       babyLaughAudio.pause();
       babyLaughAudio.currentTime = 0;
     }
+    cancelWallpaperMorph();
   }
 
   function playBabyLaughAudio() {
@@ -38,12 +55,152 @@ Bobby.blackboard = (function () {
     babyLaughAudio.play().catch(() => {});
   }
 
+  function cancelWallpaperMorph() {
+    wallpaperMorphTimers.forEach((id) => clearTimeout(id));
+    wallpaperMorphTimers = [];
+    clearTimeout(wallpaperAutoTimer);
+    wallpaperAutoTimer = null;
+    wallpaperMorphRunning = false;
+    if (dom.classroomScene) dom.classroomScene.removeAttribute("data-bobby-morph");
+  }
+
+  function shuffleWallpaperPhotos(list) {
+    const arr = (list || []).slice();
+    for (let i = arr.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+    return arr;
+  }
+
+  function preloadWallpaperMorphAssets() {
+    if (wallpaperAssetsPreloaded) return;
+    wallpaperAssetsPreloaded = true;
+    [
+      "assets/figure/naiwa_bobby.gif",
+      "assets/figure/naiwa_bobby_light.png"
+    ].forEach((src) => {
+      const img = new Image();
+      img.src = src;
+    });
+  }
+
+  function renderWallpaperPhoto() {
+    const board = dom.birthdayBoardOverlay;
+    if (!board) return;
+    const wallpaperEl = board.querySelector(".ls-wallpaper");
+    const photo = wallpaperOrder[wallpaperIndex];
+    if (!wallpaperEl || !photo) return;
+    const total = wallpaperOrder.length;
+    const isLast = wallpaperIndex >= total - 1;
+    const photoUrl = new URL(photo, document.baseURI).href;
+    wallpaperEl.style.setProperty("--wallpaper-photo", `url("${photoUrl}")`);
+    wallpaperEl.dataset.progress = `${wallpaperIndex + 1} / ${total}`;
+    wallpaperEl.dataset.tip = isLast ? "放映完毕 · 即将变身" : "点击黑板 · 下一张";
+    wallpaperEl.classList.remove("is-switching");
+    void wallpaperEl.offsetWidth;
+    wallpaperEl.classList.add("is-switching");
+    board.title = isLast
+      ? `换桌面丑照（${total}/${total}）· 放映完毕，即将变身`
+      : `换桌面丑照（${wallpaperIndex + 1}/${total}）· 点击黑板看下一张`;
+    board.setAttribute("aria-label", board.title);
+  }
+
+  function showNextWallpaperPhoto() {
+    if (wallpaperIndex >= wallpaperOrder.length - 1) return false;
+    wallpaperIndex += 1;
+    renderWallpaperPhoto();
+    if (wallpaperIndex >= wallpaperOrder.length - 1) {
+      // 最后一张展示片刻后自动进入变身；期间点击黑板也可立刻开始
+      clearTimeout(wallpaperAutoTimer);
+      wallpaperAutoTimer = setTimeout(() => {
+        wallpaperAutoTimer = null;
+        beginWallpaperMorph();
+      }, WALLPAPER_LAST_HOLD_MS);
+    }
+    return true;
+  }
+
+  // 换桌面丑照：点卡片后把 7 张丑照洗牌，按随机、不重复的顺序逐张放映
+  function startWallpaperSlideshow() {
+    const board = dom.birthdayBoardOverlay;
+    if (!board) return;
+    if (Bobby.singing && typeof Bobby.singing.isSingingNow === "function" && Bobby.singing.isSingingNow()) {
+      Bobby.singing.stopYangtzeSong({ silent: true });
+    }
+    stopBoardMedia();
+    clearTimeout(runtime.birthdayBoardTimer);
+    runtime.birthdayBoardTimer = null;
+    preloadWallpaperMorphAssets();
+    board.classList.remove("is-classin", "is-classout-menu", "is-rickroll", "is-yangtze");
+    board.classList.add("is-wallpaper", "is-active");
+    board.tabIndex = 0;
+    if (dom.classroomScene) dom.classroomScene.classList.add("is-birthday-board");
+    wallpaperOrder = shuffleWallpaperPhotos(Config.WALLPAPER_PHOTOS || []);
+    wallpaperIndex = -1;
+    if (!wallpaperOrder.length) {
+      board.title = "换桌面丑照：没有可放映的照片";
+      return;
+    }
+    showNextWallpaperPhoto();
+  }
+
+  function runWallpaperMorphStage(stageIdx) {
+    if (!wallpaperMorphRunning) return;
+    const scene = dom.classroomScene;
+    const stage = WALLPAPER_MORPH_SEQUENCE[stageIdx];
+    if (!scene || !stage) {
+      finishWallpaperMorph();
+      return;
+    }
+    scene.dataset.bobbyMorph = stage;
+    if (stage === "alive") {
+      // 先让白光快速凝成完整彩色奶龙，变完之后再开始奶龙大笑
+      const laughTimer = setTimeout(() => {
+        wallpaperMorphTimers = wallpaperMorphTimers.filter((id) => id !== laughTimer);
+        if (wallpaperMorphRunning) playBabyLaughAudio();
+      }, WALLPAPER_ALIVE_REVEAL_MS);
+      wallpaperMorphTimers.push(laughTimer);
+    }
+    const ms = WALLPAPER_MORPH_DURATIONS[stage] || 0;
+    const timerId = setTimeout(() => {
+      wallpaperMorphTimers = wallpaperMorphTimers.filter((id) => id !== timerId);
+      runWallpaperMorphStage(stageIdx + 1);
+    }, ms);
+    wallpaperMorphTimers.push(timerId);
+  }
+
+  // 7 张都放映完后：Bobby → 白光 → 奶龙形状 → 彩色奶龙动图 → 白光 → Bobby
+  function beginWallpaperMorph() {
+    if (wallpaperMorphRunning || !wallpaperOrder.length) return;
+    clearTimeout(wallpaperAutoTimer);
+    wallpaperAutoTimer = null;
+    wallpaperMorphRunning = true;
+    clearTimeout(runtime.idleTimer);
+    runtime.idleTimer = null;
+    if (Bobby.pranks && typeof Bobby.pranks.clearBobbyTransform === "function") {
+      Bobby.pranks.clearBobbyTransform();
+    }
+    runWallpaperMorphStage(0);
+  }
+
+  function finishWallpaperMorph() {
+    wallpaperMorphTimers = [];
+    wallpaperMorphRunning = false;
+    hideBirthdayBoard();
+    wallpaperOrder = [];
+    wallpaperIndex = -1;
+    Bobby.interaction.showSpeechBubble("呼——总算变回来了！刚才那束白光……你们什么都没看见，听见没有？", { isHappy: true });
+    runtime.hasShownIdleSinceLastFeed = false;
+    Bobby.state.scheduleIdleStateLine();
+  }
+
   function hideBirthdayBoard() {
     clearTimeout(runtime.birthdayBoardTimer);
     runtime.birthdayBoardTimer = null;
     stopBoardMedia();
     if (dom.birthdayBoardOverlay) {
-      dom.birthdayBoardOverlay.classList.remove("is-active", "is-wallpaper", "is-laughing", "is-classin", "is-classout-menu", "is-rickroll", "is-yangtze");
+      dom.birthdayBoardOverlay.classList.remove("is-active", "is-wallpaper", "is-classin", "is-classout-menu", "is-rickroll", "is-yangtze");
       dom.birthdayBoardOverlay.tabIndex = -1;
     }
     if (dom.classroomScene) {
@@ -52,34 +209,26 @@ Bobby.blackboard = (function () {
   }
 
   function showBoard(wallpaper = false) {
+    if (wallpaper) {
+      startWallpaperSlideshow();
+      return;
+    }
     const board = dom.birthdayBoardOverlay;
     if (!board) return;
     if (Bobby.singing && typeof Bobby.singing.isSingingNow === "function" && Bobby.singing.isSingingNow()) {
       Bobby.singing.stopYangtzeSong({ silent: true });
     }
     stopBoardMedia();
-    board.classList.remove("is-laughing", "is-classin", "is-classout-menu", "is-rickroll", "is-yangtze");
+    board.classList.remove("is-wallpaper", "is-classin", "is-classout-menu", "is-rickroll", "is-yangtze");
     board.tabIndex = 0;
-    board.classList.toggle("is-wallpaper", wallpaper);
-    if (wallpaper) {
-      const photos = Config.WALLPAPER_PHOTOS || [];
-      const photo = photos[wallpaperPhotoIdx % photos.length];
-      wallpaperPhotoIdx = (wallpaperPhotoIdx + 1) % Math.max(photos.length, 1);
-      const wallpaperEl = board.querySelector(".ls-wallpaper");
-      if (photo && wallpaperEl) {
-        // 自定义属性里的相对 URL 会按样式表所在目录解析，这里直接写入绝对地址
-        const photoUrl = new URL(photo, document.baseURI).href;
-        wallpaperEl.style.setProperty("--wallpaper-photo", `url("${photoUrl}")`);
-      }
-    }
-    board.title = wallpaper ? "点一下照片试试" : "点击恢复数学板书";
+    board.title = "点击恢复数学板书";
     board.setAttribute("aria-label", board.title);
     clearTimeout(runtime.birthdayBoardTimer);
     board.classList.add("is-active");
     if (dom.classroomScene) {
       dom.classroomScene.classList.add("is-birthday-board");
     }
-    runtime.birthdayBoardTimer = setTimeout(hideBirthdayBoard, wallpaper ? 12000 : 15000);
+    runtime.birthdayBoardTimer = setTimeout(hideBirthdayBoard, 15000);
   }
 
   function showYangtzeBoard() {
@@ -88,7 +237,7 @@ Bobby.blackboard = (function () {
     stopBoardMedia();
     clearTimeout(runtime.birthdayBoardTimer);
     runtime.birthdayBoardTimer = null;
-    board.classList.remove("is-wallpaper", "is-laughing", "is-classin", "is-classout-menu", "is-rickroll", "is-yangtze");
+    board.classList.remove("is-wallpaper", "is-classin", "is-classout-menu", "is-rickroll", "is-yangtze");
     board.tabIndex = 0;
     board.classList.add("is-yangtze", "is-active");
     board.title = "点击停止播放《长江之歌》视频，恢复数学板书";
@@ -114,7 +263,7 @@ Bobby.blackboard = (function () {
     stopBoardMedia();
     clearTimeout(runtime.birthdayBoardTimer);
     runtime.birthdayBoardTimer = null;
-    board.classList.remove("is-wallpaper", "is-laughing", "is-classin", "is-rickroll", "is-yangtze");
+    board.classList.remove("is-wallpaper", "is-classin", "is-rickroll", "is-yangtze");
     board.classList.add("is-classout-menu", "is-active");
     board.tabIndex = -1;
     board.title = "偷装 ClassOut：点击图标启动";
@@ -132,7 +281,7 @@ Bobby.blackboard = (function () {
     stopBoardMedia();
     clearTimeout(runtime.birthdayBoardTimer);
     runtime.birthdayBoardTimer = null;
-    board.classList.remove("is-wallpaper", "is-laughing", "is-classin", "is-classout-menu", "is-rickroll", "is-yangtze");
+    board.classList.remove("is-wallpaper", "is-classin", "is-classout-menu", "is-rickroll", "is-yangtze");
     board.tabIndex = 0;
 
     if (isRickrolled) {
@@ -330,13 +479,18 @@ Bobby.blackboard = (function () {
           }
           return;
         }
-        if (board.classList.contains("is-wallpaper") && !board.classList.contains("is-laughing")) {
-          board.classList.add("is-laughing");
-          board.title = "点击恢复数学板书";
-          board.setAttribute("aria-label", "奶娃 Bobby 捧腹大笑，点击恢复数学板书");
-          playBabyLaughAudio();
-          clearTimeout(runtime.birthdayBoardTimer);
-          runtime.birthdayBoardTimer = setTimeout(hideBirthdayBoard, 4800);
+        if (board.classList.contains("is-wallpaper")) {
+          // 变身动画进行中不响应黑板点击，避免打断白光/奶龙变身
+          if (dom.classroomScene && dom.classroomScene.dataset.bobbyMorph) return;
+          if (wallpaperIndex >= wallpaperOrder.length - 1) {
+            // 7 张都已放映：点击黑板立刻开始变身（不点也会在片刻后自动开始）
+            beginWallpaperMorph();
+          } else {
+            clearTimeout(wallpaperAutoTimer);
+            wallpaperAutoTimer = null;
+            showNextWallpaperPhoto();
+            Sound.poke();
+          }
           return;
         }
         Sound.poke();

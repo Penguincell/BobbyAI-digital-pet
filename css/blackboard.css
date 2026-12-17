@@ -283,13 +283,45 @@
 
 .ls-wallpaper { display: none; }
 .is-wallpaper.is-active .ls-wallpaper {
-  display: block; color: transparent;
-  background: #132f32 var(--wallpaper-photo, url("../assets/photos/emoji_5.jpg")) center / cover no-repeat;
+  display: block;
+  position: relative;
+  width: 49%;
+  height: 100%;
+  border-radius: 3px;
+  overflow: hidden;
+  background: #0a1618 var(--wallpaper-photo, url("../assets/photos/emoji_5.jpg")) center / contain no-repeat;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12);
 }
-.is-wallpaper.is-active .ls-wallpaper { width: 49%; height: 100%; }
-.is-wallpaper.is-active img { display: none; }
-.is-wallpaper.is-laughing .ls-wallpaper {
-  background: #fff url("../assets/figure/naiwa_bobby.gif") center / contain no-repeat;
+.is-wallpaper.is-active > img { display: none; }
+.is-wallpaper.is-active .ls-wallpaper.is-switching { animation: wallpaperSwapIn 0.3s ease-out; }
+@keyframes wallpaperSwapIn {
+  0% { opacity: 0.55; transform: scale(0.985); }
+  100% { opacity: 1; transform: scale(1); }
+}
+.is-wallpaper.is-active .ls-wallpaper::before,
+.is-wallpaper.is-active .ls-wallpaper::after {
+  position: absolute;
+  z-index: 1;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(10, 22, 20, 0.68);
+  color: #fff6d6;
+  font-size: 10.5px;
+  font-weight: 700;
+  line-height: 1.35;
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.is-wallpaper.is-active .ls-wallpaper::before {
+  content: attr(data-tip);
+  left: 8px;
+  bottom: 7px;
+}
+.is-wallpaper.is-active .ls-wallpaper::after {
+  content: attr(data-progress);
+  right: 8px;
+  top: 7px;
 }
 
 /* ClassIn 成功启动 / ClassOut Rickroll / 长江之歌现场视频 黑板投影模式（铺在黑板左半区，避开 Bobby 站位） */
@@ -493,4 +525,337 @@
 @keyframes boardScreenPop {
   0% { opacity: 0; transform: scale(0.95); }
   100% { opacity: 1; transform: scale(1); }
+}
+
+/* =========================================================
+   ✨ 「换桌面丑照」惊喜变身：Bobby → 一束白光 → 奶龙 → 白光 → Bobby
+   ========================================================= */
+.bobby-morph-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 8;
+  opacity: 0;
+  overflow: visible;
+  pointer-events: none;
+}
+.classroom-scene[data-bobby-morph] .bobby-morph-layer { opacity: 1; }
+.classroom-scene[data-bobby-morph] .bobby-character { pointer-events: none; }
+.classroom-scene[data-bobby-morph] .speech-bubble {
+  opacity: 0 !important;
+  transform: scale(0.9) translateY(6px) !important;
+  animation: none !important;
+  pointer-events: none !important;
+}
+
+.bobby-morph-glow {
+  position: absolute;
+  left: 50%;
+  top: 48%;
+  width: 200%;
+  aspect-ratio: 1 / 1;
+  border-radius: 50%;
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(0.12);
+  background: radial-gradient(
+    circle,
+    rgba(255, 255, 255, 0.99) 0%,
+    rgba(255, 253, 240, 0.97) 19%,
+    rgba(255, 243, 179, 0.76) 36%,
+    rgba(255, 230, 132, 0.3) 54%,
+    rgba(255, 226, 120, 0) 71%
+  );
+  filter: blur(2px);
+  mix-blend-mode: screen;
+  will-change: opacity, transform;
+}
+
+.bobby-morph-beam {
+  position: absolute;
+  left: 50%;
+  bottom: -4%;
+  width: 42%;
+  height: 152%;
+  border-radius: 50% 50% 8% 8% / 16% 16% 4% 4%;
+  opacity: 0;
+  transform: translateX(-50%) scaleX(0.2);
+  transform-origin: 50% 100%;
+  background: linear-gradient(
+    to top,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(255, 247, 212, 0.38) 8%,
+    rgba(255, 255, 255, 0.95) 24%,
+    #ffffff 52%,
+    #ffffff 76%,
+    rgba(255, 243, 190, 0.64) 90%,
+    rgba(255, 244, 200, 0) 100%
+  );
+  filter: blur(5px);
+  mix-blend-mode: screen;
+  will-change: opacity, transform;
+}
+.bobby-morph-beam::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 4%;
+  bottom: 6%;
+  width: 13%;
+  transform: translateX(-50%);
+  border-radius: 999px;
+  background: linear-gradient(
+    to top,
+    rgba(255, 247, 214, 0.2),
+    #ffffff 18%,
+    #ffffff 86%,
+    rgba(255, 244, 199, 0)
+  );
+  box-shadow:
+    0 0 16px 4px rgba(255, 255, 255, 0.98),
+    0 0 46px 16px rgba(255, 235, 152, 0.78),
+    0 0 100px 38px rgba(255, 231, 138, 0.42);
+}
+
+.bobby-morph-silhouette,
+.bobby-morph-naiwa {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  display: block;
+  width: auto;
+  height: 100%;
+  opacity: 0;
+  transform: translateX(-50%);
+  transform-origin: 50% 100%;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-drag: none;
+  will-change: opacity, transform, filter;
+}
+.bobby-morph-silhouette {
+  filter:
+    drop-shadow(0 0 10px #ffffff)
+    drop-shadow(0 0 26px rgba(255, 246, 200, 0.96))
+    drop-shadow(0 0 48px rgba(255, 227, 124, 0.7));
+}
+/* ① Bobby 化为一束白光 */
+.classroom-scene[data-bobby-morph="beam"] .bobby-portrait {
+  animation: bobbyIntoBeam 0.7s cubic-bezier(0.5, 0, 0.25, 1) both;
+}
+.classroom-scene[data-bobby-morph="beam"] .bobby-morph-glow {
+  animation: morphGlowSurge 0.7s ease-out both;
+}
+.classroom-scene[data-bobby-morph="beam"] .bobby-morph-beam {
+  animation: morphBeamRise 0.7s cubic-bezier(0.22, 0.8, 0.3, 1) both;
+}
+
+/* ② 白光快速凝成奶龙的形状 */
+.classroom-scene[data-bobby-morph="shape"] .bobby-portrait {
+  opacity: 0;
+  animation: none;
+}
+.classroom-scene[data-bobby-morph="shape"] .bobby-morph-glow {
+  animation: morphGlowShape 0.24s ease-in-out both;
+}
+.classroom-scene[data-bobby-morph="shape"] .bobby-morph-beam {
+  animation: morphBeamSpread 0.24s ease-out both;
+}
+.classroom-scene[data-bobby-morph="shape"] .bobby-morph-silhouette {
+  animation: morphDragonShape 0.24s cubic-bezier(0.3, 0.8, 0.25, 1) both;
+}
+
+/* ③ 白光迅速化成彩色奶龙（0.3s），完全变成彩色后 JS 才播放奶龙大笑 */
+.classroom-scene[data-bobby-morph="alive"] .bobby-portrait {
+  opacity: 0;
+  animation: none;
+}
+.classroom-scene[data-bobby-morph="alive"] .bobby-morph-beam {
+  opacity: 0;
+  animation: none;
+}
+.classroom-scene[data-bobby-morph="alive"] .bobby-morph-glow {
+  animation: morphGlowAlive 4.6s ease-in-out both;
+}
+.classroom-scene[data-bobby-morph="alive"] .bobby-morph-silhouette {
+  animation: morphSilhouetteVanish 0.3s ease-out both;
+}
+.classroom-scene[data-bobby-morph="alive"] .bobby-morph-naiwa {
+  animation: morphNaiwaAwaken 0.3s ease-out both;
+}
+
+/* ④ 奶龙快速亮回白色剪影 */
+.classroom-scene[data-bobby-morph="fade"] .bobby-portrait {
+  opacity: 0;
+  animation: none;
+}
+.classroom-scene[data-bobby-morph="fade"] .bobby-morph-beam {
+  opacity: 0;
+  animation: none;
+}
+.classroom-scene[data-bobby-morph="fade"] .bobby-morph-glow {
+  animation: morphGlowReturn 0.24s ease-out both;
+}
+.classroom-scene[data-bobby-morph="fade"] .bobby-morph-silhouette {
+  opacity: 1;
+  transform: translateX(-50%) scale(1);
+  animation: none;
+}
+.classroom-scene[data-bobby-morph="fade"] .bobby-morph-naiwa {
+  animation: morphNaiwaFadeBack 0.24s ease-in both;
+}
+
+/* ⑤ 白色剪影迅速收束回一束白光 */
+.classroom-scene[data-bobby-morph="beam-back"] .bobby-portrait {
+  opacity: 0;
+  animation: none;
+}
+.classroom-scene[data-bobby-morph="beam-back"] .bobby-morph-naiwa {
+  opacity: 0;
+  animation: none;
+}
+.classroom-scene[data-bobby-morph="beam-back"] .bobby-morph-glow {
+  animation: morphGlowBeamBack 0.24s ease-in-out both;
+}
+.classroom-scene[data-bobby-morph="beam-back"] .bobby-morph-beam {
+  animation: morphBeamReturn 0.24s ease-in-out both;
+}
+.classroom-scene[data-bobby-morph="beam-back"] .bobby-morph-silhouette {
+  animation: morphDragonUnshape 0.24s cubic-bezier(0.45, 0, 0.3, 1) both;
+}
+
+/* ⑥ 白光迅速重新凝聚成 Bobby，随后黑板恢复如初 */
+.classroom-scene[data-bobby-morph="bobby-back"] .bobby-morph-naiwa,
+.classroom-scene[data-bobby-morph="bobby-back"] .bobby-morph-silhouette {
+  opacity: 0;
+  animation: none;
+}
+.classroom-scene[data-bobby-morph="bobby-back"] .bobby-morph-glow {
+  animation: morphGlowSettle 0.43s ease-out both;
+}
+.classroom-scene[data-bobby-morph="bobby-back"] .bobby-morph-beam {
+  animation: morphBeamSink 0.43s cubic-bezier(0.3, 0.9, 0.3, 1) both;
+}
+.classroom-scene[data-bobby-morph="bobby-back"] .bobby-portrait {
+  animation: bobbyReturnFromBeam 0.43s cubic-bezier(0.2, 0.75, 0.3, 1) both;
+}
+
+@keyframes bobbyIntoBeam {
+  0% {
+    opacity: 1;
+    transform: scale(1);
+    filter: brightness(1) saturate(1) drop-shadow(0 10px 20px rgba(12, 20, 15, 0.3));
+  }
+  20% {
+    opacity: 1;
+    transform: scale(1.035);
+    filter: brightness(2.5) saturate(0.35) drop-shadow(0 0 18px rgba(255, 255, 255, 0.95)) drop-shadow(0 0 38px rgba(255, 236, 158, 0.85));
+  }
+  54% {
+    opacity: 1;
+    transform: scaleX(0.42) scaleY(1.07);
+    filter: brightness(0) invert(1) drop-shadow(0 0 18px #ffffff) drop-shadow(0 0 42px rgba(255, 243, 198, 0.95));
+  }
+  100% {
+    opacity: 0;
+    transform: scaleX(0.04) scaleY(1.2);
+    filter: brightness(0) invert(1) drop-shadow(0 0 28px #ffffff) drop-shadow(0 0 58px rgba(255, 243, 198, 0.95));
+  }
+}
+
+@keyframes bobbyReturnFromBeam {
+  0% {
+    opacity: 0;
+    transform: scaleX(0.04) scaleY(1.2);
+    filter: brightness(0) invert(1) drop-shadow(0 0 28px #ffffff) drop-shadow(0 0 58px rgba(255, 243, 198, 0.95));
+  }
+  32% {
+    opacity: 1;
+    transform: scaleX(0.42) scaleY(1.08);
+    filter: brightness(0) invert(1) drop-shadow(0 0 20px #ffffff) drop-shadow(0 0 46px rgba(255, 243, 198, 0.95));
+  }
+  64% {
+    opacity: 1;
+    transform: scale(1.035);
+    filter: brightness(2.4) saturate(0.4) drop-shadow(0 0 18px rgba(255, 255, 255, 0.95)) drop-shadow(0 0 38px rgba(255, 236, 158, 0.85));
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+    filter: brightness(1) saturate(1) drop-shadow(0 10px 20px rgba(12, 20, 15, 0.3));
+  }
+}
+
+@keyframes morphGlowSurge {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(0.15); }
+  55% { opacity: 0.52; transform: translate(-50%, -50%) scale(0.7); }
+  100% { opacity: 0.95; transform: translate(-50%, -50%) scale(1); }
+}
+@keyframes morphGlowShape {
+  0% { opacity: 0.95; transform: translate(-50%, -50%) scale(1); }
+  50% { opacity: 0.84; transform: translate(-50%, -50%) scale(1.08); }
+  100% { opacity: 0.9; transform: translate(-50%, -50%) scale(1.04); }
+}
+@keyframes morphGlowAlive {
+  0% { opacity: 0.9; transform: translate(-50%, -50%) scale(1.04); }
+  7% { opacity: 0.42; transform: translate(-50%, -50%) scale(1.12); }
+  18% { opacity: 0.18; transform: translate(-50%, -50%) scale(1.08); }
+  100% { opacity: 0.12; transform: translate(-50%, -50%) scale(1.04); }
+}
+@keyframes morphGlowReturn {
+  0% { opacity: 0.12; transform: translate(-50%, -50%) scale(1.04); }
+  100% { opacity: 0.92; transform: translate(-50%, -50%) scale(1.03); }
+}
+@keyframes morphGlowBeamBack {
+  0% { opacity: 0.92; transform: translate(-50%, -50%) scale(1.03); }
+  100% { opacity: 0.55; transform: translate(-50%, -50%) scale(0.72); }
+}
+@keyframes morphGlowSettle {
+  0% { opacity: 0.55; transform: translate(-50%, -50%) scale(0.72); }
+  45% { opacity: 0.42; transform: translate(-50%, -50%) scale(0.6); }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(0.35); }
+}
+
+@keyframes morphBeamRise {
+  0% { opacity: 0; transform: translateX(-50%) scaleX(0.15) scaleY(0.25); }
+  45% { opacity: 1; transform: translateX(-50%) scaleX(0.55) scaleY(1.02); }
+  100% { opacity: 1; transform: translateX(-50%) scaleX(1) scaleY(1); }
+}
+@keyframes morphBeamSpread {
+  0% { opacity: 1; transform: translateX(-50%) scaleX(1) scaleY(1); }
+  30% { opacity: 0.9; transform: translateX(-50%) scaleX(2) scaleY(0.95); }
+  100% { opacity: 0; transform: translateX(-50%) scaleX(3.4) scaleY(0.7); }
+}
+@keyframes morphBeamReturn {
+  0% { opacity: 0; transform: translateX(-50%) scaleX(2.6) scaleY(0.78); }
+  35% { opacity: 0.85; transform: translateX(-50%) scaleX(1.25) scaleY(0.98); }
+  100% { opacity: 1; transform: translateX(-50%) scaleX(1) scaleY(1); }
+}
+@keyframes morphBeamSink {
+  0% { opacity: 1; transform: translateX(-50%) scaleX(1) scaleY(1); }
+  38% { opacity: 0.85; transform: translateX(-50%) scaleX(0.6) scaleY(0.98); }
+  100% { opacity: 0; transform: translateX(-50%) scaleX(0.25) scaleY(0.62); }
+}
+
+@keyframes morphDragonShape {
+  0% { opacity: 0; transform: translateX(-50%) scaleX(0.06) scaleY(1.16); }
+  25% { opacity: 1; transform: translateX(-50%) scaleX(0.36) scaleY(1.1); }
+  60% { opacity: 1; transform: translateX(-50%) scaleX(0.9) scaleY(1.025); }
+  100% { opacity: 1; transform: translateX(-50%) scale(1); }
+}
+@keyframes morphDragonUnshape {
+  0% { opacity: 1; transform: translateX(-50%) scale(1); }
+  28% { opacity: 1; transform: translateX(-50%) scaleX(0.55) scaleY(1.05); }
+  100% { opacity: 0; transform: translateX(-50%) scaleX(0.05) scaleY(1.18); }
+}
+@keyframes morphNaiwaAwaken {
+  0% { opacity: 0; transform: translateX(-50%) scale(0.92); filter: brightness(2.2) saturate(0.15); }
+  55% { opacity: 0.72; transform: translateX(-50%) scale(0.985); filter: brightness(1.25) saturate(0.7); }
+  100% { opacity: 1; transform: translateX(-50%) scale(1); filter: brightness(1) saturate(1); }
+}
+@keyframes morphSilhouetteVanish {
+  0% { opacity: 1; transform: translateX(-50%) scale(1); }
+  100% { opacity: 0; transform: translateX(-50%) scale(1.03); }
+}
+@keyframes morphNaiwaFadeBack {
+  0% { opacity: 1; transform: translateX(-50%) scale(1); filter: brightness(1) saturate(1); }
+  100% { opacity: 0; transform: translateX(-50%) scale(0.985); filter: brightness(1.6) saturate(0.2); }
 }
