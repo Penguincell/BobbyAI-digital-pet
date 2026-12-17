@@ -53,6 +53,8 @@ Bobby.chat = (function () {
     runtime.currentView = "home";
     dom.chatView.classList.remove("view--active");
     dom.homeView.classList.add("view--active");
+    // 回到教室后立即复核当前分钟是否有时间彩蛋（例如 02:26 从聊天页切回首页）
+    Bobby.scene.updateLedClock();
     Bobby.settings.closeApiModal();
     Bobby.state.renderStatusBars();
     runtime.hasShownIdleSinceLastFeed = false;
@@ -305,7 +307,7 @@ Bobby.chat = (function () {
 
     // 若选了“开启新问题”且当前窗口已有历史消息，则新开一个独立会话窗口
     if (chosenMode === "new" && currentHistory.length > 0) {
-      const newSess = Storage.createSession();
+      const newSess = Storage.createDraftSession();
       runtime.activeSessionId = newSess.id;
       currentHistory = [];
       Bobby.sessions.renderSessionList();
@@ -319,6 +321,11 @@ Bobby.chat = (function () {
     dom.chatInput.style.height = "auto";
 
     const history = currentHistory;
+    // 草稿窗口在用户第一次提问时落盘；没发出任何问题的空窗口不会进入历史
+    if (history.length === 0) {
+      Storage.updateSessionMessages(targetSessionId, [{ role: "user", content: text }]);
+      Bobby.sessions.renderSessionList();
+    }
     const userNode = createMessageNode("user", text);
     dom.chatMessages.appendChild(userNode.row);
 
@@ -388,10 +395,8 @@ Bobby.chat = (function () {
       ];
       Storage.updateSessionMessages(targetSessionId, updatedHistory);
       Bobby.sessions.renderSessionList();
-      // 保持上次选择，同时刷新按钮可用态（首轮发送后“继续追问”随之解锁）
-      runtime.lastChosenAskMode = chosenMode;
-      runtime.askMode = chosenMode;
-      Bobby.sessions.updateAskModeUI();
+      // 这个窗口已完成一轮对话：开关默认拨向“继续追问”（下次仍可选择开启新问题）
+      Bobby.sessions.syncAskModeForCurrentSession();
       updateUsageStatsBar();
       scrollChatToBottom();
 

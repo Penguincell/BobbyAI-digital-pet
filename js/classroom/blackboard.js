@@ -132,7 +132,7 @@ Bobby.blackboard = (function () {
     clearTimeout(runtime.birthdayBoardTimer);
     runtime.birthdayBoardTimer = null;
     preloadWallpaperMorphAssets();
-    board.classList.remove("is-shaoxiang", "is-classin", "is-classout-menu", "is-rickroll", "is-yangtze");
+    board.classList.remove("is-shaoxiang", "is-time-egg", "is-classin", "is-classout-menu", "is-rickroll", "is-yangtze");
     board.classList.add("is-wallpaper", "is-active");
     board.tabIndex = 0;
     if (dom.classroomScene) dom.classroomScene.classList.add("is-birthday-board");
@@ -200,7 +200,7 @@ Bobby.blackboard = (function () {
     runtime.birthdayBoardTimer = null;
     stopBoardMedia();
     if (dom.birthdayBoardOverlay) {
-      dom.birthdayBoardOverlay.classList.remove("is-active", "is-shaoxiang", "is-wallpaper", "is-classin", "is-classout-menu", "is-rickroll", "is-yangtze");
+      dom.birthdayBoardOverlay.classList.remove("is-active", "is-shaoxiang", "is-time-egg", "is-wallpaper", "is-classin", "is-classout-menu", "is-rickroll", "is-yangtze");
       dom.birthdayBoardOverlay.tabIndex = -1;
     }
     if (dom.classroomScene) {
@@ -219,7 +219,7 @@ Bobby.blackboard = (function () {
       Bobby.singing.stopYangtzeSong({ silent: true });
     }
     stopBoardMedia();
-    board.classList.remove("is-shaoxiang", "is-wallpaper", "is-classin", "is-classout-menu", "is-rickroll", "is-yangtze");
+    board.classList.remove("is-shaoxiang", "is-time-egg", "is-wallpaper", "is-classin", "is-classout-menu", "is-rickroll", "is-yangtze");
     board.tabIndex = 0;
     board.title = "点击恢复数学板书";
     board.setAttribute("aria-label", board.title);
@@ -241,7 +241,7 @@ Bobby.blackboard = (function () {
     stopBoardMedia();
     clearTimeout(runtime.birthdayBoardTimer);
     runtime.birthdayBoardTimer = null;
-    board.classList.remove("is-wallpaper", "is-classin", "is-classout-menu", "is-rickroll", "is-yangtze");
+    board.classList.remove("is-time-egg", "is-wallpaper", "is-classin", "is-classout-menu", "is-rickroll", "is-yangtze");
     board.tabIndex = 0;
     board.title = "点击恢复数学板书";
     board.setAttribute("aria-label", board.title);
@@ -252,13 +252,40 @@ Bobby.blackboard = (function () {
     runtime.birthdayBoardTimer = setTimeout(hideBirthdayBoard, 15000);
   }
 
+  // 时间彩蛋：02:26 / 05:20 / 13:14 在整分钟内把指定照片投影到黑板上
+  function showTimeEggBoard({ image = "", alt = "" } = {}) {
+    const board = dom.birthdayBoardOverlay;
+    const photo = board && board.querySelector(".board-time-egg-photo");
+    if (!board || !photo || !image) return false;
+    stopBoardMedia();
+    clearTimeout(runtime.birthdayBoardTimer);
+    runtime.birthdayBoardTimer = null;
+    board.classList.remove("is-shaoxiang", "is-wallpaper", "is-classin", "is-classout-menu", "is-rickroll", "is-yangtze");
+    photo.setAttribute("src", image);
+    photo.alt = alt || "Bobby 的教室时间彩蛋照片";
+    board.tabIndex = 0;
+    board.title = "点击恢复数学板书";
+    board.setAttribute("aria-label", board.title);
+    board.classList.add("is-time-egg", "is-active");
+    if (dom.classroomScene) {
+      dom.classroomScene.classList.add("is-birthday-board");
+    }
+    return true;
+  }
+
+  function hideTimeEggBoard() {
+    if (dom.birthdayBoardOverlay && dom.birthdayBoardOverlay.classList.contains("is-time-egg")) {
+      hideBirthdayBoard();
+    }
+  }
+
   function showYangtzeBoard() {
     const board = dom.birthdayBoardOverlay;
     if (!board) return;
     stopBoardMedia();
     clearTimeout(runtime.birthdayBoardTimer);
     runtime.birthdayBoardTimer = null;
-    board.classList.remove("is-shaoxiang", "is-wallpaper", "is-classin", "is-classout-menu", "is-rickroll", "is-yangtze");
+    board.classList.remove("is-shaoxiang", "is-time-egg", "is-wallpaper", "is-classin", "is-classout-menu", "is-rickroll", "is-yangtze");
     board.tabIndex = 0;
     board.classList.add("is-yangtze", "is-active");
     board.title = "点击停止播放《长江之歌》视频，恢复数学板书";
@@ -284,7 +311,7 @@ Bobby.blackboard = (function () {
     stopBoardMedia();
     clearTimeout(runtime.birthdayBoardTimer);
     runtime.birthdayBoardTimer = null;
-    board.classList.remove("is-shaoxiang", "is-wallpaper", "is-classin", "is-rickroll", "is-yangtze");
+    board.classList.remove("is-shaoxiang", "is-time-egg", "is-wallpaper", "is-classin", "is-rickroll", "is-yangtze");
     board.classList.add("is-classout-menu", "is-active");
     board.tabIndex = -1;
     board.title = "偷装 ClassOut：点击图标启动";
@@ -302,7 +329,7 @@ Bobby.blackboard = (function () {
     stopBoardMedia();
     clearTimeout(runtime.birthdayBoardTimer);
     runtime.birthdayBoardTimer = null;
-    board.classList.remove("is-shaoxiang", "is-wallpaper", "is-classin", "is-classout-menu", "is-rickroll", "is-yangtze");
+    board.classList.remove("is-shaoxiang", "is-time-egg", "is-wallpaper", "is-classin", "is-classout-menu", "is-rickroll", "is-yangtze");
     board.tabIndex = 0;
 
     if (isRickrolled) {
@@ -527,5 +554,5 @@ Bobby.blackboard = (function () {
     }
   }
 
-  return { bindEvents, showBoard, showShaoxiangBoard, showClassOutChooser, showClassInResult, showYangtzeBoard, hideYangtzeBoard, stopBoardMedia, renderChalkboard, startChalkboardAutoCycle };
+  return { bindEvents, showBoard, showShaoxiangBoard, showTimeEggBoard, hideTimeEggBoard, showClassOutChooser, showClassInResult, showYangtzeBoard, hideYangtzeBoard, stopBoardMedia, renderChalkboard, startChalkboardAutoCycle };
 })();

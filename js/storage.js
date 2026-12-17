@@ -13,6 +13,7 @@ window.BobbyStorage = (function () {
     CHAT_SESSIONS: "bobby_chat_sessions",
     ACTIVE_SESSION_ID: "bobby_active_session_id",
     SCENE_ID: "bobby_scene_id",
+    SCENE_EXPLICIT: "bobby_scene_explicit",
     SOUND_ENABLED: "bobby_sound_enabled",
     MAHJONG_STATS: "bobby_mahjong_stats",
     CLASS_REVIEWS: "bobby_class_reviews",
@@ -27,6 +28,7 @@ window.BobbyStorage = (function () {
   const MAX_HISTORY_MESSAGES = 40; // 单会话保留最近 20 轮（user + assistant）
   const MAX_SESSIONS = 50;         // 最多保存 50 条历史会话
   const MAX_FEED_LOG = 50;
+  let draftSession = null;         // 仅存于内存的空白新会话；首次提问后才写入历史
 
   function safeParse(raw, fallback) {
     if (!raw) return fallback;
@@ -247,6 +249,12 @@ window.BobbyStorage = (function () {
         localStorage.setItem(KEYS.ACTIVE_SESSION_ID, migrated.id);
       }
     }
+    // 兼容旧版本：没有消息的“空白窗口”不进入历史，也不再持久化
+    const nonEmpty = list.filter((s) => Array.isArray(s.messages) && s.messages.length > 0);
+    if (nonEmpty.length !== list.length) {
+      list = nonEmpty;
+      saveSessions(list);
+    }
     return list.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
   }
 
@@ -264,26 +272,49 @@ window.BobbyStorage = (function () {
   function getActiveSessionId() {
     const saved = localStorage.getItem(KEYS.ACTIVE_SESSION_ID);
     const sessions = getSessions();
-    if (saved && sessions.some((s) => s.id === saved)) {
+    if (saved && (sessions.some((s) => s.id === saved) || (draftSession && draftSession.id === saved))) {
       return saved;
+    }
+    if (draftSession) {
+      localStorage.setItem(KEYS.ACTIVE_SESSION_ID, draftSession.id);
+      return draftSession.id;
     }
     if (sessions.length > 0) {
       localStorage.setItem(KEYS.ACTIVE_SESSION_ID, sessions[0].id);
       return sessions[0].id;
     }
-    const created = createSession();
+    const created = createDraftSession();
     return created.id;
   }
 
   function setActiveSessionId(id) {
     if (id) {
       localStorage.setItem(KEYS.ACTIVE_SESSION_ID, id);
+      if (draftSession && draftSession.id !== id) {
+        draftSession = null;
+      }
     }
   }
 
   function getSession(id) {
     const sessions = getSessions();
-    return sessions.find((s) => s.id === id) || null;
+    const saved = sessions.find((s) => s.id === id);
+    if (saved) return saved;
+    return draftSession && draftSession.id === id ? draftSession : null;
+  }
+
+  function createDraftSession({ title = "新对话" } = {}) {
+    const now = Date.now();
+    draftSession = {
+      id: makeSessionId(),
+      title,
+      titleGenerated: false,
+      createdAt: now,
+      updatedAt: now,
+      messages: []
+    };
+    localStorage.setItem(KEYS.ACTIVE_SESSION_ID, draftSession.id);
+    return draftSession;
   }
 
   function createSession({ title = "新对话" } = {}) {
@@ -310,14 +341,16 @@ window.BobbyStorage = (function () {
     if (idx === -1) {
       const now = Date.now();
       const firstUser = trimmedMsgs.find((m) => m.role === "user");
+      const draft = draftSession && draftSession.id === id ? draftSession : null;
       const created = {
         id: id || makeSessionId(),
         title: makeFallbackTitle(firstUser ? firstUser.content : "新对话"),
         titleGenerated: false,
-        createdAt: now,
+        createdAt: draft ? draft.createdAt : now,
         updatedAt: now,
         messages: trimmedMsgs
       };
+      if (draft) draftSession = null;
       sessions.unshift(created);
       saveSessions(sessions);
       setActiveSessionId(created.id);
@@ -352,14 +385,16 @@ window.BobbyStorage = (function () {
 
   function deleteSession(id) {
     let sessions = getSessions().filter((s) => s.id !== id);
+    if (draftSession && draftSession.id === id) draftSession = null;
     saveSessions(sessions);
     const activeId = localStorage.getItem(KEYS.ACTIVE_SESSION_ID);
-    if (activeId === id || !sessions.some((s) => s.id === activeId)) {
+    const activeIsDraft = Boolean(draftSession && draftSession.id === activeId);
+    if (activeId === id || (!activeIsDraft && !sessions.some((s) => s.id === activeId))) {
       if (sessions.length > 0) {
         setActiveSessionId(sessions[0].id);
         return sessions[0];
       }
-      return createSession();
+      return createDraftSession();
     }
     return getSession(activeId);
   }
@@ -377,26 +412,41 @@ window.BobbyStorage = (function () {
 
   function clearChatHistory() {
     const id = getActiveSessionId();
-    const sessions = getSessions();
-    const target = sessions.find((s) => s.id === id);
-    if (target) {
-      target.messages = [];
-      target.title = "新对话";
-      target.titleGenerated = false;
-      target.updatedAt = Date.now();
-      saveSessions(sessions);
-    }
+    const sessions = getSessions().filter((s) => s.id !== id);
+    saveSessions(sessions);
+    const now = Date.now();
+    draftSession = {
+      id,
+      title: "新对话",
+      titleGenerated: false,
+      createdAt: now,
+      updatedAt: now,
+      messages: []
+    };
+    localStorage.setItem(KEYS.ACTIVE_SESSION_ID, id);
   }
 
   // ---------- 场景与音效偏好 ----------
   function getScenePreference() {
     const saved = localStorage.getItem(KEYS.SCENE_ID);
     const valid = ["nigang-day", "nigang-night", "auto"];
-    return valid.includes(saved) ? saved : "nigang-day";
+    if (valid.includes(saved)) {
+      // 旧版首次启动会把默认值写成 nigang-day；没有显式选过场景时一次性迁移到随时间切换
+      if (saved === "nigang-day" && localStorage.getItem(KEYS.SCENE_EXPLICIT) !== "true") {
+        localStorage.setItem(KEYS.SCENE_ID, "auto");
+        return "auto";
+      }
+      return saved;
+    }
+    localStorage.setItem(KEYS.SCENE_ID, "auto");
+    return "auto";
   }
 
-  function setScenePreference(sceneId) {
-    localStorage.setItem(KEYS.SCENE_ID, sceneId || "nigang-day");
+  function setScenePreference(sceneId, { explicit = true } = {}) {
+    const valid = ["nigang-day", "nigang-night", "auto"];
+    const next = valid.includes(sceneId) ? sceneId : "auto";
+    localStorage.setItem(KEYS.SCENE_ID, next);
+    if (explicit) localStorage.setItem(KEYS.SCENE_EXPLICIT, "true");
   }
 
   function getSoundEnabled() {
@@ -505,6 +555,7 @@ window.BobbyStorage = (function () {
     setActiveSessionId,
     getSession,
     createSession,
+    createDraftSession,
     updateSessionMessages,
     updateSessionTitle,
     deleteSession,

@@ -75,7 +75,7 @@
               <circle cx="8.5" cy="8.5" r="1.5"></circle>
               <polyline points="21 15 16 10 5 21"></polyline>
             </svg>
-            <span id="scene-switcher-label">深中泥岗 · 晴朗教室</span>
+            <span id="scene-switcher-label">自定义（随时间切换）</span>
           </button>
           <div id="scene-menu" class="scene-menu hidden" role="menu" aria-label="教室场景切换"></div>
         </div>
@@ -176,6 +176,7 @@
         </div>
         <img class="board-birthday-photo" src="assets/scene/birthday-board.png" alt="祝 Bobby 生日快乐黑板报" draggable="false" />
         <img class="board-shaoxiang-photo" src="assets/scene/shaoxiang.jpg" alt="考前烧香求过：讲台上摆着绿茶、Bobby 的照片和小零食" draggable="false" />
+        <img class="board-time-egg-photo" src="assets/scene/0226.jpg" alt="" draggable="false" />
       </div>
 
       <button type="button" id="clock-edit" title="调整教室时间" aria-label="调整教室时间" aria-haspopup="dialog">
@@ -613,7 +614,7 @@
                 <span>开启新问题</span>
               </button>
             </div>
-            <span id="ask-mode-hint" class="ask-mode-hint">当前为新窗口，将开启新问题</span>
+            <span id="ask-mode-hint" class="ask-mode-hint">先点选「开启新问题」，再点 ↑ 发送</span>
           </div>
 
           <!-- 纯文字输入框 + 右下角 ↑ 提交按钮（生成中变成红色停止键） -->
@@ -704,7 +705,7 @@
             <button type="button" class="think-tab active" data-thinking="enabled">开启</button>
             <button type="button" class="think-tab" data-thinking="disabled">关闭</button>
           </div>
-          <p class="help-tip" style="margin: 8px 0 0">
+          <p class="help-tip think-mode-help" style="margin: 8px 0 0">
             开启：模型先想一遍再答，难题更稳；偶尔只出思维链不出正文（会自动重试一次）。
             关闭：直接答，更快、更省 token。
           </p>

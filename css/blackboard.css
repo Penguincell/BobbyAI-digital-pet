@@ -292,6 +292,22 @@
   display: block;
 }
 
+/* 时间彩蛋：黑板上投影指定照片，保持原比例和左侧完整显示，黑板沿用原本的绿色 */
+.birthday-board-overlay .board-time-egg-photo {
+  display: none;
+  object-fit: contain;
+  object-position: left center;
+}
+
+.birthday-board-overlay.is-time-egg > .board-birthday-photo,
+.birthday-board-overlay.is-time-egg > .board-shaoxiang-photo {
+  display: none;
+}
+
+.birthday-board-overlay.is-time-egg > .board-time-egg-photo {
+  display: block;
+}
+
 .classroom-scene.is-birthday-board .chalkboard-live {
   opacity: 0;
   pointer-events: none;

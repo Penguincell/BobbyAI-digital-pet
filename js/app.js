@@ -18,8 +18,8 @@ window.Bobby = (function () {
     // 多会话 & 提问模式开关
     activeSessionId: null,
     previousSessionId: null,    // 刚从哪个非空会话切到“开启新问题”，方便点回“继续追问”时秒切回去
-    askMode: "new",             // "followup" | "new" | null（空窗口默认开启新问题；保持上次选择）
-    lastChosenAskMode: null,    // 记录用户最近一次主动选择的模式
+    askMode: null,              // "followup" | "new" | null（空窗口两端均不选中；有对话的窗口默认继续追问）
+    lastChosenAskMode: null,    // 记录最近一次主动选择/默认拨向的模式
     titleGeneratingIds: new Set(),
     // Bobby 点击连击与去重
     bobbyClickCombo: 0,

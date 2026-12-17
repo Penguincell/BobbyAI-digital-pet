@@ -10,9 +10,27 @@ Bobby.moments = (function () {
     [35, "这题要是把条件反过来呢？诶，先别擦黑板！"],
     [40, "怎么都十二点四十了？行行行，下课！跑慢点儿！"]
   ];
+  const TIME_EGGS = {
+    "02:26": {
+      image: "assets/scene/0226.jpg",
+      alt: "高二26班把 Bobby 塞进大粉心的黑板涂鸦",
+      line: "好嘛，高二26班专属班级节日，把Bobby塞进大粉心，还整什么“I is 内心”加数学符号，您了真以为自己考完高考可以庆祝啦？"
+    },
+    "05:20": {
+      image: "assets/scene/520.jpg",
+      alt: "教室里挂起给赵志伟征婚的红横幅",
+      line: "小出生，5:20准点拉个红横幅给赵志伟征婚，您了这是把教室当相亲角了？有这整活儿的工夫不如多背两遍公式去！"
+    },
+    "13:14": {
+      image: "assets/scene/1314.jpg",
+      alt: "天文馆门口的赵志伟征婚牌",
+      line: "一三一四？谁又把我的征婚牌摆天文馆门口了？先把你跟数学的关系处明白！"
+    }
+  };
   let previousLine;
   let lastClick = 0;
   let reminders = 0;
+  let shownTimeEggKey = null;
   const birthday = document.getElementById("clock-birthday");
   let crushTimer, hideTimer, secondStep, thirdStep;
 
@@ -42,12 +60,16 @@ Bobby.moments = (function () {
       !Bobby.singing.isSingingNow() && !document.querySelector("dialog[open], .modal-backdrop:not(.hidden), .w2048-backdrop:not(.hidden), #home-view[class*='mode']");
   }
 
+  function getTimeEgg(now) {
+    return TIME_EGGS[Bobby.clock.format(now)] || null;
+  }
+
   function timeLine(now) {
     const hour = now.getHours();
-    const minute = now.getMinutes();
+    const egg = getTimeEgg(now);
+    if (egg) return egg.line;
     if (hour >= 2 && hour < 6) return "还没睡？我昨儿打麻将两点散的场，你做题比我打麻将还上头？赶紧睡觉去！";
     if (Bobby.clock.isBirthday(now)) return "十点十三……你们怎么都盯着钟看？课代表，你手里藏的嘛呀？";
-    if (hour === 13 && minute === 14) return "一三一四？谁又把我的征婚牌摆天文馆门口了？先把你跟数学的关系处明白！";
     return lunchLine(now);
   }
 
@@ -59,6 +81,8 @@ Bobby.moments = (function () {
 
   function updateTime(now, time, force) {
     const line = timeLine(now);
+    const egg = getTimeEgg(now);
+    const eggKey = egg ? Bobby.clock.format(now) : null;
     if (force) reminders = 0;
     if (force || previousLine !== line) birthday.hidden = !Bobby.clock.isBirthday(now);
     const min = now.getMinutes();
@@ -67,10 +91,25 @@ Bobby.moments = (function () {
       : min >= 40 ? "终于下课了" : min === 15 ? "下课铃响了" : "已拖堂 " + (min - 15) + " 分钟";
     // 彩蛋结束时只替换它自己的台词，不打断玩家刚触发的互动。
     const changed = previousLine !== undefined && previousLine !== line;
-    if ((force || (changed && (line || dom.speechText.textContent === previousLine))) && free()) {
+    const showingTimeEgg = Boolean(egg && free() && (force || shownTimeEggKey !== eggKey));
+    // 时间彩蛋在聊天页跨入、回到教室才补显示时，台词也要跟着补上；平时不打断玩家刚触发的互动。
+    const needsTimeEggLine = showingTimeEgg && dom.speechText.textContent !== line;
+    if ((force || (changed && (line || dom.speechText.textContent === previousLine)) || needsTimeEggLine) && free()) {
       clearTimeout(runtime.idleTimer);
       if (time === "12:15") BobbySound.feed();
       Bobby.interaction.showSpeechBubble(line || Bobby.state.pickStateLine(BobbyStorage.getState()));
+    }
+    if (showingTimeEgg) {
+      const board = Bobby.blackboard;
+      if (board && typeof board.showTimeEggBoard === "function" &&
+          board.showTimeEggBoard({ image: egg.image, alt: egg.alt })) {
+        shownTimeEggKey = eggKey;
+      }
+    } else if (!egg) {
+      if (shownTimeEggKey && Bobby.blackboard && typeof Bobby.blackboard.hideTimeEggBoard === "function") {
+        Bobby.blackboard.hideTimeEggBoard();
+      }
+      shownTimeEggKey = null;
     }
     previousLine = line;
   }

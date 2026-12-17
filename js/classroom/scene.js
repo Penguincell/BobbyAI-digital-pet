@@ -10,7 +10,7 @@ Bobby.scene = (function () {
     return "nigang-day";
   }
 
-  function applyScene(prefId) {
+  function applyScene(prefId, { explicit = false } = {}) {
     const scenes = Config.SCENES || [];
     const pref = scenes.find((s) => s.id === prefId) || scenes[0];
     if (!pref) return;
@@ -34,7 +34,7 @@ Bobby.scene = (function () {
       dom.sceneSwitcherLabel.textContent = pref.id === "auto" ? `自定义·${effective.label}` : pref.label;
     }
 
-    Storage.setScenePreference(pref.id);
+    Storage.setScenePreference(pref.id, { explicit });
     renderSceneMenu();
   }
 
@@ -56,7 +56,7 @@ Bobby.scene = (function () {
       `;
       btn.addEventListener("click", () => {
         Sound.toggle();
-        applyScene(sc.id);
+        applyScene(sc.id, { explicit: true });
         dom.sceneMenu.classList.add("hidden");
         dom.sceneSwitcherBtn.setAttribute("aria-expanded", "false");
       });

@@ -52,7 +52,7 @@ Bobby.sessions = (function () {
     dom.sessionList.innerHTML = "";
     sessions.forEach((sess) => {
       const isGeneratingTitle = runtime.titleGeneratingIds.has(sess.id);
-      const turns = Math.floor((sess.messages?.length || 0) / 2);
+      const turns = Math.ceil((sess.messages?.length || 0) / 2);
       const item = document.createElement("div");
       item.className = `session-item ${sess.id === activeId ? "active" : ""}`;
       item.setAttribute("role", "listitem");
@@ -138,17 +138,19 @@ Bobby.sessions = (function () {
     // 如果当前窗口本来就是空的，直接复用它
     const cur = Storage.getSession(runtime.activeSessionId);
     if (cur && (!cur.messages || cur.messages.length === 0)) {
-      runtime.askMode = "new";
+      runtime.askMode = null;
+      runtime.lastChosenAskMode = null;
       updateAskModeUI();
       closeMobileSidebar();
       if (focusInput) dom.chatInput.focus();
       return cur;
     }
-    const created = Storage.createSession();
+    const created = Storage.createDraftSession();
     runtime.activeSessionId = created.id;
     renderSessionList();
     Bobby.chat.renderChatHistory();
-    runtime.askMode = "new";
+    runtime.askMode = null;
+    runtime.lastChosenAskMode = null;
     updateAskModeUI();
     closeMobileSidebar();
     if (focusInput) dom.chatInput.focus();
@@ -170,14 +172,13 @@ Bobby.sessions = (function () {
     const history = Storage.getChatHistory();
     const hasHistory = history.length > 0;
     if (!hasHistory) {
-      // 空窗口默认选中“开启新问题”
-      runtime.askMode = "new";
-    } else if (runtime.lastChosenAskMode) {
-      // 保持上次用户主动选择的一边
-      runtime.askMode = runtime.lastChosenAskMode;
-    } else {
-      // 首次进入有历史记录的窗口：需先点选开关一边才能点 ↑
+      // 空窗口第一次进入：两端都不选中，等用户自己拨动开关
       runtime.askMode = null;
+      runtime.lastChosenAskMode = null;
+    } else {
+      // 这个窗口已经进行过对话：默认拨向“继续追问”
+      runtime.askMode = "followup";
+      runtime.lastChosenAskMode = "followup";
     }
     updateAskModeUI();
   }
@@ -194,7 +195,7 @@ Bobby.sessions = (function () {
       if (hasHistory) {
         if (runtime.isGenerating) Bobby.chat.stopGenerating();
         runtime.previousSessionId = runtime.activeSessionId;
-        const created = Storage.createSession();
+        const created = Storage.createDraftSession();
         runtime.activeSessionId = created.id;
         renderSessionList();
         Bobby.chat.renderChatHistory();
@@ -273,7 +274,9 @@ Bobby.sessions = (function () {
     }
     if (dom.askModeHint) {
       if (mode === null) {
-        dom.askModeHint.textContent = "先点选「继续追问」或「开启新问题」，再点 ↑ 发送";
+        dom.askModeHint.textContent = canFollowup
+          ? "先点选「继续追问」或「开启新问题」，再点 ↑ 发送"
+          : "先点选「开启新问题」，再点 ↑ 发送";
         dom.askModeHint.classList.add("ask-mode-hint--warn");
       } else if (mode === "followup") {
         dom.askModeHint.textContent = "继续追问 · 保留当前窗口上下文";
