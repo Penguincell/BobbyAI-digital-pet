@@ -132,7 +132,7 @@ Bobby.blackboard = (function () {
     clearTimeout(runtime.birthdayBoardTimer);
     runtime.birthdayBoardTimer = null;
     preloadWallpaperMorphAssets();
-    board.classList.remove("is-classin", "is-classout-menu", "is-rickroll", "is-yangtze");
+    board.classList.remove("is-shaoxiang", "is-classin", "is-classout-menu", "is-rickroll", "is-yangtze");
     board.classList.add("is-wallpaper", "is-active");
     board.tabIndex = 0;
     if (dom.classroomScene) dom.classroomScene.classList.add("is-birthday-board");
@@ -200,7 +200,7 @@ Bobby.blackboard = (function () {
     runtime.birthdayBoardTimer = null;
     stopBoardMedia();
     if (dom.birthdayBoardOverlay) {
-      dom.birthdayBoardOverlay.classList.remove("is-active", "is-wallpaper", "is-classin", "is-classout-menu", "is-rickroll", "is-yangtze");
+      dom.birthdayBoardOverlay.classList.remove("is-active", "is-shaoxiang", "is-wallpaper", "is-classin", "is-classout-menu", "is-rickroll", "is-yangtze");
       dom.birthdayBoardOverlay.tabIndex = -1;
     }
     if (dom.classroomScene) {
@@ -219,12 +219,33 @@ Bobby.blackboard = (function () {
       Bobby.singing.stopYangtzeSong({ silent: true });
     }
     stopBoardMedia();
-    board.classList.remove("is-wallpaper", "is-classin", "is-classout-menu", "is-rickroll", "is-yangtze");
+    board.classList.remove("is-shaoxiang", "is-wallpaper", "is-classin", "is-classout-menu", "is-rickroll", "is-yangtze");
     board.tabIndex = 0;
     board.title = "点击恢复数学板书";
     board.setAttribute("aria-label", board.title);
     clearTimeout(runtime.birthdayBoardTimer);
     board.classList.add("is-active");
+    if (dom.classroomScene) {
+      dom.classroomScene.classList.add("is-birthday-board");
+    }
+    runtime.birthdayBoardTimer = setTimeout(hideBirthdayBoard, 15000);
+  }
+
+  // 考前烧香求过：黑板上投影用户提供的烧香照片
+  function showShaoxiangBoard() {
+    const board = dom.birthdayBoardOverlay;
+    if (!board) return;
+    if (Bobby.singing && typeof Bobby.singing.isSingingNow === "function" && Bobby.singing.isSingingNow()) {
+      Bobby.singing.stopYangtzeSong({ silent: true });
+    }
+    stopBoardMedia();
+    clearTimeout(runtime.birthdayBoardTimer);
+    runtime.birthdayBoardTimer = null;
+    board.classList.remove("is-wallpaper", "is-classin", "is-classout-menu", "is-rickroll", "is-yangtze");
+    board.tabIndex = 0;
+    board.title = "点击恢复数学板书";
+    board.setAttribute("aria-label", board.title);
+    board.classList.add("is-shaoxiang", "is-active");
     if (dom.classroomScene) {
       dom.classroomScene.classList.add("is-birthday-board");
     }
@@ -237,7 +258,7 @@ Bobby.blackboard = (function () {
     stopBoardMedia();
     clearTimeout(runtime.birthdayBoardTimer);
     runtime.birthdayBoardTimer = null;
-    board.classList.remove("is-wallpaper", "is-classin", "is-classout-menu", "is-rickroll", "is-yangtze");
+    board.classList.remove("is-shaoxiang", "is-wallpaper", "is-classin", "is-classout-menu", "is-rickroll", "is-yangtze");
     board.tabIndex = 0;
     board.classList.add("is-yangtze", "is-active");
     board.title = "点击停止播放《长江之歌》视频，恢复数学板书";
@@ -263,7 +284,7 @@ Bobby.blackboard = (function () {
     stopBoardMedia();
     clearTimeout(runtime.birthdayBoardTimer);
     runtime.birthdayBoardTimer = null;
-    board.classList.remove("is-wallpaper", "is-classin", "is-rickroll", "is-yangtze");
+    board.classList.remove("is-shaoxiang", "is-wallpaper", "is-classin", "is-rickroll", "is-yangtze");
     board.classList.add("is-classout-menu", "is-active");
     board.tabIndex = -1;
     board.title = "偷装 ClassOut：点击图标启动";
@@ -281,7 +302,7 @@ Bobby.blackboard = (function () {
     stopBoardMedia();
     clearTimeout(runtime.birthdayBoardTimer);
     runtime.birthdayBoardTimer = null;
-    board.classList.remove("is-wallpaper", "is-classin", "is-classout-menu", "is-rickroll", "is-yangtze");
+    board.classList.remove("is-shaoxiang", "is-wallpaper", "is-classin", "is-classout-menu", "is-rickroll", "is-yangtze");
     board.tabIndex = 0;
 
     if (isRickrolled) {
@@ -506,5 +527,5 @@ Bobby.blackboard = (function () {
     }
   }
 
-  return { bindEvents, showBoard, showClassOutChooser, showClassInResult, showYangtzeBoard, hideYangtzeBoard, stopBoardMedia, renderChalkboard, startChalkboardAutoCycle };
+  return { bindEvents, showBoard, showShaoxiangBoard, showClassOutChooser, showClassInResult, showYangtzeBoard, hideYangtzeBoard, stopBoardMedia, renderChalkboard, startChalkboardAutoCycle };
 })();

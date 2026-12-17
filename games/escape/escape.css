@@ -104,7 +104,7 @@
 }
 
 /* 其它整活/游戏模式下隐身，受罚小游戏期间也不抢占操作 */
-#home-view:is(.is-complex-mode, .is-fanpai-mode, .is-chalktoss-mode) .classroom-exit-door {
+#home-view:is(.is-complex-mode, .is-fanpai-mode) .classroom-exit-door {
   opacity: 0;
   pointer-events: none;
   animation: none;

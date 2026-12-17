@@ -174,7 +174,8 @@
           <span class="board-yangtze-tag">🎤 深中泥岗实录 · 《长江之歌》</span>
           <span class="board-proj-hint">点击停唱</span>
         </div>
-        <img src="assets/scene/birthday-board.png" alt="祝 Bobby 生日快乐黑板报" draggable="false" />
+        <img class="board-birthday-photo" src="assets/scene/birthday-board.png" alt="祝 Bobby 生日快乐黑板报" draggable="false" />
+        <img class="board-shaoxiang-photo" src="assets/scene/shaoxiang.jpg" alt="考前烧香求过：讲台上摆着绿茶、Bobby 的照片和小零食" draggable="false" />
       </div>
 
       <button type="button" id="clock-edit" title="调整教室时间" aria-label="调整教室时间" aria-haspopup="dialog">
@@ -310,7 +311,8 @@
     <!-- 窄屏时给舞台留出高度，面板顺次排到下面 -->
     <div class="stage-spacer" aria-hidden="true"></div>
 
-    <!-- 左侧：轻透暖纸毛玻璃投喂卡片 -->
+    <!-- 左侧纵列：投喂卡片下方紧接情绪状态卡片，小间隙堆叠 -->
+    <div class="home-left-rail">
     <aside class="feed-sidebar" aria-label="投喂 Bobby">
       <div class="panel-header">
         <h2>投喂 Bobby</h2>
@@ -320,7 +322,7 @@
       </div>
     </aside>
 
-    <!-- 右侧：轻透暖纸毛玻璃情绪状态栏 -->
+    <!-- 左下方：轻透暖纸毛玻璃情绪状态栏（紧接投喂卡片） -->
     <aside id="status-sidebar" class="status-sidebar" aria-label="Bobby 情绪状态">
       <div class="panel-header">
         <h2>情绪状态</h2>
@@ -333,6 +335,7 @@
         状态实时联动首页台词与答疑语气
       </div>
     </aside>
+    </div>
 
     <button id="mobile-collection">伟伟道来 · 第 0 册 <span id="collection-count"></span></button>
 

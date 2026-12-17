@@ -132,9 +132,9 @@ Bobby.singing = (function () {
     updateSongLyric(0);
     Bobby.pranks.applyBobbyTransform({
       fxClass: "bobby-fx-singing",
-      headProp: "🎤",
+      portraitSrc: "assets/figure/bobby-sing-cutout.png",
       halo: true,
-      burst: ["🎵", "🌊", "♪", "♫", "🎤"],
+      burst: ["🎵", "🌊", "♪", "♫"],
       durationMs: 65000
     });
 

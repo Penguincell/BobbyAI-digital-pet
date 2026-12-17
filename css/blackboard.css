@@ -272,6 +272,26 @@
   display: block;
 }
 
+/* 考前烧香：把 shaoxiang 实拍照片作为一张画面贴在黑板左侧，保留黑板底色 */
+.birthday-board-overlay .board-shaoxiang-photo {
+  display: none;
+  width: auto;
+  max-width: 54%;
+  height: 100%;
+  object-fit: contain;
+  object-position: left center;
+  border-radius: 3px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.28);
+}
+
+.birthday-board-overlay.is-shaoxiang > .board-birthday-photo {
+  display: none;
+}
+
+.birthday-board-overlay.is-shaoxiang > .board-shaoxiang-photo {
+  display: block;
+}
+
 .classroom-scene.is-birthday-board .chalkboard-live {
   opacity: 0;
   pointer-events: none;
@@ -335,6 +355,13 @@
   height: 100%;
   border-radius: 4px;
   overflow: hidden;
+}
+
+/* 长江之歌源视频是 16:9：按原比例显示完整画面，不再用 cover 裁掉上下字幕 */
+.board-yangtze-screen {
+  width: auto;
+  max-width: 54%;
+  aspect-ratio: 16 / 9;
 }
 
 .is-classin.is-active > img,
@@ -493,6 +520,17 @@
   height: 100%;
   object-fit: cover;
   display: block;
+}
+
+.board-yangtze-screen video {
+  object-fit: contain;
+  object-position: center;
+}
+
+.is-yangtze.is-active .board-proj-hint {
+  top: 7px;
+  right: 8px;
+  bottom: auto;
 }
 
 .board-rickroll-tag,

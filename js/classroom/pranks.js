@@ -4,6 +4,15 @@ Bobby.pranks = (function () {
   const Sound = window.BobbySound;
   const { dom, runtime } = Bobby;
 
+  // 两张白底新立绘的透明底副本由 assets/figure 下的原图（bobby-shy.jpg / bobby-sing.jpg）生成
+  const SHY_PORTRAIT_SRC = "assets/figure/bobby-shy-cutout.png";
+  const SING_PORTRAIT_SRC = "assets/figure/bobby-sing-cutout.png";
+  let transformedPortraitBaseSrc = null;
+  [SHY_PORTRAIT_SRC, SING_PORTRAIT_SRC].forEach((src) => {
+    const img = new Image();
+    img.src = src;
+  });
+
   // 不说脏话挑战：保持原来的蒸汽抖动约 5 秒后自动接抛粉笔小游戏
   const NO_SWEAR_SHAKE_MS = 3000;
   let noSwearTimer = null;
@@ -118,13 +127,25 @@ Bobby.pranks = (function () {
     if (dom.bobbyPropLayer) {
       dom.bobbyPropLayer.innerHTML = "";
     }
+    if (transformedPortraitBaseSrc && dom.bobbyCharacterBtn) {
+      const portrait = dom.bobbyCharacterBtn.querySelector(".bobby-portrait");
+      if (portrait) portrait.setAttribute("src", transformedPortraitBaseSrc);
+      transformedPortraitBaseSrc = null;
+    }
   }
 
-  function applyBobbyTransform({ fxClass = "", headProp = "", halo = false, burst = [], durationMs = 5500 } = {}) {
+  function applyBobbyTransform({ fxClass = "", headProp = "", halo = false, burst = [], durationMs = 5500, portraitSrc = "" } = {}) {
     clearBobbyTransform();
     if (dom.bobbyCharacterBtn && fxClass) {
       void dom.bobbyCharacterBtn.offsetWidth;
       dom.bobbyCharacterBtn.classList.add(fxClass);
+    }
+    if (portraitSrc && dom.bobbyCharacterBtn) {
+      const portrait = dom.bobbyCharacterBtn.querySelector(".bobby-portrait");
+      if (portrait) {
+        transformedPortraitBaseSrc = portrait.getAttribute("src") || "assets/figure/bobby-figure.png";
+        portrait.setAttribute("src", portraitSrc);
+      }
     }
     if (dom.bobbyPropLayer) {
       if (halo) {
@@ -186,7 +207,7 @@ Bobby.pranks = (function () {
       wooden_fish: { fxClass: "bobby-fx-zen", halo: true, burst: ["功德+1", "🪵", "功德+1", "✨"], durationMs: 6000 },
       no_swear_challenge: { fxClass: "bobby-fx-steam", headProp: "💢", burst: ["💨", "💢", "🔥", "💨"], durationMs: NO_SWEAR_SHAKE_MS },
       burn_incense: { fxClass: "bobby-fx-divine", halo: true, headProp: "🕯️", burst: ["✨", "📜", "✨", "🌟"], durationMs: 6200 },
-      canteen_birthday: { fxClass: "bobby-fx-birthday", headProp: "🎉", burst: ["🎂", "🎊", "🎈", "✨", "🎉"], durationMs: 6000 },
+      canteen_birthday: { fxClass: "bobby-fx-birthday", headProp: "🎉", burst: ["🎂", "🎊", "🎈", "✨", "🎉"], durationMs: 6000, portraitSrc: SHY_PORTRAIT_SRC },
       faster_solution: { fxClass: "bobby-fx-shocked", headProp: "⚡", burst: ["啊？", "哦。", "哦——", "⚡"], durationMs: 5500 }
     };
     const tf = transformMap[act.id];
@@ -196,6 +217,9 @@ Bobby.pranks = (function () {
     }
     if (act.id === "ugly_wallpaper") {
       Bobby.blackboard.showBoard(true);
+    }
+    if (act.id === "burn_incense" && typeof Bobby.blackboard.showShaoxiangBoard === "function") {
+      Bobby.blackboard.showShaoxiangBoard();
     }
     if (act.id === "canteen_birthday") {
       Bobby.blackboard.showBoard();

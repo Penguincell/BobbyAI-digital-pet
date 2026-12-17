@@ -6,7 +6,13 @@
   #sheet-content .mobile-2048 { grid-column: 1 / -1; text-align: center; }
 }
 @media (max-width: 920px) {
-  #home-view:is(.is-complex-mode, .is-fanpai-mode, .is-chalktoss-mode, .is-escape-mode) .mobile-actions { display: none; }
+  #home-view:is(.is-complex-mode, .is-fanpai-mode, .is-escape-mode) .mobile-actions { display: none; }
+  /* 抛粉笔只收起「课堂整活」「伟伟道来」两个按钮，书架等其余入口保持原位 */
+  #home-view.is-chalktoss-mode .mobile-actions #mobile-pranks,
+  #home-view.is-chalktoss-mode .mobile-actions #mobile-chat {
+    visibility: hidden;
+    pointer-events: none;
+  }
 }
 #mobile-sheet {
   margin: auto;
