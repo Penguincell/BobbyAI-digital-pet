@@ -54,7 +54,7 @@
 </head>
 <body>
   <!-- =========================================================
-       视图 1：沉浸式教室首页（午后暖阳黑板 + Bobby 电子宠物）
+       视图 1：沉浸式教室首页（教室黑板 + Bobby 电子宠物）
        ========================================================= -->
   <section id="home-view" class="view view--active" aria-label="BobbyAI 教室首页">
     <!-- 顶部悬浮极简胶囊栏（不遮挡教室吊灯与光影） -->
@@ -74,7 +74,7 @@
               <circle cx="8.5" cy="8.5" r="1.5"></circle>
               <polyline points="21 15 16 10 5 21"></polyline>
             </svg>
-            <span id="scene-switcher-label">晴朗午后</span>
+            <span id="scene-switcher-label">深中泥岗 · 晴朗教室</span>
           </button>
           <div id="scene-menu" class="scene-menu hidden" role="menu" aria-label="教室场景切换"></div>
         </div>
@@ -130,7 +130,7 @@
 
     <!-- 教室场景层：背景 + 站在讲台后的 Bobby（只露上半身，台沿压住他） -->
     <div class="scene-frame">
-    <main id="classroom-scene" class="classroom-scene" data-scene-theme="afternoon" aria-label="教室场景">
+    <main id="classroom-scene" class="classroom-scene" data-scene-theme="morning" aria-label="教室场景">
       <!-- 全屏 2D 校园教室背景层 -->
       <div id="classroom-backdrop" class="classroom-backdrop" aria-hidden="true"></div>
       <div class="classroom-vignette" aria-hidden="true"></div>
@@ -178,7 +178,7 @@
           <span class="board-yangtze-tag">🎤 深中泥岗实录 · 《长江之歌》</span>
           <span class="board-proj-hint">点击停唱</span>
         </div>
-        <img src="assets/birthday-board.png" alt="祝 Bobby 生日快乐黑板报" draggable="false" />
+        <img src="assets/scene/birthday-board.png" alt="祝 Bobby 生日快乐黑板报" draggable="false" />
       </div>
 
       <button id="chalk-incident" hidden type="button" aria-label="指着粉笔碎片问 Bobby">
@@ -269,7 +269,7 @@
         <!-- Bobby 漫画立绘（可分部位点击互动 & 连点彩蛋；鼠标靠近会微微放大） -->
         <button id="bobby-character-btn" class="bobby-character" type="button" title="戳一戳 Bobby（头部、粉笔、T恤、书本各有彩蛋！）">
           <img
-            src="assets/bobby-figure.png"
+            src="assets/figure/bobby-figure.png"
             alt="Bobby 老师漫画形象"
             class="bobby-portrait"
             draggable="false"

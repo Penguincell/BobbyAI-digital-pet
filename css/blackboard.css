@@ -238,10 +238,6 @@
   pointer-events: none;
 }
 
-.classroom-scene[data-scene-id="classic"] .blackboard-frame {
-  display: none;
-}
-
 /* 🎂 生日整活触发时，整面黑板切换为矫正修复后的真实生日黑板报（位于 Bobby 身后） */
 .birthday-board-overlay {
   position: absolute;
@@ -281,23 +277,19 @@
   pointer-events: none;
   transition: opacity 0.3s ease;
 }
-.classroom-scene[data-scene-id="classic"] .chalkboard-live {
-  display: none;
-}
-
-.classroom-scene:not([data-scene-id="classic"]) .desk-object--eraser {
+.desk-object--eraser {
   display: none;
 }
 
 .ls-wallpaper { display: none; }
 .is-wallpaper.is-active .ls-wallpaper {
   display: block; color: transparent;
-  background: #132f32 url("../assets/canteen-wallpaper.jpg") center / cover no-repeat;
+  background: #132f32 var(--wallpaper-photo, url("../assets/photos/emoji_5.jpg")) center / cover no-repeat;
 }
 .is-wallpaper.is-active .ls-wallpaper { width: 49%; height: 100%; }
 .is-wallpaper.is-active img { display: none; }
 .is-wallpaper.is-laughing .ls-wallpaper {
-  background: #fff url("../assets/naiwa_bobby.gif") center / contain no-repeat;
+  background: #fff url("../assets/figure/naiwa_bobby.gif") center / contain no-repeat;
 }
 
 /* ClassIn 成功启动 / ClassOut Rickroll / 长江之歌现场视频 黑板投影模式（铺在黑板左半区，避开 Bobby 站位） */

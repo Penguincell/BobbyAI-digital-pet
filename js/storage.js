@@ -371,7 +371,7 @@ window.BobbyStorage = (function () {
   // ---------- 场景与音效偏好 ----------
   function getScenePreference() {
     const saved = localStorage.getItem(KEYS.SCENE_ID);
-    const valid = ["nigang-day", "nigang-night", "nigang-courtyard", "classic", "auto"];
+    const valid = ["nigang-day", "nigang-night", "auto"];
     return valid.includes(saved) ? saved : "nigang-day";
   }
 

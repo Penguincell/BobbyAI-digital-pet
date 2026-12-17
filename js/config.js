@@ -158,7 +158,7 @@ window.BobbyConfig = {
       id: "nigang-day",
       label: "深中泥岗 · 晴朗教室",
       desc: "红砖连廊窗景 · 现代纳米黑板",
-      image: "assets/scene-nigang-day.png",
+      image: "assets/scene/scene-nigang-day.png",
       theme: "morning",
       layout: {
         "--board-left": "35.4%",
@@ -188,7 +188,7 @@ window.BobbyConfig = {
       id: "nigang-night",
       label: "深中泥岗 · 晚自习",
       desc: "星夜红砖楼 · 暖灯教室",
-      image: "assets/scene-nigang-night.png",
+      image: "assets/scene/scene-nigang-night.png",
       theme: "night",
       layout: {
         "--board-left": "34.0%",
@@ -215,52 +215,23 @@ window.BobbyConfig = {
       }
     },
     {
-      id: "nigang-courtyard",
-      label: "深中泥岗 · 钟楼连廊",
-      desc: "红砖灰瓦拱廊 · 户外研讨",
-      image: "assets/scene-nigang-courtyard.png",
-      theme: "afternoon",
-      layout: {
-        "--board-left": "43.8%",
-        "--board-top": "41.0%",
-        "--board-width": "23.0%",
-        "--board-height": "27.8%",
-        "--full-board-left": "43.0%",
-        "--full-board-top": "40.2%",
-        "--full-board-width": "42.6%",
-        "--full-board-height": "29.6%",
-        "--podium-left": "68.8%",
-        "--podium-bottom": "27.6%",
-        "--podium-height": "28.5%",
-        "--clock-display": "none",
-        "--tablet-display": "none"
-      }
-    },
-    {
-      id: "classic",
-      label: "经典原版教室",
-      desc: "最初的教室记忆",
-      image: "assets/scene-bg.png",
-      theme: "classic",
-      layout: {
-        "--podium-left": "63.5254%",
-        "--podium-bottom": "41.233%",
-        "--podium-height": "28.646%",
-        "--clock-left": "54.82%",
-        "--clock-top": "21.08%",
-        "--clock-width": "4.55%",
-        "--clock-height": "4.15%",
-        "--clock-display": "flex",
-        "--tablet-display": "none"
-      }
-    },
-    {
       id: "auto",
-      label: "随时间自动",
-      desc: "日间/晚自习自动切换",
+      label: "自定义（随时间切换）",
+      desc: "按本机时间自动切换",
       image: null,
       theme: "auto"
     }
+  ],
+
+  // 5.2 「换桌面丑照」轮换图库（emoji_5 为原先的食堂抓拍，放在首位保持原有体验）
+  WALLPAPER_PHOTOS: [
+    "assets/photos/emoji_5.jpg",
+    "assets/photos/emoji_1.jpg",
+    "assets/photos/emoji_2.jpg",
+    "assets/photos/emoji_3.jpg",
+    "assets/photos/emoji_4.jpg",
+    "assets/photos/emoji_6.jpg",
+    "assets/photos/emoji_7.jpg"
   ],
 
   PET_CLICK_LINES: [

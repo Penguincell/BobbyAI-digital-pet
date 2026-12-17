@@ -1,8 +1,10 @@
 Bobby.blackboard = (function () {
+  const Config = window.BobbyConfig;
   const Sound = window.BobbySound;
   const Storage = window.BobbyStorage;
   const { dom, runtime } = Bobby;
   let babyLaughAudio = null;
+  let wallpaperPhotoIdx = 0;
 
   function getRickrollVideo() {
     return document.getElementById("rickroll-video");
@@ -59,6 +61,17 @@ Bobby.blackboard = (function () {
     board.classList.remove("is-laughing", "is-classin", "is-rickroll", "is-yangtze");
     board.tabIndex = 0;
     board.classList.toggle("is-wallpaper", wallpaper);
+    if (wallpaper) {
+      const photos = Config.WALLPAPER_PHOTOS || [];
+      const photo = photos[wallpaperPhotoIdx % photos.length];
+      wallpaperPhotoIdx = (wallpaperPhotoIdx + 1) % Math.max(photos.length, 1);
+      const wallpaperEl = board.querySelector(".ls-wallpaper");
+      if (photo && wallpaperEl) {
+        // 自定义属性里的相对 URL 会按样式表所在目录解析，这里直接写入绝对地址
+        const photoUrl = new URL(photo, document.baseURI).href;
+        wallpaperEl.style.setProperty("--wallpaper-photo", `url("${photoUrl}")`);
+      }
+    }
     board.title = wallpaper ? "点一下照片试试" : "点击恢复数学板书";
     board.setAttribute("aria-label", board.title);
     clearTimeout(runtime.birthdayBoardTimer);
@@ -253,7 +266,6 @@ Bobby.blackboard = (function () {
     clearInterval(runtime.chalkboardTimer);
     runtime.chalkboardTimer = setInterval(() => {
       if (runtime.currentView !== "home") return;
-      if (dom.classroomScene && dom.classroomScene.dataset.sceneId === "classic") return;
       renderChalkboard(runtime.chalkboardIdx + 1, { animateWipe: true });
     }, 14000);
   }

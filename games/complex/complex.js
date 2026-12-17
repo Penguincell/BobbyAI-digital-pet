@@ -5,8 +5,8 @@ Bobby.complex = (function () {
 
   const STATS_KEY = "bobby_complex_stats_v1";
   const SURVIVE_MS = 60000;
-  const FRONT_SPRITE = "assets/bobby-figure.png";
-  const GUN_SPRITE = "assets/bobby-gun.png";
+  const FRONT_SPRITE = "assets/figure/bobby-figure.png";
+  const GUN_SPRITE = "assets/figure/bobby-gun.png";
   const gunPreload = new Image();
   gunPreload.src = GUN_SPRITE;
 

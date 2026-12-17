@@ -8,7 +8,6 @@ Bobby.scene = (function () {
     const now = new Date();
     const hour = now.getHours();
     if (hour >= 18 || hour < 6) return "nigang-night";
-    if (hour >= 11 && hour < 14 && !Bobby.moments.lunchLine(now)) return "nigang-courtyard";
     return "nigang-day";
   }
 
@@ -24,8 +23,8 @@ Bobby.scene = (function () {
       dom.classroomBackdrop.style.backgroundImage = `url("${effective.image}")`;
     }
     if (dom.classroomScene) {
-      dom.classroomScene.dataset.sceneTheme = effective.theme || "afternoon";
-      dom.classroomScene.dataset.sceneId = effective.id || "afternoon";
+      dom.classroomScene.dataset.sceneTheme = effective.theme || "morning";
+      dom.classroomScene.dataset.sceneId = effective.id || "nigang-day";
       if (effective.layout) {
         Object.entries(effective.layout).forEach(([k, v]) => {
           dom.classroomScene.style.setProperty(k, v);
@@ -33,7 +32,7 @@ Bobby.scene = (function () {
       }
     }
     if (dom.sceneSwitcherLabel) {
-      dom.sceneSwitcherLabel.textContent = pref.id === "auto" ? `自动·${effective.label}` : pref.label;
+      dom.sceneSwitcherLabel.textContent = pref.id === "auto" ? `自定义·${effective.label}` : pref.label;
     }
 
     Storage.setScenePreference(pref.id);
