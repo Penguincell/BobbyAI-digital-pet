@@ -153,54 +153,18 @@
 }
 
 .w2048-tile {
-  position: relative;
+  display: block;
   width: 100%;
   height: 100%;
-  border-radius: 10px;
-  overflow: hidden;
-  background: var(--tile-bg, #f7efe4);
-  color: var(--tile-fg, #3a2d22);
-  border: 1.5px solid var(--tile-border, rgba(28, 25, 23, 0.12));
-  box-shadow: 0 3px 10px rgba(24, 20, 14, 0.12);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 2px;
-  padding: 4px;
+  pointer-events: none;
+  font-family: Arial, sans-serif;
   animation: w2048Pop 0.16s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.w2048-tile-num {
-  font-family: var(--font-mono);
-  font-size: clamp(20px, 5vw, 28px);
-  font-weight: 900;
-  line-height: 1.05;
-  letter-spacing: -0.5px;
-}
-
-.w2048-tile--lg .w2048-tile-num {
-  font-size: clamp(16px, 4.2vw, 22px);
-}
-
-.w2048-tile-vol {
-  font-size: 11px;
-  font-weight: 700;
-  opacity: 0.88;
-  line-height: 1.1;
-}
-
-.w2048-tile-mini {
-  position: absolute;
-  right: 4px;
-  top: 4px;
-  width: 18px;
-  height: 24px;
-  border-radius: 3px;
-  object-fit: cover;
-  border: 1px solid rgba(255, 255, 255, 0.78);
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2);
-  pointer-events: none;
+@media (max-width: 460px) {
+  .w2048-grid { gap: 5px; padding: 6px; }
+  .w2048-cell { border-radius: 6px; }
+  .w2048-body { padding-inline: 10px; }
 }
 
 /* 悬停底部《伟伟道来》书架时同步浮现的 2048 入口胶囊 */
@@ -239,19 +203,6 @@
   background: var(--pine, #1f533e);
   color: #fffef6;
   border-color: var(--pine, #1f533e);
-}
-
-.w2048-tile--ultimate {
-  background: linear-gradient(135deg, #b83b2b 0%, #d4962a 100%);
-  color: #fffef6;
-  flex-direction: column;
-  text-align: center;
-  padding: 6px;
-  font-family: var(--font-serif);
-  font-weight: 800;
-  font-size: 13px;
-  line-height: 1.3;
-  box-shadow: 0 0 18px rgba(212, 150, 42, 0.55);
 }
 
 @keyframes w2048Pop {
