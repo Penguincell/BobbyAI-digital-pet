@@ -158,7 +158,7 @@ window.BobbyConfig = {
       id: "nigang-day",
       label: "深中泥岗 · 晴朗教室",
       desc: "红砖连廊窗景 · 现代纳米黑板",
-      image: "assets/scene/scene-nigang-day.png",
+      image: "assets/scene/scene-nigang-day.webp",
       theme: "morning",
       layout: {
         "--board-left": "35.4%",
@@ -188,7 +188,7 @@ window.BobbyConfig = {
       id: "nigang-night",
       label: "深中泥岗 · 晚自习",
       desc: "星夜红砖楼 · 暖灯教室",
-      image: "assets/scene/scene-nigang-night.png",
+      image: "assets/scene/scene-nigang-night.webp",
       theme: "night",
       layout: {
         "--board-left": "34.0%",
@@ -225,14 +225,14 @@ window.BobbyConfig = {
 
   // 5.2 「换桌面丑照」轮换图库（emoji_5 为原先的食堂抓拍，放在首位保持原有体验）
   WALLPAPER_PHOTOS: [
-    "assets/photos/emoji_5.jpg",
-    "assets/photos/emoji_1.jpg",
-    "assets/photos/emoji_2.jpg",
-    "assets/photos/emoji_3.jpg",
-    "assets/photos/emoji_4.jpg",
-    "assets/photos/emoji_6.jpg",
-    "assets/photos/emoji_7.jpg",
-    "assets/photos/emoji_8.png"
+    "assets/photos/emoji_5.webp",
+    "assets/photos/emoji_1.webp",
+    "assets/photos/emoji_2.webp",
+    "assets/photos/emoji_3.webp",
+    "assets/photos/emoji_4.webp",
+    "assets/photos/emoji_6.webp",
+    "assets/photos/emoji_7.webp",
+    "assets/photos/emoji_8.webp"
   ],
 
   PET_CLICK_LINES: [
@@ -554,7 +554,7 @@ window.BobbyConfig = {
       title: "《伟伟道来》第 1 册",
       topics: "1 预备知识 · 2 函数",
       edition: "高中数学指导",
-      image: "assets/books/book-01.jpg",
+      image: "assets/books/book-01.webp",
       bobbyLine: "《伟伟道来》第 1 册：预备知识与函数！打地基的一本——集合、映射、定义域、单调性全在这儿，这本没吃透后头全白搭！"
     },
     {
@@ -562,7 +562,7 @@ window.BobbyConfig = {
       title: "《伟伟道来》第 2 册",
       topics: "3 导数",
       edition: "高中数学指导",
-      image: "assets/books/book-02.jpg",
+      image: "assets/books/book-02.webp",
       bobbyLine: "《伟伟道来》第 2 册：导数！我的看家本事——切线、极值、含参讨论、放缩压轴全收齐了。这破导还求不出来？翻这本！"
     },
     {
@@ -570,7 +570,7 @@ window.BobbyConfig = {
       title: "《伟伟道来》第 3 册",
       topics: "4 三角函数 · 5 平面向量",
       edition: "高中数学指导",
-      image: "assets/books/book-03.jpg",
+      image: "assets/books/book-03.webp",
       bobbyLine: "《伟伟道来》第 3 册：三角函数与平面向量！单位圆、诱导公式、正余弦图像，外加向量加减与数量积——数形结合最顺手的一册！"
     },
     {
@@ -578,7 +578,7 @@ window.BobbyConfig = {
       title: "《伟伟道来》第 4 册",
       topics: "6 数列 · 7 复数",
       edition: "高中数学指导",
-      image: "assets/books/book-04.jpg",
+      image: "assets/books/book-04.webp",
       bobbyLine: "《伟伟道来》第 4 册：数列与复数！记住我《考前必读》亲手写的——错复数题我剁了你！数列不可能错选，只可能少选！"
     },
     {
@@ -586,7 +586,7 @@ window.BobbyConfig = {
       title: "《伟伟道来》第 5 册",
       topics: "8 立体几何",
       edition: "高中数学指导",
-      image: "assets/books/book-05.jpg",
+      image: "assets/books/book-05.webp",
       bobbyLine: "《伟伟道来》第 5 册：立体几何！正方体、棱锥、外接球、空间向量建系——这题不用空间向量你就被筛选了！"
     },
     {
@@ -594,7 +594,7 @@ window.BobbyConfig = {
       title: "《伟伟道来》第 6 册",
       topics: "9 解析几何",
       edition: "高中数学指导",
-      image: "assets/books/book-06.jpg",
+      image: "assets/books/book-06.webp",
       bobbyLine: "《伟伟道来》第 6 册：解析几何！直线、椭圆、双曲线、抛物线，硬算联立韦达定理——这本最考计算功底，别看错符号啊！"
     },
     {
@@ -602,7 +602,7 @@ window.BobbyConfig = {
       title: "《伟伟道来》第 7 册",
       topics: "10 计数原理 · 11 概率 · 12 统计",
       edition: "高中数学指导",
-      image: "assets/books/book-07.jpg",
+      image: "assets/books/book-07.webp",
       bobbyLine: "《伟伟道来》第 7 册：计数原理、概率与统计！排列组合、正态分布、期望方差——先把它整明白再谈打麻将，久赌必输！"
     },
     {
@@ -610,7 +610,7 @@ window.BobbyConfig = {
       title: "《伟伟道来》第 8 册",
       topics: "13 线性代数 · 14 空间解析几何",
       edition: "学生恶搞加编 · 大学",
-      image: "assets/books/book-08.jpg",
+      image: "assets/books/book-08.webp",
       bobbyLine: "《伟伟道来》第 8 册：线性代数与空间解析几何！这本是你们小兔崽子恶搞塞进来的——特征值、行列式降阶全在里头，嘴上嫌弃但真管用！"
     },
     {
@@ -618,7 +618,7 @@ window.BobbyConfig = {
       title: "《伟伟道来》第 9 册",
       topics: "15 微积分",
       edition: "学生恶搞加编 · 大学",
-      image: "assets/books/book-09.jpg",
+      image: "assets/books/book-09.webp",
       bobbyLine: "《伟伟道来》第 9 册：微积分！定积分面积、旋转体体积、洛必达与泰勒展开——又一本你们瞎加的，大学高数期末救命靠它还真行！"
     },
     {
@@ -626,7 +626,7 @@ window.BobbyConfig = {
       title: "《伟伟道来》第 10 册",
       topics: "16 C语言 · 17 C++ · 18 Python",
       edition: "学生恶搞加编 · 大学",
-      image: "assets/books/book-10.jpg",
+      image: "assets/books/book-10.webp",
       bobbyLine: "《伟伟道来》第 10 册：C 语言、C++ 和 Python 程序设计？！不儿，我一教数学的你们连写代码都给我编进去了？行，循环和递归我也略懂一二！"
     },
     {
@@ -634,7 +634,7 @@ window.BobbyConfig = {
       title: "《伟伟道来》第 11 册",
       topics: "19 数字电路 · 20 模拟电路",
       edition: "学生恶搞加编 · 大学",
-      image: "assets/books/book-11.jpg",
+      image: "assets/books/book-11.webp",
       bobbyLine: "《伟伟道来》第 11 册：数字电路与模拟电路？！逻辑门、运放电路都印我名儿上了……这帮小兔崽子真是啥都敢塞，模电挂科别赖我啊！"
     }
   ],

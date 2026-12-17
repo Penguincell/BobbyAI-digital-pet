@@ -5,8 +5,8 @@ Bobby.complex = (function () {
 
   const STATS_KEY = "bobby_complex_stats_v1";
   const SURVIVE_MS = 60000;
-  const FRONT_SPRITE = "assets/figure/bobby-figure.png";
-  const GUN_SPRITE = "assets/figure/bobby-gun.png";
+  const FRONT_SPRITE = "assets/figure/bobby-figure.webp";
+  const GUN_SPRITE = "assets/figure/bobby-gun.webp";
   const gunPreload = new Image();
   gunPreload.src = GUN_SPRITE;
 
@@ -18,26 +18,26 @@ Bobby.complex = (function () {
   ];
 
   const QUESTIONS = [
-    { image: "assets/complex/c1.png",  ans: "i",      opts: ["i", "−i", "1", "−1"],            explain: "2025 ÷ 4 余 1，所以 i²⁰²⁵ = i！" },
-    { image: "assets/complex/c2.png",  ans: "−1",     opts: ["−1", "1", "i", "−i"],            explain: "2026 ÷ 4 余 2，所以 i²⁰²⁶ = i² = −1！" },
-    { image: "assets/complex/c3.png",  ans: "−4",     opts: ["−4", "−4i", "4", "3"],           explain: "虚部是实数 −4，不带 i！说了八百遍了！" },
-    { image: "assets/complex/c4.png",  ans: "2 − 5i", opts: ["2 − 5i", "−2 + 5i", "−2 − 5i", "5 + 2i"], explain: "共轭复数实部不变、虚部变号，得 2 − 5i！" },
-    { image: "assets/complex/c5.png",  ans: "5",      opts: ["5", "25", "7", "−1"],            explain: "|3 − 4i| = √(3² + (−4)²) = 5！" },
-    { image: "assets/complex/c6.png",  ans: "i",      opts: ["i", "−i", "1", "−1"],            explain: "(1+i)/(1−i) = (1+i)²/2 = 2i/2 = i！" },
-    { image: "assets/complex/c7.png",  ans: "−i",     opts: ["−i", "i", "1", "−1"],            explain: "(1−i)/(1+i) = (1−i)²/2 = −2i/2 = −i！" },
-    { image: "assets/complex/c8.png",  ans: "2i",     opts: ["2i", "2", "0", "−2i"],           explain: "(1+i)² = 1 + 2i + i² = 2i！" },
-    { image: "assets/complex/c9.png",  ans: "−2i",    opts: ["−2i", "2i", "2", "0"],           explain: "(1−i)² = 1 − 2i + i² = −2i！" },
-    { image: "assets/complex/c10.png", ans: "第一象限", opts: ["第一象限", "第二象限", "第三象限", "第四象限"], explain: "i(2−i) = 1 + 2i，对应 (1, 2) 在第一象限！" },
-    { image: "assets/complex/c11.png", ans: "√2",     opts: ["√2", "2", "1", "√3"],            explain: "|1 + i| = √(1² + 1²) = √2！" },
-    { image: "assets/complex/c12.png", ans: "13",     opts: ["13", "5", "−5", "13i"],          explain: "z·z̄ = |z|² = 2² + 3² = 13！" },
-    { image: "assets/complex/c13.png", ans: "1 − i",  opts: ["1 − i", "1 + i", "2 − 2i", "1 − 2i"], explain: "2/(1+i) = 2(1−i)/2 = 1 − i！" },
-    { image: "assets/complex/c14.png", ans: "−1",     opts: ["−1", "1", "3", "−3"],            explain: "a = 1, b = −2，所以 a + b = −1！" },
-    { image: "assets/complex/c15.png", ans: "1/2",    opts: ["1/2", "1/2 i", "−1/2", "1"],     explain: "i/(1+i) = (1+i)/2，虚部是实数 1/2！" },
-    { image: "assets/complex/c16.png", ans: "2",      opts: ["2", "4", "√2", "√3"],            explain: "|−1 + √3 i| = √(1 + 3) = 2！" },
-    { image: "assets/complex/c17.png", ans: "−1 + i", opts: ["−1 + i", "1 + i", "−1 − i", "1 − i"], explain: "z = 2i/(1−i) = 2i(1+i)/2 = −1 + i！" },
-    { image: "assets/complex/c18.png", ans: "0",      opts: ["0", "1", "−1", "2i"],            explain: "连续四次幂之和 i − 1 − i + 1 = 0！" },
-    { image: "assets/complex/c19.png", ans: "−1",     opts: ["−1", "1", "±1", "0"],            explain: "纯虚数要求实部为 0 且虚部不为 0，m = 1 舍去，只能 m = −1！" },
-    { image: "assets/complex/c20.png", ans: "{1, 2}", opts: ["{1, 2}", "{1}", "{2}", "∅"],     explain: "x² − 3x + 2 = 0 的解集就是 {1, 2}，交集为 {1, 2}！" }
+    { image: "assets/complex/c1.webp",  ans: "i",      opts: ["i", "−i", "1", "−1"],            explain: "2025 ÷ 4 余 1，所以 i²⁰²⁵ = i！" },
+    { image: "assets/complex/c2.webp",  ans: "−1",     opts: ["−1", "1", "i", "−i"],            explain: "2026 ÷ 4 余 2，所以 i²⁰²⁶ = i² = −1！" },
+    { image: "assets/complex/c3.webp",  ans: "−4",     opts: ["−4", "−4i", "4", "3"],           explain: "虚部是实数 −4，不带 i！说了八百遍了！" },
+    { image: "assets/complex/c4.webp",  ans: "2 − 5i", opts: ["2 − 5i", "−2 + 5i", "−2 − 5i", "5 + 2i"], explain: "共轭复数实部不变、虚部变号，得 2 − 5i！" },
+    { image: "assets/complex/c5.webp",  ans: "5",      opts: ["5", "25", "7", "−1"],            explain: "|3 − 4i| = √(3² + (−4)²) = 5！" },
+    { image: "assets/complex/c6.webp",  ans: "i",      opts: ["i", "−i", "1", "−1"],            explain: "(1+i)/(1−i) = (1+i)²/2 = 2i/2 = i！" },
+    { image: "assets/complex/c7.webp",  ans: "−i",     opts: ["−i", "i", "1", "−1"],            explain: "(1−i)/(1+i) = (1−i)²/2 = −2i/2 = −i！" },
+    { image: "assets/complex/c8.webp",  ans: "2i",     opts: ["2i", "2", "0", "−2i"],           explain: "(1+i)² = 1 + 2i + i² = 2i！" },
+    { image: "assets/complex/c9.webp",  ans: "−2i",    opts: ["−2i", "2i", "2", "0"],           explain: "(1−i)² = 1 − 2i + i² = −2i！" },
+    { image: "assets/complex/c10.webp", ans: "第一象限", opts: ["第一象限", "第二象限", "第三象限", "第四象限"], explain: "i(2−i) = 1 + 2i，对应 (1, 2) 在第一象限！" },
+    { image: "assets/complex/c11.webp", ans: "√2",     opts: ["√2", "2", "1", "√3"],            explain: "|1 + i| = √(1² + 1²) = √2！" },
+    { image: "assets/complex/c12.webp", ans: "13",     opts: ["13", "5", "−5", "13i"],          explain: "z·z̄ = |z|² = 2² + 3² = 13！" },
+    { image: "assets/complex/c13.webp", ans: "1 − i",  opts: ["1 − i", "1 + i", "2 − 2i", "1 − 2i"], explain: "2/(1+i) = 2(1−i)/2 = 1 − i！" },
+    { image: "assets/complex/c14.webp", ans: "−1",     opts: ["−1", "1", "3", "−3"],            explain: "a = 1, b = −2，所以 a + b = −1！" },
+    { image: "assets/complex/c15.webp", ans: "1/2",    opts: ["1/2", "1/2 i", "−1/2", "1"],     explain: "i/(1+i) = (1+i)/2，虚部是实数 1/2！" },
+    { image: "assets/complex/c16.webp", ans: "2",      opts: ["2", "4", "√2", "√3"],            explain: "|−1 + √3 i| = √(1 + 3) = 2！" },
+    { image: "assets/complex/c17.webp", ans: "−1 + i", opts: ["−1 + i", "1 + i", "−1 − i", "1 − i"], explain: "z = 2i/(1−i) = 2i(1+i)/2 = −1 + i！" },
+    { image: "assets/complex/c18.webp", ans: "0",      opts: ["0", "1", "−1", "2i"],            explain: "连续四次幂之和 i − 1 − i + 1 = 0！" },
+    { image: "assets/complex/c19.webp", ans: "−1",     opts: ["−1", "1", "±1", "0"],            explain: "纯虚数要求实部为 0 且虚部不为 0，m = 1 舍去，只能 m = −1！" },
+    { image: "assets/complex/c20.webp", ans: "{1, 2}", opts: ["{1, 2}", "{1}", "{2}", "∅"],     explain: "x² − 3x + 2 = 0 的解集就是 {1, 2}，交集为 {1, 2}！" }
   ];
 
   const state = {

@@ -1,1 +1,4 @@
 /assets/local-photos/
+
+# Local Netlify folder
+.netlify

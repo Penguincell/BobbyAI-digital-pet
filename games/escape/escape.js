@@ -7,8 +7,8 @@ Bobby.escape = (function () {
   const TOTAL_GAME_MS = 28000; // 28 秒对应 12:15 -> 12:40
   const GRACE_MS = 60;         // 回头宽容帧 60ms，专注时能稳稳刹停
   const SNEAK_SPEED = 12.5;    // 累计需偷溜 8 秒即可冲出后门
-  const FRONT_SPRITE = "assets/figure/bobby-figure.png";
-  const BACK_SPRITE = "assets/figure/bobby-back.png";
+  const FRONT_SPRITE = "assets/figure/bobby-figure.webp";
+  const BACK_SPRITE = "assets/figure/bobby-back.webp";
   // 预加载背影立绘，保证转身零闪烁
   const backPreload = new Image();
   backPreload.src = BACK_SPRITE;

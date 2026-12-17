@@ -353,7 +353,7 @@
 }
 
 /* 10:13 的腮红和立绘同步摇摆，避免晃到眼镜上。 */
-.bobby-birthday-blush:has(.bobby-portrait[src$="bobby-figure.png"])::after {
+.bobby-birthday-blush:has(.bobby-portrait[src$="bobby-figure.webp"])::after {
   content: "";
   position: absolute;
   inset: 0;

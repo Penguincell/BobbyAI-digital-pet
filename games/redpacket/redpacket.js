@@ -135,7 +135,7 @@ Bobby.redpacket = (function () {
     row.className = "rp-chat-row rp-chat-row--text";
     const avatar = document.createElement("img");
     avatar.className = "rp-chat-avatar";
-    avatar.src = "assets/bobby-avatar.png";
+    avatar.src = "assets/bobby-avatar.webp";
     avatar.alt = "Bobby";
     avatar.draggable = false;
     const msg = document.createElement("div");
@@ -250,7 +250,7 @@ Bobby.redpacket = (function () {
       const row = document.createElement("div");
       row.className = "rp-chat-row";
       row.innerHTML = `
-        <img class="rp-chat-avatar" src="assets/bobby-avatar.png" alt="Bobby" draggable="false" />
+        <img class="rp-chat-avatar" src="assets/bobby-avatar.webp" alt="Bobby" draggable="false" />
         <div class="rp-chat-msg">
           <div class="rp-chat-sender">Bobby</div>
           <button id="rp-packet-bubble" class="rp-packet-bubble" type="button" aria-label="Bobby 的红包：恭喜发财，大吉大利">
@@ -335,7 +335,7 @@ Bobby.redpacket = (function () {
       e.winnerAvatar.className = `rp-winner-avatar ${isMe ? "rp-winner-avatar--me" : "rp-winner-avatar--bobby"}`;
       e.winnerAvatar.innerHTML = isMe
         ? "我"
-        : `<img src="assets/bobby-avatar.png" alt="Bobby" draggable="false" />`;
+        : `<img src="assets/bobby-avatar.webp" alt="Bobby" draggable="false" />`;
     }
     if (e.winnerName) e.winnerName.textContent = isMe ? "我" : "Bobby";
     if (e.winnerTime) e.winnerTime.textContent = rpState.resultTime || formatClock(new Date());

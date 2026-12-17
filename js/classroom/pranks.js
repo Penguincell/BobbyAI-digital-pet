@@ -5,8 +5,8 @@ Bobby.pranks = (function () {
   const { dom, runtime } = Bobby;
 
   // 两张白底新立绘的透明底副本由 assets/figure 下的原图（bobby-shy.jpg / bobby-sing.jpg）生成
-  const SHY_PORTRAIT_SRC = "assets/figure/bobby-shy-cutout.png";
-  const SING_PORTRAIT_SRC = "assets/figure/bobby-sing-cutout.png";
+  const SHY_PORTRAIT_SRC = "assets/figure/bobby-shy-cutout.webp";
+  const SING_PORTRAIT_SRC = "assets/figure/bobby-sing-cutout.webp";
   let transformedPortraitBaseSrc = null;
   [SHY_PORTRAIT_SRC, SING_PORTRAIT_SRC].forEach((src) => {
     const img = new Image();
@@ -143,7 +143,7 @@ Bobby.pranks = (function () {
     if (portraitSrc && dom.bobbyCharacterBtn) {
       const portrait = dom.bobbyCharacterBtn.querySelector(".bobby-portrait");
       if (portrait) {
-        transformedPortraitBaseSrc = portrait.getAttribute("src") || "assets/figure/bobby-figure.png";
+        transformedPortraitBaseSrc = portrait.getAttribute("src") || "assets/figure/bobby-figure.webp";
         portrait.setAttribute("src", portraitSrc);
       }
     }

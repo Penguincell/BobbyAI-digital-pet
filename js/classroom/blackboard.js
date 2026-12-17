@@ -82,8 +82,8 @@ Bobby.blackboard = (function () {
     if (wallpaperAssetsPreloaded) return;
     wallpaperAssetsPreloaded = true;
     [
-      "assets/figure/naiwa_bobby.gif",
-      "assets/figure/naiwa_bobby_light.png"
+      "assets/figure/naiwa_bobby.webp",
+      "assets/figure/naiwa_bobby_light.webp"
     ].forEach((src) => {
       const img = new Image();
       img.src = src;
@@ -306,7 +306,7 @@ Bobby.blackboard = (function () {
     }
   }
 
-  // 偷装 ClassOut 第一步：黑板变成“选图标”界面（两个图标都用 assets/Classin.png）
+  // 偷装 ClassOut 第一步：黑板变成“选图标”界面（两个图标都用 assets/Classin.webp）
   function showClassOutChooser() {
     const board = dom.birthdayBoardOverlay;
     if (!board) return;

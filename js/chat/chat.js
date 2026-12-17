@@ -118,7 +118,7 @@ Bobby.chat = (function () {
 
     const avatarHtml = isUser
       ? `<div class="msg-avatar msg-avatar--user">我</div>`
-      : `<img class="msg-avatar" src="assets/bobby-avatar.png" alt="Bobby" />`;
+      : `<img class="msg-avatar" src="assets/bobby-avatar.webp" alt="Bobby" />`;
 
     row.innerHTML = `
       ${avatarHtml}

@@ -12,18 +12,18 @@ Bobby.moments = (function () {
   ];
   const TIME_EGGS = {
     "02:26": {
-      image: "assets/scene/0226.jpg",
+      image: "assets/scene/0226.webp",
       alt: "高二26班把 Bobby 塞进大粉心的黑板涂鸦",
       line: "好嘛，高二26班专属班级节日，把Bobby塞进大粉心，还整什么“I is 内心”加数学符号，您了真以为自己考完高考可以庆祝啦？"
     },
     "05:20": {
-      image: "assets/scene/520.jpg",
+      image: "assets/scene/520.webp",
       alt: "教室里挂起给赵志伟征婚的红横幅",
       music: "assets/Love Story.mp3",
       line: "小出生，5:20准点拉个红横幅给赵志伟征婚，您了这是把教室当相亲角了？有这整活儿的工夫不如多背两遍公式去！"
     },
     "13:14": {
-      image: "assets/scene/1314.jpg",
+      image: "assets/scene/1314.webp",
       alt: "天文馆门口的赵志伟征婚牌",
       music: "assets/Love Story.mp3",
       line: "一三一四？谁又把我的征婚牌摆天文馆门口了？先把你跟数学的关系处明白！"

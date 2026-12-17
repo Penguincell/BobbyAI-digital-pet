@@ -11,7 +11,7 @@ Bobby.fanpai = (function () {
   const QUESTIONS = [
     {
       topic: "微积分 · 极限",
-      image: "assets/fanpai/q1.png",
+      image: "assets/fanpai/q1.webp",
       prompt: "求极限（0/0 型，别给我算成 0！）",
       formula: "lim(x→0) (eˣ − 1 − x) / x²",
       options: [
@@ -23,7 +23,7 @@ Bobby.fanpai = (function () {
     },
     {
       topic: "线性代数 · 特征多项式",
-      image: "assets/fanpai/q2.png",
+      image: "assets/fanpai/q2.webp",
       prompt: "已知 n 阶矩阵 R(A)=1，tr(A)=2，求特征多项式",
       formula: "|λEₙ − A| = ?",
       options: [
@@ -35,7 +35,7 @@ Bobby.fanpai = (function () {
     },
     {
       topic: "解析几何 · 圆锥曲线",
-      image: "assets/fanpai/q3.png",
+      image: "assets/fanpai/q3.webp",
       prompt: "椭圆与直线交于 A, B，证斜率之和 k_PA + k_PB 为定值",
       formula: "x²/a² + y²/b² = 1，过定点 P",
       options: [
@@ -47,7 +47,7 @@ Bobby.fanpai = (function () {
     },
     {
       topic: "立体几何 · 空间角",
-      image: "assets/fanpai/q4.png",
+      image: "assets/fanpai/q4.webp",
       prompt: "正方体中求异面直线夹角与二面角余弦值",
       formula: "ABCD−A₁B₁C₁D₁，点 E 为中点",
       options: [
@@ -59,7 +59,7 @@ Bobby.fanpai = (function () {
     },
     {
       topic: "考前必读 · 复数",
-      image: "assets/fanpai/q5.png",
+      image: "assets/fanpai/q5.webp",
       prompt: "《考前必读》送分题！求 z²⁰²⁶ 的虚部",
       formula: "z = (1 + i) / (1 − i)",
       options: [
@@ -71,7 +71,7 @@ Bobby.fanpai = (function () {
     },
     {
       topic: "微积分 · 定积分",
-      image: "assets/fanpai/q6.png",
+      image: "assets/fanpai/q6.webp",
       prompt: "对称区间定积分，一眼看出答案！",
       formula: "∫[−1,1] (x⁵ cos x + √(1−x²)) dx",
       options: [
@@ -83,7 +83,7 @@ Bobby.fanpai = (function () {
     },
     {
       topic: "数列 · 求和",
-      image: "assets/fanpai/q7.png",
+      image: "assets/fanpai/q7.webp",
       prompt: "求数列前 n 项和（别选错！）",
       formula: "Sₙ = Σ(k=1..n) 1 / [k(k+1)]",
       options: [
@@ -95,7 +95,7 @@ Bobby.fanpai = (function () {
     },
     {
       topic: "微积分 · 无穷小",
-      image: "assets/fanpai/q8.png",
+      image: "assets/fanpai/q8.webp",
       prompt: "求极限（注意展开阶数！）",
       formula: "lim(x→0) (sin x − x) / x³",
       options: [
@@ -107,7 +107,7 @@ Bobby.fanpai = (function () {
     },
     {
       topic: "微积分 · 区间再现",
-      image: "assets/fanpai/q9.png",
+      image: "assets/fanpai/q9.webp",
       prompt: "定积分经典秒杀题！求下式的值",
       formula: "∫[0, π/2] sin x / (sin x + cos x) dx",
       options: [
@@ -119,7 +119,7 @@ Bobby.fanpai = (function () {
     },
     {
       topic: "导数 · 切线放缩",
-      image: "assets/fanpai/q10.png",
+      image: "assets/fanpai/q10.webp",
       prompt: "导数恒成立求参（别分类讨论八百页！）",
       formula: "∀x∈R, eˣ − ax ≥ 1, 求 a",
       options: [
@@ -131,7 +131,7 @@ Bobby.fanpai = (function () {
     },
     {
       topic: "数列 · 递推通项",
-      image: "assets/fanpai/q11.png",
+      image: "assets/fanpai/q11.webp",
       prompt: "递推数列求通项公式（2 秒构造）",
       formula: "a₁ = 1, aₙ₊₁ = 2aₙ + 1",
       options: [
@@ -143,7 +143,7 @@ Bobby.fanpai = (function () {
     },
     {
       topic: "线性代数 · 伴随矩阵",
-      image: "assets/fanpai/q12.png",
+      image: "assets/fanpai/q12.webp",
       prompt: "3 阶可逆矩阵行列式（注意别拆错！）",
       formula: "|A| = 2, |(2A)⁻¹ − A*|",
       options: [
@@ -155,7 +155,7 @@ Bobby.fanpai = (function () {
     },
     {
       topic: "三角函数 · 辅助角",
-      image: "assets/fanpai/q13.png",
+      image: "assets/fanpai/q13.webp",
       prompt: "三角函数求最大值（别掉等号陷阱！）",
       formula: "y = sin x cos x + (√3/2) cos 2x",
       options: [
@@ -167,7 +167,7 @@ Bobby.fanpai = (function () {
     },
     {
       topic: "不等式 · “1”的代换",
-      image: "assets/fanpai/q14.png",
+      image: "assets/fanpai/q14.webp",
       prompt: "基本不等式经典题（x>0, y>0）",
       formula: "x + 2y = 1, 求 1/x + 2/y 最小值",
       options: [
@@ -179,7 +179,7 @@ Bobby.fanpai = (function () {
     },
     {
       topic: "平面向量 · 极化恒等式",
-      image: "assets/fanpai/q15.png",
+      image: "assets/fanpai/q15.webp",
       prompt: "M 为 BC 中点，AM=3，BC=4，求数量积",
       formula: "AB · AC = ?",
       options: [
@@ -191,7 +191,7 @@ Bobby.fanpai = (function () {
     },
     {
       topic: "高数 · 无穷级数",
-      image: "assets/fanpai/q16.png",
+      image: "assets/fanpai/q16.webp",
       prompt: "判断正项级数敛散性",
       formula: "Σ(n=1..∞) n! / nⁿ",
       options: [
@@ -203,7 +203,7 @@ Bobby.fanpai = (function () {
     },
     {
       topic: "概率统计 · 贝叶斯",
-      image: "assets/fanpai/q17.png",
+      image: "assets/fanpai/q17.webp",
       prompt: "已知摸出红球，求来自甲盒的概率",
       formula: "P(A | R) = ?",
       options: [
@@ -215,7 +215,7 @@ Bobby.fanpai = (function () {
     },
     {
       topic: "解析几何 · 抛物线",
-      image: "assets/fanpai/q18.png",
+      image: "assets/fanpai/q18.webp",
       prompt: "抛物线过焦点弦 AB 倾角为 θ，求弦长",
       formula: "y² = 2px (p>0), |AB| = ?",
       options: [
@@ -227,7 +227,7 @@ Bobby.fanpai = (function () {
     },
     {
       topic: "高数 · 微分方程",
-      image: "assets/fanpai/q19.png",
+      image: "assets/fanpai/q19.webp",
       prompt: "求解一阶线性微分方程（x > 0）",
       formula: "y' + (1/x)y = (sin x)/x",
       options: [
@@ -239,7 +239,7 @@ Bobby.fanpai = (function () {
     },
     {
       topic: "线性代数 · 实对称矩阵",
-      image: "assets/fanpai/q20.png",
+      image: "assets/fanpai/q20.webp",
       prompt: "实对称矩阵不同特征值对应的特征向量关系",
       formula: "Aᵀ = A, λ₁ ≠ λ₂ ⇒ α₁ᵀ α₂ = ?",
       options: [

@@ -24,7 +24,7 @@
 .classroom-backdrop {
   position: absolute;
   inset: 0;
-  background-image: url("../assets/scene/scene-nigang-day.png");
+  background-image: url("../assets/scene/scene-nigang-day.webp");
   background-size: 100% 100%;
   background-position: center;
   background-repeat: no-repeat;
@@ -226,7 +226,7 @@
   top: 56.7708%;
   width: 4.2969%;
   height: 2.0833%;
-  background-image: url("../assets/desk-eraser.png");
+  background-image: url("../assets/desk-eraser.webp");
 }
 
 /* 长条形和纸对话框（浮在 Bobby 头部左侧，小尾巴指向他） */
