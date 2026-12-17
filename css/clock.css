@@ -103,6 +103,10 @@
   height: 14px;
   animation: party-fall 4s ease-in forwards;
 }
+/* 有音乐的 05:20 / 13:14 彩蛋：彩带按原节奏连续飘落，音乐播放完再整体收起 */
+.clock-party--music i {
+  animation-iteration-count: infinite;
+}
 @keyframes party-fade { 0%,100% { opacity: 0; } 10%,78% { opacity: 1; } }
 @keyframes party-fall { to { transform: translate(4vw,110vh) rotate(720deg) rotateY(540deg); } }
 @media (max-width: 920px) {

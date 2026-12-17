@@ -45,13 +45,13 @@ Bobby.clock = (function () {
     return date.getHours() === 10 && date.getMinutes() === 13;
   }
 
-  function celebrate() {
-    document.getElementById("clock-birthday").hidden = true;
-    clearTimeout(runtime.idleTimer);
+  function showPartyRibbons(text = "", { durationMs = 5600, repeatRibbons = false, autoRemove = true } = {}) {
     const party = document.createElement("div");
     party.className = "clock-party";
+    if (repeatRibbons) party.classList.add("clock-party--music");
+    if (durationMs !== 5600) party.style.animationDuration = `${durationMs}ms`;
     party.setAttribute("aria-hidden", "true");
-    party.textContent = "10.13　Bobby 生日快乐！";
+    if (text) party.textContent = text;
     dom.homeView.querySelector(".clock-party")?.remove();
     dom.homeView.append(party);
     for (let i = 0; i < 64; i++) {
@@ -61,7 +61,14 @@ Bobby.clock = (function () {
       ribbon.style.background = ["#fbd979", "#e87d62", "#70c6a5", "#ffb5cf"][i % 4];
       party.append(ribbon);
     }
-    setTimeout(() => party.remove(), 5600);
+    if (autoRemove) setTimeout(() => party.remove(), durationMs);
+    return party;
+  }
+
+  function celebrate() {
+    document.getElementById("clock-birthday").hidden = true;
+    clearTimeout(runtime.idleTimer);
+    showPartyRibbons("10.13　Bobby 生日快乐！");
   }
 
   function init() {
@@ -82,5 +89,5 @@ Bobby.clock = (function () {
     tick();
   }
 
-  return { init, now, format, isBirthday, celebrate };
+  return { init, now, format, isBirthday, celebrate, showPartyRibbons };
 })();

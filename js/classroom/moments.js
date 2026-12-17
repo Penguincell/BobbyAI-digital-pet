@@ -19,11 +19,13 @@ Bobby.moments = (function () {
     "05:20": {
       image: "assets/scene/520.jpg",
       alt: "教室里挂起给赵志伟征婚的红横幅",
+      music: "assets/Love Story.mp3",
       line: "小出生，5:20准点拉个红横幅给赵志伟征婚，您了这是把教室当相亲角了？有这整活儿的工夫不如多背两遍公式去！"
     },
     "13:14": {
       image: "assets/scene/1314.jpg",
       alt: "天文馆门口的赵志伟征婚牌",
+      music: "assets/Love Story.mp3",
       line: "一三一四？谁又把我的征婚牌摆天文馆门口了？先把你跟数学的关系处明白！"
     }
   };
@@ -31,6 +33,9 @@ Bobby.moments = (function () {
   let lastClick = 0;
   let reminders = 0;
   let shownTimeEggKey = null;
+  let timeEggAudio = null;
+  let timeEggParty = null;
+  let timeEggEndedHandler = null;
   const birthday = document.getElementById("clock-birthday");
   let crushTimer, hideTimer, secondStep, thirdStep;
 
@@ -62,6 +67,73 @@ Bobby.moments = (function () {
 
   function getTimeEgg(now) {
     return TIME_EGGS[Bobby.clock.format(now)] || null;
+  }
+
+  function stopTimeEggAudio() {
+    if (!timeEggAudio) return;
+    timeEggAudio.pause();
+    try {
+      timeEggAudio.currentTime = 0;
+    } catch (_) {}
+  }
+
+  function stopTimeEggEffects() {
+    stopTimeEggAudio();
+    if (timeEggAudio && timeEggEndedHandler) {
+      timeEggAudio.removeEventListener("ended", timeEggEndedHandler);
+      timeEggEndedHandler = null;
+    }
+    if (timeEggParty) {
+      timeEggParty.remove();
+      timeEggParty = null;
+    }
+  }
+
+  function startTimeEggEffects(egg) {
+    stopTimeEggEffects();
+    const clock = Bobby.clock;
+    if (!egg.music) {
+      if (clock && typeof clock.showPartyRibbons === "function") {
+        timeEggParty = clock.showPartyRibbons();
+      }
+      return;
+    }
+    if (!timeEggAudio) {
+      timeEggAudio = new Audio(egg.music);
+      timeEggAudio.preload = "auto";
+    }
+    const audio = timeEggAudio;
+    const hasDuration = Number.isFinite(audio.duration) && audio.duration > 0;
+    if (clock && typeof clock.showPartyRibbons === "function") {
+      // 有音乐的彩带持续到音乐结束：彩带保持 4 秒一波循环飘落，淡出时长跟随音频总时长
+      timeEggParty = clock.showPartyRibbons("", {
+        durationMs: hasDuration ? audio.duration * 1000 : 60000,
+        repeatRibbons: true,
+        autoRemove: false
+      });
+    }
+    const party = timeEggParty;
+    if (party && !hasDuration) {
+      audio.addEventListener("loadedmetadata", () => {
+        if (timeEggParty === party && Number.isFinite(audio.duration) && audio.duration > 0) {
+          party.style.animationDuration = `${audio.duration * 1000}ms`;
+        }
+      }, { once: true });
+    }
+    timeEggEndedHandler = () => {
+      if (timeEggParty === party) {
+        party?.remove();
+        timeEggParty = null;
+      }
+      timeEggEndedHandler = null;
+    };
+    audio.addEventListener("ended", timeEggEndedHandler, { once: true });
+    timeEggAudio.volume = 0.8;
+    timeEggAudio.muted = !BobbyStorage.getSoundEnabled();
+    try {
+      timeEggAudio.currentTime = 0;
+    } catch (_) {}
+    audio.play().catch(() => {});
   }
 
   function timeLine(now) {
@@ -104,11 +176,13 @@ Bobby.moments = (function () {
       if (board && typeof board.showTimeEggBoard === "function" &&
           board.showTimeEggBoard({ image: egg.image, alt: egg.alt })) {
         shownTimeEggKey = eggKey;
+        startTimeEggEffects(egg);
       }
     } else if (!egg) {
       if (shownTimeEggKey && Bobby.blackboard && typeof Bobby.blackboard.hideTimeEggBoard === "function") {
         Bobby.blackboard.hideTimeEggBoard();
       }
+      stopTimeEggEffects();
       shownTimeEggKey = null;
     }
     previousLine = line;
@@ -192,5 +266,5 @@ Bobby.moments = (function () {
     };
     Bobby.clock.init();
   }
-  return { init, updateTime, timeLine, clockReply, dropChalk };
+  return { init, updateTime, timeLine, clockReply, dropChalk, stopTimeEggEffects };
 })();

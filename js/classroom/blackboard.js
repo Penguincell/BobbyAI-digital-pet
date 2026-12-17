@@ -38,6 +38,11 @@ Bobby.blackboard = (function () {
       babyLaughAudio.pause();
       babyLaughAudio.currentTime = 0;
     }
+    // 时间彩蛋被其他黑板投影/视频/游戏接管时，连同音乐和彩带一起收掉
+    if (dom.birthdayBoardOverlay && dom.birthdayBoardOverlay.classList.contains("is-time-egg") &&
+        Bobby.moments && typeof Bobby.moments.stopTimeEggEffects === "function") {
+      Bobby.moments.stopTimeEggEffects();
+    }
     cancelWallpaperMorph();
   }
 
