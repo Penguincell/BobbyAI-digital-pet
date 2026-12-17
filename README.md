@@ -95,7 +95,7 @@ Bobby 拥有可见状态：精力、心情、灵感、耐心，状态影响对�
 
 | 卡片 | 内容 |
 |---|---|
-| 偷装 ClassOut | 把上课软件换成 ClassOut，赌一半概率跳《Never Gonna Give You Up》 |
+| 偷装 ClassOut | 黑板上出现两个相同的 Classin 图标（下方分别写 ClassIn / ClassOut），点任意一个都有 1/6 概率进入真正的 ClassIn 启动界面、5/6 概率播放 RickRoll；进入结果后再点一次黑板退出。卡片对外仍宣称一半一半（50% / 1:1） |
 | 换桌面丑照 | 把教室电脑壁纸换成知乎翻出来的 Bobby 丑照（`assets/photos/` 里的 7 张照片逐次轮换） |
 | 群里蹲大红包 | 去「小Bobby远端养殖场」抢 200 元大红包，看能不能抢过 Bobby |
 | 敲课代表木鱼 | 小测前敲木鱼求不挂科，结果木鱼被 Bobby 占为己有 |

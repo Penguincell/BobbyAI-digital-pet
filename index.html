@@ -146,6 +146,20 @@
       <!-- 🎂 生日整活 / 食堂抓拍 / ClassIn / ClassOut 黑板投影层（位于 Bobby 身后） -->
       <div id="birthday-board-overlay" class="birthday-board-overlay" role="button" tabindex="-1" title="点击恢复数学板书">
         <div class="ls-wallpaper" aria-label="Bobby 的食堂抓拍"></div>
+        <div class="board-classout-chooser" aria-label="选择要启动的软件">
+          <div class="classout-chooser-title">选择要启动的软件</div>
+          <div class="classout-chooser-options">
+            <button type="button" class="classout-choice" data-classout-choice="classin" aria-label="启动 ClassIn">
+              <img class="classout-choice-icon" src="assets/Classin.png" alt="" draggable="false" />
+              <span class="classout-choice-label">ClassIn</span>
+            </button>
+            <button type="button" class="classout-choice" data-classout-choice="classout" aria-label="启动 ClassOut">
+              <img class="classout-choice-icon" src="assets/Classin.png" alt="" draggable="false" />
+              <span class="classout-choice-label">ClassOut</span>
+            </button>
+          </div>
+          <span class="board-proj-hint">点击图标启动</span>
+        </div>
         <div class="board-classin-screen" aria-label="ClassIn 在线教室已启动">
           <div class="board-classin-badge">
             <svg class="board-classin-logo" viewBox="0 0 88 88" aria-hidden="true">
@@ -166,12 +180,12 @@
               <div class="board-classin-status"><span class="board-classin-dot"></span>在线教室已启动 · 正在上课</div>
             </div>
           </div>
-          <span class="board-proj-hint">点击恢复板书</span>
+          <span class="board-proj-hint">再点黑板退出</span>
         </div>
         <div class="board-rickroll-screen" aria-label="ClassOut 恶作剧：Never Gonna Give You Up">
           <video id="rickroll-video" src="assets/video/rickroll.mp4" playsinline preload="metadata"></video>
           <span class="board-rickroll-tag">ClassOut.exe · Never Gonna Give You Up ♪</span>
-          <span class="board-proj-hint">点击关闭</span>
+          <span class="board-proj-hint">再点黑板退出</span>
         </div>
         <div class="board-yangtze-screen" aria-label="Bobby 演唱《长江之歌》现场实录">
           <video id="yangtze-video" src="assets/video/bobby-yangtze.mp4" playsinline preload="metadata"></video>

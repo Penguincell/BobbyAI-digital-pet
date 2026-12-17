@@ -331,7 +331,16 @@ window.BobbyConfig = {
       tag: "50% 摇人",
       desc: "把上课软件换成 ClassOut，赌一半概率跳神曲",
       run() {
-        const rickrolled = Math.random() < 0.55;
+        return {
+          text: "哟，想拿 ClassOut 糊弄我？行啊——黑板上俩图标，一半一半，你自个儿点一个，看看蹦出来的是正经 ClassIn 还是老熟人！",
+          anim: "bobby-nod",
+          sound: "poke",
+          pendingClassOut: true
+        };
+      },
+      roll() {
+        // 实际概率：1/6 正确 ClassIn、5/6 RickRoll；界面卡片对外仍宣称 50% / 1:1
+        const rickrolled = Math.random() >= 1 / 6;
         if (rickrolled) {
           return {
             text: "♪ Never Gonna Give You Up~ ……不儿！又被 ClassOut 骗了？！这都第六次了！台下别笑了，谁装的自己站后头听课去！",

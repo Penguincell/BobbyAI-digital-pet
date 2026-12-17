@@ -122,20 +122,8 @@ Bobby.pranks = (function () {
     runtime.bobbyTransformTimer = setTimeout(clearBobbyTransform, durationMs);
   }
 
-  function handlePrankClick(act) {
-    if (runtime.isFeeding || !act || typeof act.run !== "function") return;
-    if (act.id === "red_packet") {
-      dismissPrankDrawerImmediately();
-      Bobby.redpacket.openRedPacketModal();
-      return;
-    }
-    if (act.id === "yangtze_song") {
-      dismissPrankDrawerImmediately();
-      Bobby.singing.playYangtzeSong(act);
-      return;
-    }
-    const outcome = act.run();
-    if (!outcome) return;
+  function applyPrankOutcome(act, outcome, { dismissDrawer = true } = {}) {
+    if (!act || !outcome) return;
     Bobby.collection.record(act.id, outcome.text);
 
     if (act.id === "classout_prank" && outcome.isWarning) {
@@ -171,11 +159,9 @@ Bobby.pranks = (function () {
       faster_solution: { fxClass: "bobby-fx-shocked", headProp: "⚡", burst: ["啊？", "哦。", "哦——", "⚡"], durationMs: 5500 }
     };
     const tf = transformMap[act.id];
-    if (tf) {
+    // ClassOut 的初始提示还没有掷出结果，等玩家点完图标后再做变身演出
+    if (tf && !outcome.pendingClassOut) {
       applyBobbyTransform(tf);
-    }
-    if (act.id === "classout_prank") {
-      Bobby.blackboard.showClassInResult(Boolean(outcome.isWarning));
     }
     if (act.id === "ugly_wallpaper") {
       Bobby.blackboard.showBoard(true);
@@ -193,9 +179,44 @@ Bobby.pranks = (function () {
     }
 
     // 触发后立刻强制收起顶部整活栏（即使鼠标还停在原位置也立刻退回主屏幕看 Bobby 反应）
-    dismissPrankDrawerImmediately();
+    if (dismissDrawer) dismissPrankDrawerImmediately();
     runtime.hasShownIdleSinceLastFeed = false;
     Bobby.state.scheduleIdleStateLine();
+  }
+
+  // 玩家在黑板上点了 ClassIn / ClassOut 图标（两者规则相同：1/6 真 ClassIn，5/6 RickRoll）
+  function resolveClassOutChoice() {
+    const act = (Config.INTERACT_EVENTS || []).find((item) => item.id === "classout_prank");
+    if (!act || typeof act.roll !== "function") return null;
+    const outcome = act.roll();
+    if (!outcome) return null;
+    applyPrankOutcome(act, outcome, { dismissDrawer: false });
+    if (Bobby.blackboard && typeof Bobby.blackboard.showClassInResult === "function") {
+      Bobby.blackboard.showClassInResult(Boolean(outcome.isWarning));
+    }
+    return Boolean(outcome.isWarning);
+  }
+
+  function handlePrankClick(act) {
+    if (runtime.isFeeding || !act || typeof act.run !== "function") return;
+    if (act.id === "red_packet") {
+      dismissPrankDrawerImmediately();
+      Bobby.redpacket.openRedPacketModal();
+      return;
+    }
+    if (act.id === "yangtze_song") {
+      dismissPrankDrawerImmediately();
+      Bobby.singing.playYangtzeSong(act);
+      return;
+    }
+    const outcome = act.run();
+    if (!outcome) return;
+    applyPrankOutcome(act, outcome);
+    if (act.id === "classout_prank") {
+      if (Bobby.blackboard && typeof Bobby.blackboard.showClassOutChooser === "function") {
+        Bobby.blackboard.showClassOutChooser();
+      }
+    }
   }
 
   function bindEvents() {
@@ -222,5 +243,5 @@ Bobby.pranks = (function () {
     }
   }
 
-  return { handlePrankClick, bindEvents, setPrankDrawerOpen, clearBobbyTransform, applyBobbyTransform, renderPrankShelf };
+  return { handlePrankClick, resolveClassOutChoice, bindEvents, setPrankDrawerOpen, clearBobbyTransform, applyBobbyTransform, renderPrankShelf };
 })();
