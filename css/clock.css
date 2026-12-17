@@ -1,0 +1,117 @@
+#clock-edit {
+  position: absolute;
+  left: calc(var(--clock-left) + var(--clock-width) / 2 + 4px);
+  top: var(--clock-top);
+  z-index: 7;
+  transform: translateY(-50%);
+  display: grid;
+  place-items: center;
+  padding: 0;
+  width: 26px;
+  height: 26px;
+  color: #fff5df;
+  background: #262320ed;
+  border: 1px solid #ffffff60;
+  border-radius: 50%;
+  cursor: pointer;
+}
+#clock-edit::before { content: ""; position: absolute; inset: -7px; }
+#clock-edit:hover, #clock-edit.custom { background: #9c3929; }
+#clock-dialog {
+  width: min(90vw, 350px);
+  margin: auto;
+  color: #213d33;
+  background: #fffbf3;
+  padding: 20px;
+  border: 0;
+  border-radius: 16px;
+  box-shadow: 0 24px 60px #121d1844;
+}
+#clock-dialog::backdrop { background: #0d211a75; backdrop-filter: blur(4px); }
+#clock-form header, #clock-form footer, #clock-form fieldset {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+}
+#clock-title { margin: 0; font: bold 21px var(--font-serif); }
+#clock-form header { margin-bottom: 12px; }
+#clock-form label, #clock-form legend { font-size: 14px; }
+#clock-value {
+  box-sizing: border-box;
+  width: 100%;
+  background: #252523;
+  border-radius: 9px;
+  color: #ff997a;
+  color-scheme: dark;
+  font: bold 26px var(--font-mono);
+  margin: 7px 0 16px;
+  padding: 10px;
+  border: none;
+}
+#clock-form fieldset { padding: 0; margin: 0; border: 0; }
+#clock-form legend { margin-bottom: 6px; }
+#clock-form fieldset label {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  background: #eeeae0;
+  border-radius: 8px;
+  min-height: 40px;
+  cursor: pointer;
+}
+#clock-form label:has(:checked) { background: #d5e7dc; box-shadow: inset 0 0 0 1px #30624d; }
+#clock-form label:focus-within { outline: 2px solid #b97938; }
+#clock-form input[type=radio] { position: absolute; opacity: 0; }
+#clock-form p { color: #756854; font-size: 13px; line-height: 1.6; margin: 12px 0 16px; }
+#clock-form .clock-hint {
+  margin: 16px 0 0;
+  font: bold 14px/1.5 var(--font-serif);
+  color: #a43c28;
+}
+#clock-form button, #clock-birthday {
+  border-radius: 8px;
+  border: 0;
+  background: var(--pine);
+  color: white;
+  padding: 10px 12px;
+  min-height: 40px;
+  cursor: pointer;
+  font-size: 14px;
+}
+#clock-form footer button { flex: 1; }
+#clock-form #clock-reset { color: var(--pine); background: #eeebe1; }
+#clock-form #clock-close { background: none; color: inherit; font-size: 24px; padding: 0; width: 40px; }
+#clock-birthday { margin-top: 8px; background: #a63a29; }
+.clock-party {
+  position: fixed;
+  z-index: 65;
+  top: 14%;
+  left: 0;
+  width: 100%;
+  text-align: center;
+  pointer-events: none;
+  color: #fff3be;
+  font: bold clamp(22px,3vw,42px) var(--font-serif);
+  text-shadow: 0 2px 4px #713207, 0 0 16px #6c3116;
+  animation: party-fade 5.6s both;
+}
+.clock-party i {
+  position: fixed;
+  top: -16px;
+  width: 7px;
+  height: 14px;
+  animation: party-fall 4s ease-in forwards;
+}
+@keyframes party-fade { 0%,100% { opacity: 0; } 10%,78% { opacity: 1; } }
+@keyframes party-fall { to { transform: translate(4vw,110vh) rotate(720deg) rotateY(540deg); } }
+@media (max-width: 920px) {
+  #clock-edit {
+    left: calc(var(--podium-left) + 38vw - 44px);
+    top: calc(62% - var(--podium-bottom) + 24px);
+    width: 34px;
+    height: 34px;
+  }
+  .clock-party { top: 58px; }
+}
+@media (prefers-reduced-motion: reduce) { .clock-party i { display: none; } }

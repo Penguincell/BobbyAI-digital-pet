@@ -75,6 +75,7 @@ Bobby.pranks = (function () {
     "bobby-fx-steam",
     "bobby-fx-divine",
     "bobby-fx-birthday",
+    "bobby-birthday-blush",
     "bobby-fx-shocked",
     "bobby-fx-singing"
   ];
@@ -211,7 +212,20 @@ Bobby.pranks = (function () {
     }
     const outcome = act.run();
     if (!outcome) return;
+    const birthday = act.id === "canteen_birthday" && Bobby.clock.isBirthday();
+    if (birthday) {
+      outcome.text = "十月十三号你们倒记得挺牢。……行了，今天不拖堂。蛋糕给课代表留一块儿啊，谢谢你们。";
+      outcome.fx = "";
+      const { meta, max } = Config.STATE_CONFIG;
+      outcome.delta = Object.fromEntries(meta.map(({ key }) => [key, max]));
+      outcome.anim = "bobby-nod";
+      outcome.sound = "birthday";
+    }
     applyPrankOutcome(act, outcome);
+    if (birthday) {
+      dom.bobbyCharacterBtn.classList.add("bobby-birthday-blush");
+      Bobby.clock.celebrate();
+    }
     if (act.id === "classout_prank") {
       if (Bobby.blackboard && typeof Bobby.blackboard.showClassOutChooser === "function") {
         Bobby.blackboard.showClassOutChooser();

@@ -53,7 +53,7 @@
       Bobby.state.scheduleIdleStateLine();
     } else {
       // 初次/重新打开首页立即触发状态文案
-      Bobby.interaction.showSpeechBubble(Bobby.moments.lunchLine(new Date()) || Bobby.state.pickStateLine(Storage.getState()));
+      Bobby.interaction.showSpeechBubble(Bobby.moments.timeLine(Bobby.clock.now()) || Bobby.state.pickStateLine(Storage.getState()));
       runtime.hasShownIdleSinceLastFeed = true;
     }
   }
