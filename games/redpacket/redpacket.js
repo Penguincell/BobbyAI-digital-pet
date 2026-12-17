@@ -30,6 +30,7 @@ Bobby.redpacket = (function () {
   }
 
   function openRedPacketModal() {
+    Bobby.closeClassroomGame();
     if (!dom.redpacketBackdrop) return;
     Sound.toggle();
     clearRpTimers();

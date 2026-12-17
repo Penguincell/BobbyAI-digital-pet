@@ -391,8 +391,7 @@ Bobby.complex = (function () {
       closeComplex();
       return;
     }
-    if (Bobby.escape && typeof Bobby.escape.closeEscapeModal === "function") Bobby.escape.closeEscapeModal();
-    if (Bobby.fanpai && typeof Bobby.fanpai.closeFanpai === "function") Bobby.fanpai.closeFanpai();
+    Bobby.closeClassroomGame();
     if (Bobby.singing && typeof Bobby.singing.isSingingNow === "function" && Bobby.singing.isSingingNow()) {
       Bobby.singing.stopYangtzeSong({ silent: true });
     }

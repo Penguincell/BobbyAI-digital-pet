@@ -133,5 +133,15 @@ window.Bobby = (function () {
     dom.songPlayerTime = document.getElementById("song-player-time");
     dom.songStopBtn = document.getElementById("song-stop-btn");
   }
-  return { runtime, dom, cacheDom };
+  // 只有占用主教室的游戏需要在切换时主动退出。
+  function closeClassroomGame() {
+    const modes = dom.homeView.classList;
+    if (modes.contains("is-escape-mode")) Bobby.escape.closeEscapeModal();
+    if (modes.contains("is-complex-mode")) Bobby.complex.closeComplex();
+    if (modes.contains("is-fanpai-mode")) Bobby.fanpai.closeFanpai();
+    if (modes.contains("is-chalktoss-mode")) Bobby.chalktoss.closeChalkToss();
+    clearTimeout(runtime.idleTimer);
+  }
+
+  return { runtime, dom, cacheDom, closeClassroomGame };
 })();

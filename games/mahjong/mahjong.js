@@ -287,6 +287,7 @@ Bobby.mahjong = (function () {
   }
 
   function openMahjongModal() {
+    Bobby.closeClassroomGame();
     if (!dom.mahjongBackdrop) return;
     Sound.toggle();
     if (mjState.phase !== "playing") {

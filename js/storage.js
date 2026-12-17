@@ -3,6 +3,7 @@
  */
 window.BobbyStorage = (function () {
   const KEYS = {
+    API_OFFLINE: "bobby_api_offline",
     API_PROVIDER: "bobby_api_provider",
     API_KEY: "bobby_api_key",
     API_BASE_URL: "bobby_api_base_url",
@@ -158,35 +159,54 @@ window.BobbyStorage = (function () {
   }
 
   // ---------- API 配置 ----------
-  function getApiConfig() {
-    const provider = localStorage.getItem(KEYS.API_PROVIDER) || "deepseek";
-    const preset = window.BobbyConfig.API_PROVIDERS[provider] || window.BobbyConfig.API_PROVIDERS.deepseek;
-    const apiKey = (localStorage.getItem(KEYS.API_KEY) || "").trim();
-    const baseUrl = (localStorage.getItem(KEYS.API_BASE_URL) || preset.defaultBaseUrl).trim();
-    const model = (localStorage.getItem(KEYS.API_MODEL) || preset.defaultModel).trim();
-    // 思考模式：DeepSeek V4.1 Flash 默认开启；用户没选过就按官方默认来
-    const thinking = localStorage.getItem(KEYS.API_THINKING) || "enabled";
+  // 旧版只存一套配置，首次读取时只归给当时选中的服务商。
+  function getApiConfig(provider) {
+    const active = localStorage.getItem(KEYS.API_PROVIDER) || "deepseek";
+    if (localStorage.getItem(KEYS.API_KEY) !== null) {
+      localStorage.setItem("bobby_api_config_" + active, JSON.stringify({
+        apiKey: localStorage.getItem(KEYS.API_KEY),
+        baseUrl: localStorage.getItem(KEYS.API_BASE_URL),
+        model: localStorage.getItem(KEYS.API_MODEL),
+        thinking: localStorage.getItem(KEYS.API_THINKING)
+      }));
+      localStorage.removeItem(KEYS.API_KEY);
+      localStorage.removeItem(KEYS.API_BASE_URL);
+      localStorage.removeItem(KEYS.API_MODEL);
+      localStorage.removeItem(KEYS.API_THINKING);
+    }
+    provider = provider || active;
+    const preset = window.BobbyConfig.API_PROVIDERS[provider];
+    const saved = safeParse(localStorage.getItem("bobby_api_config_" + provider), {});
+    const apiKey = saved.apiKey || "";
+    const offline = localStorage.getItem(KEYS.API_OFFLINE) === "true";
     return {
-      provider,
-      apiKey,
-      baseUrl,
-      model,
-      thinking,
-      isConfigured: Boolean(apiKey && baseUrl && model)
+      provider, apiKey, offline,
+      baseUrl: saved.baseUrl || preset.defaultBaseUrl,
+      model: saved.model || preset.defaultModel,
+      thinking: saved.thinking || "enabled",
+      isConfigured: !offline && Boolean(apiKey)
     };
   }
 
-  function saveApiConfig({ provider, apiKey, baseUrl, model, thinking }) {
+  function saveApiConfig({ provider, ...config }) {
+    localStorage.setItem("bobby_api_config_" + provider, JSON.stringify(config));
     localStorage.setItem(KEYS.API_PROVIDER, provider);
-    localStorage.setItem(KEYS.API_KEY, (apiKey || "").trim());
-    localStorage.setItem(KEYS.API_BASE_URL, (baseUrl || "").trim());
-    localStorage.setItem(KEYS.API_MODEL, (model || "").trim());
-    if (thinking) {
-      localStorage.setItem(KEYS.API_THINKING, thinking);
-    }
+    localStorage.removeItem(KEYS.API_OFFLINE);
+  }
+
+  function useOfflineMode() {
+    localStorage.setItem(KEYS.API_OFFLINE, "true");
   }
 
   function clearApiKey() {
+    for (const provider of Object.keys(window.BobbyConfig.API_PROVIDERS)) {
+      const key = "bobby_api_config_" + provider;
+      const config = safeParse(localStorage.getItem(key), {});
+      if (config.apiKey) {
+        delete config.apiKey;
+        localStorage.setItem(key, JSON.stringify(config));
+      }
+    }
     localStorage.removeItem(KEYS.API_KEY);
   }
 
@@ -476,6 +496,7 @@ window.BobbyStorage = (function () {
     getApiConfig,
     saveApiConfig,
     clearApiKey,
+    useOfflineMode,
     getChatHistory,
     saveChatHistory,
     clearChatHistory,

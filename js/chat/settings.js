@@ -13,7 +13,7 @@ Bobby.settings = (function () {
     }
   }
 
-  function selectProviderTab(provider, { overwriteFields = false } = {}) {
+  function selectProviderTab(provider) {
     runtime.selectedProvider = provider;
     dom.providerTabs.forEach((tab) => {
       tab.classList.toggle("active", tab.dataset.provider === provider);
@@ -26,20 +26,16 @@ Bobby.settings = (function () {
     dom.apiBaseUrl.placeholder = preset.defaultBaseUrl;
     dom.apiModelId.placeholder = preset.defaultModel;
 
-    if (overwriteFields) {
-      dom.apiBaseUrl.value = preset.defaultBaseUrl;
-      dom.apiModelId.value = preset.defaultModel;
-    }
-  }
-
-  function openApiModal({ blurChat = false } = {}) {
-    const cfg = Storage.getApiConfig();
-    selectProviderTab(cfg.provider, { overwriteFields: false });
+    const cfg = Storage.getApiConfig(provider);
     dom.apiBaseUrl.value = cfg.baseUrl;
     dom.apiKeyInput.value = cfg.apiKey;
     dom.apiModelId.value = cfg.model;
     setThinkingTab(cfg.thinking);
     dom.apiFormError.classList.add("hidden");
+  }
+
+  function openApiModal({ blurChat = false } = {}) {
+    selectProviderTab(Storage.getApiConfig().provider);
     dom.apiHelpPanel.classList.add("hidden");
 
     if (blurChat && runtime.currentView === "chat") {
@@ -49,8 +45,24 @@ Bobby.settings = (function () {
   }
 
   function closeApiModal() {
+    dom.apiKeyInput.value = "";
     dom.apiModalBackdrop.classList.add("hidden");
     dom.chatShell.classList.remove("chat-shell--blurred");
+  }
+
+  function applyMode() {
+    if (runtime.isGenerating) Bobby.chat.stopGenerating();
+    Bobby.chat.updateModeBadges();
+    closeApiModal();
+    if (runtime.currentView === "chat") {
+      if (!Storage.getChatHistory().length) Bobby.chat.renderChatHistory();
+      dom.chatInput.focus();
+    }
+  }
+
+  function switchOffline() {
+    Storage.useOfflineMode();
+    applyMode();
   }
 
   function handleSaveApiConfig(event) {
@@ -72,11 +84,7 @@ Bobby.settings = (function () {
       model,
       thinking: runtime.selectedThinking
     });
-    Bobby.chat.updateModeBadges();
-    closeApiModal();
-    if (runtime.currentView === "chat") {
-      dom.chatInput.focus();
-    }
+    applyMode();
   }
 
   function bindEvents() {
@@ -91,27 +99,22 @@ Bobby.settings = (function () {
       closeApiModal();
     });
 
-    dom.offlineModeBtn.addEventListener("click", () => {
-      runtime.offlineAcknowledged = true;
-      closeApiModal();
-      Bobby.chat.updateModeBadges();
-      if (runtime.currentView === "chat") {
-        dom.chatInput.focus();
-      }
-    });
-
+    dom.offlineModeBtn.addEventListener("click", switchOffline);
     dom.clearApiKeyBtn.addEventListener("click", () => {
       Storage.clearApiKey();
       dom.apiKeyInput.value = "";
-      runtime.offlineAcknowledged = true;
-      Bobby.chat.updateModeBadges();
-      closeApiModal();
+      switchOffline();
     });
 
     dom.providerTabs.forEach((tab) => {
       tab.addEventListener("click", () => {
-        selectProviderTab(tab.dataset.provider, { overwriteFields: true });
+        if (runtime.selectedProvider !== tab.dataset.provider) selectProviderTab(tab.dataset.provider);
       });
+    });
+
+    // 修改接口时不沿用原地址的密钥。
+    dom.apiBaseUrl.addEventListener("input", () => {
+      dom.apiKeyInput.value = "";
     });
 
     dom.thinkingTabs.forEach((tab) => {

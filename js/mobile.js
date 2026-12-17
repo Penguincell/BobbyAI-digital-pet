@@ -14,10 +14,38 @@ Bobby.mobile = (function () {
     }
   }
 
+  function addGame(id, label) {
+    const button = document.createElement("button");
+    button.textContent = label;
+    if (id === "w2048") button.className = "mobile-2048";
+    button.onclick = () => {
+      sheet.close();
+      dom.homeView.scrollTop = 0;
+      document.getElementById("open-" + id + "-btn").click();
+    };
+    content.append(button);
+  }
+
+  function openGames() {
+    Bobby.closeClassroomGame();
+    document.getElementById("sheet-title").textContent = "小游戏";
+    content.replaceChildren();
+    content.className = "mobile-game-list";
+    for (const id of ["fanpai", "complex", "chalktoss", "escape", "mahjong", "redpacket"]) {
+      const entry = document.getElementById("open-" + id + "-btn");
+      addGame(id, entry.textContent.trim().replace(/\s+/g, " "));
+    }
+    addGame("w2048", "🧩 《伟伟道来》2048");
+    sheet.showModal();
+    sheet.scrollTop = 0;
+  }
+
   function openSheet(books) {
+    Bobby.closeClassroomGame();
     document.getElementById("sheet-title").textContent = books ? "伟伟道来 · 书架" : "课堂整活";
     content.replaceChildren();
     content.className = books ? "mobile-books" : "mobile-pranks";
+    if (books) addGame("w2048", "🧩 《伟伟道来》2048");
     const items = books ? BobbyConfig.BOOKS_SHOWCASE : BobbyConfig.INTERACT_EVENTS;
     items.forEach(item => {
       const button = document.createElement("button");
@@ -54,6 +82,7 @@ Bobby.mobile = (function () {
       }
     });
     narrow.addEventListener("change", layout);
+    document.getElementById("mobile-games").onclick = openGames;
     document.getElementById("mobile-books").onclick = () => openSheet(true);
     document.getElementById("mobile-pranks").onclick = () => openSheet(false);
     document.getElementById("mobile-board").onclick = Bobby.classboard.openClassboardModal;

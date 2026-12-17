@@ -234,10 +234,7 @@ Bobby.w2048 = (function () {
   function open2048() {
     const { backdrop } = els();
     if (!backdrop) return;
-    if (Bobby.escape?.closeEscapeModal) Bobby.escape.closeEscapeModal();
-    if (Bobby.fanpai?.closeFanpai) Bobby.fanpai.closeFanpai();
-    if (Bobby.complex?.closeComplex) Bobby.complex.closeComplex();
-    if (Bobby.chalktoss?.closeChalkToss) Bobby.chalktoss.closeChalkToss();
+    Bobby.closeClassroomGame();
     state.open = true;
     backdrop.classList.remove("hidden");
     if (!state.grid.length) startNewGame();

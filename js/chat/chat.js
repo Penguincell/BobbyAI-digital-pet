@@ -24,7 +24,7 @@ Bobby.chat = (function () {
   }
 
   function openChatView() {
-    clearTimeout(runtime.idleTimer);
+    Bobby.closeClassroomGame();
     Bobby.singing.stopYangtzeSong({ silent: true });
     runtime.currentView = "chat";
     dom.homeView.classList.remove("view--active");
@@ -41,7 +41,7 @@ Bobby.chat = (function () {
     setTimeout(updateQuickPromptArrows, 260);
 
     const apiCfg = Storage.getApiConfig();
-    if (!apiCfg.isConfigured && !runtime.offlineAcknowledged) {
+    if (!apiCfg.isConfigured && !apiCfg.offline && !runtime.offlineAcknowledged) {
       Bobby.settings.openApiModal({ blurChat: true });
     } else {
       dom.chatInput.focus();

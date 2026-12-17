@@ -1,5 +1,13 @@
 .scene-frame { display: contents; }
-.mobile-actions { display: none; }
+.mobile-actions, #mobile-games { display: none; }
+@media (max-width: 1360px) {
+  #mobile-games { display: inline-flex; }
+  .home-topbar button[id^="open-"]:not(#open-collection) { display: none; }
+  #sheet-content .mobile-2048 { grid-column: 1 / -1; text-align: center; }
+}
+@media (max-width: 920px) {
+  #home-view:is(.is-complex-mode, .is-fanpai-mode, .is-chalktoss-mode, .is-escape-mode) .mobile-actions { display: none; }
+}
 #mobile-sheet {
   margin: auto;
   width: min(94vw, 520px);

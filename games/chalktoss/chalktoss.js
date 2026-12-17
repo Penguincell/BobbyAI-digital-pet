@@ -460,9 +460,7 @@ Bobby.chalktoss = (function () {
       closeChalkToss();
       return;
     }
-    if (Bobby.escape?.closeEscapeModal) Bobby.escape.closeEscapeModal();
-    if (Bobby.fanpai?.closeFanpai) Bobby.fanpai.closeFanpai();
-    if (Bobby.complex?.closeComplex) Bobby.complex.closeComplex();
+    Bobby.closeClassroomGame();
     if (Bobby.singing?.isSingingNow && Bobby.singing.isSingingNow()) {
       Bobby.singing.stopYangtzeSong({ silent: true });
     }

@@ -11,6 +11,11 @@ Bobby.collection = (function () {
     ["table", "样本量为一", "在 Bobby 的牌桌上打完一局。"],
     ["packet", "今晚加一套卷子", "比 Bobby 先抢到红包。"],
     ["song", "安可！", "完整听一遍《长江之歌》。"],
+    ["escape_win", "食堂先锋", "在拖堂大逃亡中成功溜出教室。"],
+    ["fanpai_perfect", "零筛选", "翻牌子连续 6 题都没被筛选。"],
+    ["complex_survive", "复数保命指南", "复数挑战坚持 60 秒，一题不错。"],
+    ["chalktoss_ace", "粉笔神投手", "抛粉笔头单局得到至少 800 分。"],
+    ["w2048_win", "一路合到大学", "在《伟伟道来》2048 中合出第 11 册。"],
     ["combo", "耐心压力测试", "连续戳 Bobby 6 次，每次间隔不超过 2.6 秒。"]
   ];
   const dialog = document.getElementById("collection");
