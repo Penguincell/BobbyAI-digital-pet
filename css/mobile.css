@@ -105,7 +105,7 @@
     position: fixed;
     inset: auto 0 0;
     display: grid;
-    grid-template-columns: 1.2fr .8fr .8fr 1.5fr;
+  grid-template-columns: 1.2fr .8fr 1.5fr;
     gap: 5px;
     z-index: 55;
     background: #fffdf7;
@@ -142,7 +142,7 @@
   .cb-school-sub, .cb-live-time { display: none; }
 }
 @media (max-width: 460px) {
-  .brand-text, #open-mahjong-btn span:first-child, #open-redpacket-btn span:first-child { display: none; }
+.brand-text, #open-mahjong-btn span:first-child { display: none; }
   .home-topbar .glass-btn { padding: 0 5px; }
 }
 @media (max-height: 530px) and (max-width: 920px) {

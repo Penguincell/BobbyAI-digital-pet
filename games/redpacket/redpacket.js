@@ -344,7 +344,6 @@ Bobby.redpacket = (function () {
   }
 
   function bindEvents() {
-    dom.openRedpacketBtn = document.getElementById("open-redpacket-btn");
     dom.redpacketBackdrop = document.getElementById("redpacket-modal-backdrop");
 
     const e = els();
@@ -356,7 +355,6 @@ Bobby.redpacket = (function () {
     if (e.startBtn) e.startBtn.addEventListener("click", startRedPacketRound);
     if (e.openBtn) e.openBtn.addEventListener("click", openRedPacket);
     if (e.checkLuckBtn) e.checkLuckBtn.addEventListener("click", () => showDetail("bobby"));
-    if (dom.openRedpacketBtn) dom.openRedpacketBtn.addEventListener("click", openRedPacketModal);
     if (dom.redpacketBackdrop) {
       dom.redpacketBackdrop.addEventListener("click", (event) => {
         if (event.target === dom.redpacketBackdrop) handleExitClick();

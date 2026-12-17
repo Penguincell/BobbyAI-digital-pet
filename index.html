@@ -95,17 +95,9 @@
 
       <div class="home-topbar-actions">
         <button id="mobile-games" class="glass-btn" type="button" aria-haspopup="dialog">小游戏 ▾</button>
-        <button id="open-chalktoss-btn" class="glass-btn" type="button" title="抛粉笔头狙击：拉弹弓算抛物线，砸醒摸鱼同学！">
-          <span aria-hidden="true">🎯</span>
-          <span>抛粉笔</span>
-        </button>
         <button id="open-mahjong-btn" class="glass-btn" type="button" title="跟 Bobby 搓一局期望值麻将（仅娱乐积分）">
           <span aria-hidden="true">🀄</span>
           <span>搓一局</span>
-        </button>
-        <button id="open-redpacket-btn" class="glass-btn" type="button" title="去「小Bobby远端养殖场」跟 Bobby 拼手速抢 200 大红包">
-          <span aria-hidden="true">🧧</span>
-          <span>抢红包</span>
         </button>
         <span id="home-api-pill" class="mode-pill mode-pill--offline">离线对话模式</span>
         <button aria-label="API 设置" id="home-open-settings-btn" class="glass-btn" type="button" title="配置 API 密钥">
@@ -296,11 +288,6 @@
         </button>
       </div>
 
-      <!-- 右侧门边智能电子班牌热区（深中泥岗晴朗/晚自习教室可点开） -->
-      <button id="classroom-class-tablet" class="classroom-class-tablet" type="button" title="点击打开深中泥岗智能电子班牌">
-        <span class="classroom-tablet-tip">📱 点开电子班牌</span>
-      </button>
-
       <!-- 🚪 右边的教室后门：点击后门直接开始「逃拖堂」 -->
       <button id="classroom-exit-door" class="classroom-exit-door" type="button" aria-label="点击后门开始逃拖堂" title="12:15 拖堂大逃亡：点击后门，趁 Bobby 转过身写板书时偷偷溜去泥岗食堂！">
         <span class="classroom-exit-door-tip">🚪 逃拖堂</span>
@@ -313,7 +300,6 @@
     <nav class="mobile-actions" aria-label="课堂活动">
       <button id="mobile-pranks">课堂整活</button>
       <button id="mobile-books">书架</button>
-      <button id="mobile-board">班牌</button>
       <button id="mobile-chat">伟伟道来 ↗</button>
     </nav>
     <dialog id="mobile-sheet" aria-labelledby="sheet-title">
@@ -489,12 +475,13 @@
       <div id="complex-foot" class="complex-foot">键盘 1-4 秒答 · 错一题立刻触发 Bobby 枪毙处刑！</div>
     </div>
 
-    <!-- 🎯 「抛粉笔头」二次函数弹道狙击：全屏实景物理画布 + 底部 HUD -->
+    <!-- 🎯 「抛粉笔头」二次函数弹道狙击：Bobby 对话说明规则 → 3-2-1 → 全屏实景物理画布 + 底部 HUD -->
+    <div id="chalktoss-countdown" class="chalktoss-countdown hidden" aria-live="assertive" aria-atomic="true">3</div>
+    <div id="chalktoss-timer" class="chalktoss-timer hidden" role="timer" aria-label="抛粉笔剩余时间">45.0s</div>
     <canvas id="chalktoss-canvas" class="chalktoss-canvas" aria-label="抛粉笔头弹道狙击画布"></canvas>
     <div id="chalktoss-hud-bar" class="chalktoss-hud-bar hidden" role="region" aria-label="抛粉笔头狙击">
       <div class="chalktoss-hud-row">
         <div class="chalktoss-stats">
-          <span id="chalktoss-timer" class="chalktoss-pill">⏱️ 45.0s</span>
           <span id="chalktoss-score">得分：0</span>
           <span id="chalktoss-combo">连击：×1</span>
           <span id="chalktoss-wind" class="chalktoss-pill">无风</span>

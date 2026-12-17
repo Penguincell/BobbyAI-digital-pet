@@ -135,11 +135,14 @@ window.Bobby = (function () {
   }
   // 只有占用主教室的游戏需要在切换时主动退出。
   function closeClassroomGame() {
+    if (Bobby.pranks && typeof Bobby.pranks.cancelNoSwearChallenge === "function") {
+      Bobby.pranks.cancelNoSwearChallenge();
+    }
     const modes = dom.homeView.classList;
     if (modes.contains("is-escape-mode")) Bobby.escape.closeEscapeModal();
     if (modes.contains("is-complex-mode")) Bobby.complex.closeComplex();
     if (modes.contains("is-fanpai-mode")) Bobby.fanpai.closeFanpai();
-    if (modes.contains("is-chalktoss-mode")) Bobby.chalktoss.closeChalkToss();
+    if (modes.contains("is-chalktoss-mode")) Bobby.chalktoss.closeChalkToss({ suppressNoSwearFollowup: true });
     clearTimeout(runtime.idleTimer);
   }
 

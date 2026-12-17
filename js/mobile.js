@@ -31,7 +31,7 @@ Bobby.mobile = (function () {
     document.getElementById("sheet-title").textContent = "小游戏";
     content.replaceChildren();
     content.className = "mobile-game-list";
-    for (const id of ["chalktoss", "mahjong", "redpacket"]) {
+    for (const id of ["mahjong"]) {
       const entry = document.getElementById("open-" + id + "-btn");
       addGame(id, entry.textContent.trim().replace(/\s+/g, " "));
     }
@@ -94,7 +94,6 @@ Bobby.mobile = (function () {
     document.getElementById("mobile-games").onclick = openGames;
     document.getElementById("mobile-books").onclick = () => openSheet(true);
     document.getElementById("mobile-pranks").onclick = () => openSheet(false);
-    document.getElementById("mobile-board").onclick = Bobby.classboard.openClassboardModal;
     document.getElementById("mobile-chat").onclick = Bobby.chat.openChatView;
   }
 

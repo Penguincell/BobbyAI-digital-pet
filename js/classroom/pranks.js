@@ -4,6 +4,36 @@ Bobby.pranks = (function () {
   const Sound = window.BobbySound;
   const { dom, runtime } = Bobby;
 
+  // 不说脏话挑战：保持原来的蒸汽抖动约 5 秒后自动接抛粉笔小游戏
+  const NO_SWEAR_SHAKE_MS = 3000;
+  let noSwearTimer = null;
+
+  function cancelNoSwearChallenge() {
+    if (noSwearTimer) {
+      clearTimeout(noSwearTimer);
+      noSwearTimer = null;
+    }
+    if (Bobby.chalktoss && typeof Bobby.chalktoss.cancelPendingDropChalk === "function") {
+      Bobby.chalktoss.cancelPendingDropChalk();
+    }
+  }
+
+  function scheduleNoSwearChalkToss() {
+    cancelNoSwearChallenge();
+    noSwearTimer = setTimeout(() => {
+      noSwearTimer = null;
+      if (runtime.currentView !== "home" || runtime.isFeeding) return;
+      if (!dom.homeView || !dom.homeView.classList.contains("view--active")) return;
+      const busy = document.querySelector(
+        "dialog[open], .modal-backdrop:not(.hidden), .w2048-backdrop:not(.hidden), #home-view[class*='mode']"
+      );
+      if (busy) return;
+      if (Bobby.chalktoss && typeof Bobby.chalktoss.openChalkToss === "function") {
+        Bobby.chalktoss.openChalkToss({ fromNoSwear: true });
+      }
+    }, NO_SWEAR_SHAKE_MS);
+  }
+
   function setPrankDrawerOpen(open) {
     if (!dom.prankDock || !dom.prankToggleBtn) return;
     if (open) {
@@ -154,7 +184,7 @@ Bobby.pranks = (function () {
       ugly_wallpaper: { fxClass: "bobby-fx-blush", headProp: "💦", burst: ["📸", "😳", "💢", "💦"], durationMs: 5500 },
       red_packet: { fxClass: "bobby-fx-gold", headProp: "👑", burst: ["🧧", "💰", "🧧", "✨", "💰"], durationMs: 6000 },
       wooden_fish: { fxClass: "bobby-fx-zen", halo: true, burst: ["功德+1", "🪵", "功德+1", "✨"], durationMs: 6000 },
-      no_swear_challenge: { fxClass: "bobby-fx-steam", headProp: "💢", burst: ["💨", "💢", "🔥", "💨"], durationMs: 5200 },
+      no_swear_challenge: { fxClass: "bobby-fx-steam", headProp: "💢", burst: ["💨", "💢", "🔥", "💨"], durationMs: NO_SWEAR_SHAKE_MS },
       burn_incense: { fxClass: "bobby-fx-divine", halo: true, headProp: "🕯️", burst: ["✨", "📜", "✨", "🌟"], durationMs: 6200 },
       canteen_birthday: { fxClass: "bobby-fx-birthday", headProp: "🎉", burst: ["🎂", "🎊", "🎈", "✨", "🎉"], durationMs: 6000 },
       faster_solution: { fxClass: "bobby-fx-shocked", headProp: "⚡", burst: ["啊？", "哦。", "哦——", "⚡"], durationMs: 5500 }
@@ -200,6 +230,7 @@ Bobby.pranks = (function () {
 
   function handlePrankClick(act) {
     if (runtime.isFeeding || !act || typeof act.run !== "function") return;
+    cancelNoSwearChallenge();
     if (act.id === "red_packet") {
       dismissPrankDrawerImmediately();
       Bobby.redpacket.openRedPacketModal();
@@ -231,6 +262,7 @@ Bobby.pranks = (function () {
         Bobby.blackboard.showClassOutChooser();
       }
     }
+    if (act.id === "no_swear_challenge") scheduleNoSwearChalkToss();
   }
 
   function bindEvents() {
@@ -257,5 +289,5 @@ Bobby.pranks = (function () {
     }
   }
 
-  return { handlePrankClick, resolveClassOutChoice, bindEvents, setPrankDrawerOpen, clearBobbyTransform, applyBobbyTransform, renderPrankShelf };
+  return { handlePrankClick, resolveClassOutChoice, bindEvents, setPrankDrawerOpen, clearBobbyTransform, applyBobbyTransform, renderPrankShelf, cancelNoSwearChallenge };
 })();

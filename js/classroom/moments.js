@@ -118,11 +118,22 @@ Bobby.moments = (function () {
           if (canSpeak && dom.speechText.textContent === line) {
             Bobby.interaction.showSpeechBubble("（台下齐声）好没素质——！");
           }
+          // 吐槽 / 起哄说完，踩粉笔的视角卡片立即收起，不再停留到 10 秒兜底计时
+          chalk.hidden = true;
+          clearTimeout(hideTimer);
+          hideTimer = null;
         }, 1550);
-      } else if (dom.speechText.textContent === before) {
-        Bobby.interaction.showSpeechBubble("诶？这谁干的？……真没素质。");
+      } else {
+        if (dom.speechText.textContent === before) {
+          Bobby.interaction.showSpeechBubble("诶？这谁干的？……真没素质。");
+        }
+        // 非故意踩碎：Bobby 吐槽完也立即收起视角卡片
+        chalk.hidden = true;
       }
-      hideTimer = setTimeout(() => { chalk.hidden = true; }, 10000);
+      if (deliberate) {
+        // 兜底：若中途被其他界面打断，最多 10 秒后也收起
+        hideTimer = setTimeout(() => { chalk.hidden = true; }, 10000);
+      }
     }, 1700);
   }
 

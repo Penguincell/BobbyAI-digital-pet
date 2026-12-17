@@ -6,6 +6,13 @@ Bobby.chalktoss = (function () {
   const STATS_KEY = "bobby_chalktoss_stats_v1";
   const ROUND_MS = 45000;
   const GRAVITY = 1280; // px / s^2
+  const RULES_MS = 3500;
+  const COUNTDOWN_STEP_MS = 800;
+  const WARNING_MS = 10000;
+  const DROP_CHALK_DELAY_MS = 1000;
+  const PRERULES_MS = 2000;
+  const PRERULES_TEXT = "既然不让我说脏话，那我扔粉笔扔醒睡觉和玩手机的废物总行了吧？";
+  const RULES_TEXT = "规则简单：按住屏幕向后拉弹弓、松手扔粉笔，45 秒内砸中下面摸鱼的同学得分，连击越多分越高！最后 10 秒顶部计时会闪红——听明白咱就开抛！";
 
   const TARGET_TYPES = [
     { emoji: "😴", label: "打瞌睡", pts: 100, radius: 34, ttl: 6500, color: "#3b6e8c" },
@@ -29,6 +36,7 @@ Bobby.chalktoss = (function () {
   const state = {
     open: false,
     running: false,
+    phase: "idle", // "idle" | "rules" | "countdown" | "playing" | "done"
     score: 0,
     combo: 0,
     hits: 0,
@@ -43,7 +51,12 @@ Bobby.chalktoss = (function () {
     particles: [],
     popups: [],
     spawnAcc: 0,
-    rafId: null
+    rafId: null,
+    fromNoSwear: false,
+    pregameTimer: null,
+    countdownTimer: null,
+    countdownValue: 0,
+    pendingDropTimer: null
   };
 
   function getStats() {
@@ -70,6 +83,7 @@ Bobby.chalktoss = (function () {
       canvas: document.getElementById("chalktoss-canvas"),
       hud: document.getElementById("chalktoss-hud-bar"),
       timer: document.getElementById("chalktoss-timer"),
+      countdown: document.getElementById("chalktoss-countdown"),
       score: document.getElementById("chalktoss-score"),
       combo: document.getElementById("chalktoss-combo"),
       wind: document.getElementById("chalktoss-wind"),
@@ -159,8 +173,8 @@ Bobby.chalktoss = (function () {
   function renderHud(remainMs) {
     const { timer, score, combo, wind, boardWind, best } = els();
     if (timer) {
-      timer.textContent = `⏱️ ${(remainMs / 1000).toFixed(1)}s`;
-      timer.classList.toggle("chalktoss-pill--warn", remainMs < 10000);
+      timer.textContent = `${(remainMs / 1000).toFixed(1)}s`;
+      timer.classList.toggle("is-danger", remainMs > 0 && remainMs <= WARNING_MS);
     }
     if (score) score.textContent = `得分：${state.score}`;
     if (combo) combo.textContent = `连击：×${Math.max(1, state.combo)}`;
@@ -173,8 +187,116 @@ Bobby.chalktoss = (function () {
     }
   }
 
+  function clearPregameTimers() {
+    clearTimeout(state.pregameTimer);
+    clearTimeout(state.countdownTimer);
+    state.pregameTimer = null;
+    state.countdownTimer = null;
+    state.countdownValue = 0;
+  }
+
+  function hidePregameOverlays() {
+    const { countdown } = els();
+    if (countdown) {
+      countdown.classList.add("hidden");
+      countdown.classList.remove("is-pop");
+    }
+  }
+
+  function cancelPendingDropChalk() {
+    clearTimeout(state.pendingDropTimer);
+    state.pendingDropTimer = null;
+  }
+
+  function scheduleDropChalkEasterEgg() {
+    cancelPendingDropChalk();
+    state.pendingDropTimer = setTimeout(() => {
+      state.pendingDropTimer = null;
+      if (state.open || runtime.currentView !== "home" || runtime.isFeeding) return;
+      if (!dom.homeView || !dom.homeView.classList.contains("view--active")) return;
+      if (document.hidden) return;
+      if (document.querySelector("dialog[open], .modal-backdrop:not(.hidden), .w2048-backdrop:not(.hidden), #home-view[class*='mode']")) return;
+      if (Bobby.moments && typeof Bobby.moments.dropChalk === "function") Bobby.moments.dropChalk();
+    }, DROP_CHALK_DELAY_MS);
+  }
+
+  function beginRulesIntro() {
+    const e = els();
+    state.phase = "rules";
+    state.running = false;
+    if (e.countdown) {
+      e.countdown.classList.add("hidden");
+      e.countdown.classList.remove("is-pop");
+    }
+    if (e.hud) e.hud.classList.add("hidden");
+    if (e.timer) {
+      e.timer.classList.add("hidden");
+      e.timer.classList.remove("is-danger");
+    }
+    Bobby.interaction.showSpeechBubble(PRERULES_TEXT);
+    clearTimeout(state.pregameTimer);
+    state.pregameTimer = setTimeout(() => {
+      state.pregameTimer = null;
+      if (!state.open || state.phase !== "rules") return;
+      announceRules();
+    }, PRERULES_MS);
+  }
+
+  function announceRules() {
+    if (!state.open || state.phase !== "rules") return;
+    Bobby.interaction.showSpeechBubble(RULES_TEXT);
+    clearTimeout(state.pregameTimer);
+    state.pregameTimer = setTimeout(() => {
+      state.pregameTimer = null;
+      if (!state.open || state.phase !== "rules") return;
+      startCountdown();
+    }, RULES_MS);
+  }
+
+  function startCountdown() {
+    const e = els();
+    clearTimeout(state.pregameTimer);
+    state.pregameTimer = null;
+    state.phase = "countdown";
+    state.running = false;
+    if (e.hud) e.hud.classList.add("hidden");
+    if (e.timer) {
+      e.timer.classList.add("hidden");
+      e.timer.classList.remove("is-danger");
+    }
+    state.countdownValue = 3;
+    const showNext = () => {
+      if (!state.open || state.phase !== "countdown") return;
+      const cd = els().countdown;
+      if (cd) {
+        cd.classList.remove("hidden");
+        cd.textContent = String(state.countdownValue);
+        cd.classList.remove("is-pop");
+        void cd.offsetWidth;
+        cd.classList.add("is-pop");
+      }
+      if (state.countdownValue > 1) {
+        state.countdownValue -= 1;
+        state.countdownTimer = setTimeout(showNext, COUNTDOWN_STEP_MS);
+        return;
+      }
+      state.countdownTimer = setTimeout(() => {
+        state.countdownTimer = null;
+        if (!state.open || state.phase !== "countdown") return;
+        const done = els();
+        if (done.countdown) {
+          done.countdown.classList.add("hidden");
+          done.countdown.classList.remove("is-pop");
+        }
+        startRound();
+      }, COUNTDOWN_STEP_MS);
+    };
+    showNext();
+  }
+
   function finishRound() {
     state.running = false;
+    state.phase = "done";
     state.dragging = false;
     const stats = getStats();
     const isNewBest = state.score > stats.bestScore;
@@ -188,11 +310,15 @@ Bobby.chalktoss = (function () {
     Bobby.state.renderStatusBars(appliedDelta);
     const line = state.score >= 800
       ? `嚯！45 秒砸醒 ${state.hits} 个摸鱼的，狂砍 ${state.score} 分！这二次函数弹道学到我精髓了！`
+      : state.fromNoSwear
+      ? `时间到！砸中 ${state.hits} 次，得了 ${state.score} 分——先收手，看看讲台底下那节粉笔是怎么回事。`
       : `时间到！砸中 ${state.hits} 次得了 ${state.score} 分——抛物线还没练顺溜，点「重来」再练练准头！`;
     Bobby.interaction.showSpeechBubble(line, { isHappy: state.score >= 500 });
     if (state.score >= 800) {
       Bobby.collection.record("chalktoss_ace", `抛粉笔头狙击 ${state.score} 分（命中 ${state.hits} 次）`);
     }
+    // 不说脏话挑战的后续小游戏：时间到后自动清场并接“掉一节粉笔”彩蛋
+    if (state.fromNoSwear) closeChalkToss();
   }
 
   function frame(now) {
@@ -212,6 +338,7 @@ Bobby.chalktoss = (function () {
       renderHud(remainMs);
       if (remainMs <= 0) {
         finishRound();
+        if (!state.open) return;
       } else {
         state.spawnAcc += dt * 1000;
         if (state.spawnAcc > 1450) {
@@ -431,6 +558,12 @@ Bobby.chalktoss = (function () {
   }
 
   function startRound() {
+    clearTimeout(state.pregameTimer);
+    clearTimeout(state.countdownTimer);
+    state.pregameTimer = null;
+    state.countdownTimer = null;
+    state.countdownValue = 0;
+    state.phase = "playing";
     state.running = true;
     state.score = 0;
     state.combo = 0;
@@ -446,18 +579,29 @@ Bobby.chalktoss = (function () {
     Sound.toggle();
     spawnTarget();
     spawnTarget();
+    const e = els();
+    if (e.countdown) {
+      e.countdown.classList.add("hidden");
+      e.countdown.classList.remove("is-pop");
+    }
+    if (e.board) e.board.classList.add("is-active");
+    if (e.canvas) e.canvas.classList.add("is-active");
+    if (e.hud) e.hud.classList.remove("hidden");
+    if (e.timer) e.timer.classList.remove("hidden");
     renderHud(ROUND_MS);
     const { boardEq, boardParams } = els();
     if (boardEq) boardEq.textContent = "y = −a x² + b x";
     if (boardParams) boardParams.textContent = "按住屏幕向后拉弹弓，实时解算抛物线！";
     Bobby.interaction.showSpeechBubble("来，按住屏幕往后拉弹弓瞄准底下打瞌睡的！黑板上实时显示你的抛物线方程！");
+    if (state.open && !state.rafId) state.rafId = requestAnimationFrame(frame);
   }
 
-  function openChalkToss() {
-    const { board, canvas, hud } = els();
+  function openChalkToss(options = {}) {
+    const opts = options && typeof options === "object" ? options : {};
+    const { canvas, hud } = els();
     if (!canvas || !hud) return;
     if (state.open) {
-      closeChalkToss();
+      closeChalkToss({ suppressNoSwearFollowup: true });
       return;
     }
     Bobby.closeClassroomGame();
@@ -465,42 +609,80 @@ Bobby.chalktoss = (function () {
       Bobby.singing.stopYangtzeSong({ silent: true });
     }
     if (dom.birthdayBoardOverlay) dom.birthdayBoardOverlay.classList.remove("is-active");
+    state.fromNoSwear = opts.fromNoSwear === true;
     state.open = true;
     if (dom.homeView) dom.homeView.classList.add("is-chalktoss-mode");
     if (dom.classroomScene) {
       dom.classroomScene.classList.remove("is-birthday-board");
       dom.classroomScene.classList.add("is-chalktoss-mode");
     }
-    if (board) board.classList.add("is-active");
-    canvas.classList.add("is-active");
-    hud.classList.remove("hidden");
-    startRound();
-    if (state.rafId) cancelAnimationFrame(state.rafId);
-    state.rafId = requestAnimationFrame(frame);
-  }
-
-  function closeChalkToss() {
+    if (hud) hud.classList.add("hidden");
     if (state.rafId) {
       cancelAnimationFrame(state.rafId);
       state.rafId = null;
     }
-    const { board, canvas, hud } = els();
+    clearPregameTimers();
+    hidePregameOverlays();
+    cancelPendingDropChalk();
+    clearChalkBoardEffects();
+    beginRulesIntro();
+  }
+
+  function clearChalkBoardEffects() {
+    state.chalks = [];
+    state.targets = [];
+    state.particles = [];
+    state.popups = [];
+    state.dragging = false;
+    state.dragStart = null;
+    state.dragCur = null;
+    const { canvas } = els();
+    if (canvas) {
+      const ctx = canvas.getContext("2d");
+      if (ctx) {
+        ctx.save();
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.restore();
+      }
+    }
+  }
+
+  function closeChalkToss(options = {}) {
+    const suppressNoSwearFollowup = Boolean(options && options.suppressNoSwearFollowup === true);
+    const wasPlaying = state.phase === "playing" || state.phase === "done";
+    const shouldPlayDropChalk = state.fromNoSwear && !suppressNoSwearFollowup && wasPlaying;
+    clearPregameTimers();
+    hidePregameOverlays();
+    if (state.rafId) {
+      cancelAnimationFrame(state.rafId);
+      state.rafId = null;
+    }
+    const { board, canvas, hud, timer } = els();
     state.open = false;
     state.running = false;
+    state.phase = "idle";
     state.dragging = false;
+    state.dragStart = null;
+    state.dragCur = null;
+    state.fromNoSwear = false;
+    clearChalkBoardEffects();
     if (dom.homeView) dom.homeView.classList.remove("is-chalktoss-mode");
     if (dom.classroomScene) dom.classroomScene.classList.remove("is-chalktoss-mode");
     if (board) board.classList.remove("is-active");
     if (canvas) canvas.classList.remove("is-active");
     if (hud) hud.classList.add("hidden");
+    if (timer) {
+      timer.classList.add("hidden");
+      timer.classList.remove("is-danger");
+    }
     runtime.hasShownIdleSinceLastFeed = false;
     Bobby.state.scheduleIdleStateLine();
+    if (shouldPlayDropChalk) scheduleDropChalkEasterEgg();
   }
 
   function bindEvents() {
-    const openBtn = document.getElementById("open-chalktoss-btn");
     const { canvas, restartBtn, closeBtn } = els();
-    if (openBtn) openBtn.addEventListener("click", openChalkToss);
     if (restartBtn) restartBtn.addEventListener("click", startRound);
     if (closeBtn) closeBtn.addEventListener("click", closeChalkToss);
 
@@ -546,5 +728,5 @@ Bobby.chalktoss = (function () {
     });
   }
 
-  return { openChalkToss, closeChalkToss, bindEvents };
+  return { openChalkToss, closeChalkToss, bindEvents, cancelPendingDropChalk };
 })();

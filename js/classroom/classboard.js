@@ -107,7 +107,6 @@ Bobby.classboard = (function () {
   }
 
   function bindEvents() {
-    dom.classroomClassTablet = document.getElementById("classroom-class-tablet");
     dom.classboardBackdrop = document.getElementById("classboard-modal-backdrop");
     dom.cbCloseBtn = document.getElementById("cb-close-btn");
     dom.cbLiveTime = document.getElementById("cb-live-time");
@@ -118,9 +117,6 @@ Bobby.classboard = (function () {
     dom.cbReviewReply = document.getElementById("cb-review-reply");
     dom.cbReviewList = document.getElementById("cb-review-list");
 
-    if (dom.classroomClassTablet) {
-      dom.classroomClassTablet.addEventListener("click", openClassboardModal);
-    }
     if (dom.cbCloseBtn) {
       dom.cbCloseBtn.addEventListener("click", closeClassboardModal);
     }
