@@ -4,9 +4,9 @@ Bobby.escape = (function () {
   const { dom, runtime } = Bobby;
 
   const STATS_KEY = "bobby_escape_stats_v1";
-  const TOTAL_GAME_MS = 30000; // 30 秒对应 12:15 -> 12:40，留出合理容错
-  const GRACE_MS = 85;         // 回头宽容帧 85ms，专注可稳稳刹停
-  const SNEAK_SPEED = 14.0;    // 累计需偷溜 ~7.1 秒即可冲出后门
+  const TOTAL_GAME_MS = 28000; // 28 秒对应 12:15 -> 12:40
+  const GRACE_MS = 60;         // 回头宽容帧 60ms，专注时能稳稳刹停
+  const SNEAK_SPEED = 12.5;    // 累计需偷溜 8 秒即可冲出后门
   const FRONT_SPRITE = "assets/figure/bobby-figure.png";
   const BACK_SPRITE = "assets/figure/bobby-back.png";
   // 预加载背影立绘，保证转身零闪烁
@@ -171,13 +171,15 @@ Bobby.escape = (function () {
       setStageProp("✏️");
       if (bobbyBadge) bobbyBadge.textContent = "🟢 背身写板书";
       Bobby.interaction.showSpeechBubble(WRITE_LINES[Math.floor(Math.random() * WRITE_LINES.length)]);
-      // 越靠近后门，Bobby 略微警惕；6% 概率触发小回马枪，且每次回头前必定给预警
-      const pressure = state.progress > 65 ? 0.88 : 1;
-      const fakeOut = Math.random() < 0.06;
+      // 越靠近后门，Bobby 越警惕；12% 概率触发「假转身回马枪」
+      const pressure = state.progress > 60 ? 0.82 : 1;
+      const fakeOut = Math.random() < 0.12;
       const dur = fakeOut
-        ? 650 + Math.random() * 250
-        : (950 + Math.random() * 1300) * pressure;
-      state.phaseTimer = setTimeout(() => setPhase("warn"), dur);
+        ? 460 + Math.random() * 240
+        : (800 + Math.random() * 1200) * pressure;
+      // 8% 概率零预警直接闪电回头
+      const instantTurn = Math.random() < 0.08;
+      state.phaseTimer = setTimeout(() => setPhase(instantTurn ? "watch" : "warn"), dur);
     } else if (nextPhase === "warn") {
       setBobbyFacing(true);
       if (dom.bobbyCharacterBtn) dom.bobbyCharacterBtn.classList.add("bobby-escape-warn");
@@ -186,8 +188,8 @@ Bobby.escape = (function () {
       Sound.clock();
       if (bobbyBadge) bobbyBadge.textContent = "🟡 停笔！快松手";
       Bobby.interaction.showSpeechBubble(WARN_LINES[Math.floor(Math.random() * WARN_LINES.length)]);
-      // 预警前摇：280ms ~ 400ms（盯紧停笔能稳稳刹停，贪心必被抓）
-      const dur = 280 + Math.random() * 120;
+      // 预警前摇：190ms ~ 300ms（专注能刹住，分神必被抓）
+      const dur = 190 + Math.random() * 110;
       state.phaseTimer = setTimeout(() => setPhase("watch"), dur);
     } else if (nextPhase === "watch") {
       state.watchStartedAt = performance.now();
@@ -280,8 +282,8 @@ Bobby.escape = (function () {
             finishGame({ won: false, reason: "caught" });
             return;
           }
-          state.progress = Math.max(0, state.progress - 15);
-          Bobby.interaction.showSpeechBubble("⚠️ 后排那个！饭卡先放下！退回座位坐好，再抓到直接站后头！（进度 -15%）", { isWarning: true });
+          state.progress = Math.max(0, state.progress - 20);
+          Bobby.interaction.showSpeechBubble("⚠️ 后排那个！饭卡先放下！退回座位坐好，再抓到直接站后头！（进度 -20%）", { isWarning: true });
           Bobby.interaction.triggerBobbyAnim("bobby-shake");
         }
       } else {
