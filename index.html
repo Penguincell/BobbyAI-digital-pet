@@ -933,33 +933,72 @@
        弹窗：🧧 「小Bobby远端养殖场」抢红包拼手速小游戏
        ========================================================= -->
   <div id="redpacket-modal-backdrop" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="rp-modal-title">
-    <div class="rp-modal">
-      <div class="rp-header">
-        <div>
-          <h2 id="rp-modal-title">小Bobby远端养殖场 (48)</h2>
-          <div class="rp-header-sub">🧧 200 元大红包拼手速 · 看你和 Bobby 谁先点到！</div>
-        </div>
-        <button id="rp-close-btn" class="rp-close-btn" type="button" title="退出群聊">×</button>
-      </div>
+    <div class="rp-modal" id="rp-modal" data-view="intro">
+      <button id="rp-close-btn" class="rp-close-btn" type="button" title="退出抢红包" aria-label="退出抢红包">×</button>
 
-      <div class="rp-stage">
-        <div id="rp-chat-area" class="rp-chat-area">
-          <div class="rp-status-hint">
-            点下方「开始蹲红包」，等群里弹出红包的瞬间火速点击！<br />
-            Bobby 反应速度随机在 <strong>260ms ~ 520ms</strong> 之间，眨眼就被他自个儿秒了！
+      <!-- ① 微信群聊：开始蹲红包 / 空白等待 / 突然弹出红包消息 -->
+      <section class="rp-view rp-view--chat" id="rp-chat-view">
+        <header class="rp-header">
+          <span class="rp-header-back" aria-hidden="true">‹</span>
+          <h2 id="rp-modal-title">小Bobby远端养殖场(54)</h2>
+          <span class="rp-header-more" aria-hidden="true">···</span>
+        </header>
+        <div id="rp-chat-area" class="rp-chat-area" aria-live="polite"></div>
+        <div id="rp-chat-controls" class="rp-chat-controls">
+          <button id="rp-start-btn" class="rp-start-btn" type="button">开始蹲红包</button>
+        </div>
+      </section>
+
+      <!-- ② 微信红包封面：Bobby 发的红包，点击「開」抢红包 -->
+      <section class="rp-view rp-view--envelope hidden" id="rp-envelope-view">
+        <div class="rp-envelope-sender">
+          <img class="rp-envelope-avatar" src="assets/bobby-avatar.png" alt="Bobby" draggable="false" />
+          <span>Bobby的红包</span>
+        </div>
+        <div class="rp-envelope-greeting">恭喜发财，大吉大利</div>
+        <div class="rp-envelope-flap" aria-hidden="true"></div>
+        <button id="rp-open-btn" class="rp-open-btn" type="button" aria-label="開">開</button>
+      </section>
+
+      <!-- ③ 手慢了：红包已经被 Bobby 抢完 -->
+      <section class="rp-view rp-view--empty hidden" id="rp-empty-view">
+        <button id="rp-empty-back-btn" class="rp-detail-back" type="button" title="返回群聊" aria-label="返回群聊">‹</button>
+        <div class="rp-empty-sender">
+          <img class="rp-envelope-avatar" src="assets/bobby-avatar.png" alt="Bobby" draggable="false" />
+          <span>Bobby的红包</span>
+        </div>
+        <div class="rp-empty-title">手慢了，红包派完了</div>
+        <button id="rp-check-luck-btn" class="rp-luck-link" type="button">看看大家的手气 <span aria-hidden="true">›</span></button>
+      </section>
+
+      <!-- ④ 红包详情 / 手气最佳 -->
+      <section class="rp-view rp-view--detail hidden" id="rp-detail-view">
+        <div class="rp-detail-hero">
+          <button id="rp-detail-back-btn" class="rp-detail-back" type="button" title="返回群聊" aria-label="返回群聊">‹</button>
+        </div>
+        <div class="rp-detail-body">
+          <div class="rp-detail-sender">
+            <img class="rp-detail-sender-avatar" src="assets/bobby-avatar.png" alt="Bobby" draggable="false" />
+            <span class="rp-detail-sender-name">Bobby的红包</span>
+            <span class="rp-detail-pin">拼</span>
+          </div>
+          <div class="rp-detail-greeting">恭喜发财，大吉大利</div>
+          <div class="rp-detail-summary">1个红包，2秒被抢光</div>
+          <div class="rp-detail-row">
+            <div id="rp-winner-avatar" class="rp-winner-avatar"></div>
+            <div class="rp-winner-info">
+              <strong id="rp-winner-name">Bobby</strong>
+              <span id="rp-winner-time">16:42</span>
+            </div>
+            <div class="rp-winner-amount">
+              <strong id="rp-winner-amount">200.00元</strong>
+              <span class="rp-winner-crown">👑 手气最佳</span>
+            </div>
           </div>
         </div>
+      </section>
 
-        <div id="rp-bobby-line" class="rp-bobby-line">
-          Bobby：“200 大红包我马上发啊，手慢无——看看今天手气最佳是不是还是我自个儿！”
-        </div>
-
-        <div class="rp-actions">
-          <button id="rp-start-btn" class="rp-start-btn" type="button">🧧 开始蹲红包</button>
-        </div>
-
-        <div id="rp-stats-foot" class="rp-stats-foot"></div>
-      </div>
+      <div id="rp-stats-foot" class="rp-stats-foot hidden"></div>
     </div>
   </div>
   <!-- 🧩 《伟伟道来》2048 合成版弹窗 -->

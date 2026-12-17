@@ -4,258 +4,363 @@ Bobby.redpacket = (function () {
   const { dom } = Bobby;
 
   // =========================================================
-  // 🧧 「小Bobby远端养殖场」抢红包拼手速（真毫秒反应 vs Bobby 随机手速）
+  // 🧧 「小Bobby远端养殖场」抢红包拼手速
+  // 点「开始蹲红包」→ 空白群聊 → 突然弹出 Bobby 的红包消息
+  // 点红包 → 拆红包封面 → 点「開」揭晓 → 手慢了 / 大家的手气
   // =========================================================
   const rpState = {
-    phase: "idle", // "idle" | "waiting" | "dropped" | "done"
+    phase: "idle", // "idle" | "waiting" | "dropped" | "envelope" | "done"
     dropTimer: null,
-    bobbyTimer: null,
     dropTimestamp: 0,
-    bobbyReactionMs: 360
+    dropClock: "",
+    bobbyReactionMs: 475,
+    playerMs: null,
+    playerWon: null,
+    resultTime: "",
+    finalLine: "",
+    messageDelivered: false,
+    collectionRecorded: false,
+    pendingCollectionQuote: "",
+    activePacket: null
   };
+
+  function els() {
+    return {
+      backdrop: dom.redpacketBackdrop,
+      modal: document.getElementById("rp-modal"),
+      closeBtn: document.getElementById("rp-close-btn"),
+      chatView: document.getElementById("rp-chat-view"),
+      chatArea: document.getElementById("rp-chat-area"),
+      chatControls: document.getElementById("rp-chat-controls"),
+      startBtn: document.getElementById("rp-start-btn"),
+      envelopeView: document.getElementById("rp-envelope-view"),
+      openBtn: document.getElementById("rp-open-btn"),
+      emptyView: document.getElementById("rp-empty-view"),
+      checkLuckBtn: document.getElementById("rp-check-luck-btn"),
+      detailView: document.getElementById("rp-detail-view"),
+      winnerAvatar: document.getElementById("rp-winner-avatar"),
+      winnerName: document.getElementById("rp-winner-name"),
+      winnerTime: document.getElementById("rp-winner-time"),
+      winnerAmount: document.getElementById("rp-winner-amount"),
+      statsFoot: document.getElementById("rp-stats-foot")
+    };
+  }
 
   function clearRpTimers() {
     clearTimeout(rpState.dropTimer);
-    clearTimeout(rpState.bobbyTimer);
     rpState.dropTimer = null;
-    rpState.bobbyTimer = null;
   }
 
-  function renderRpStats() {
-    if (!dom.rpStatsFoot) return;
+  function formatClock(date = new Date()) {
+    const hh = String(date.getHours()).padStart(2, "0");
+    const mm = String(date.getMinutes()).padStart(2, "0");
+    return `${hh}:${mm}`;
+  }
+
+  function setView(view) {
+    const e = els();
+    if (e.modal) e.modal.dataset.view = view;
+    const visible = view === "envelope" ? e.envelopeView
+      : view === "empty" ? e.emptyView
+      : view === "detail" ? e.detailView
+      : e.chatView;
+    [e.chatView, e.envelopeView, e.emptyView, e.detailView].forEach((node) => {
+      if (node) node.classList.toggle("hidden", node !== visible);
+    });
+  }
+
+  function renderRpStats(showRound = false) {
+    const e = els();
+    if (!e.statsFoot) return;
     const s = Storage.getRedPacketStats();
     const best = s.bestMs != null ? `${s.bestMs} ms` : "--";
     const average = s.timedRounds ? `${Math.round(s.totalMs / s.timedRounds)} ms` : "--";
-    dom.rpStatsFoot.textContent = `你赢 ${s.wins} 次 · Bobby 赢 ${s.losses} 次\n最快手速 ${best} · 平均手速 ${average}`;
+    const lines = [];
+    if (showRound && rpState.playerMs != null) {
+      lines.push(`本局手速：你 ${rpState.playerMs} ms · Bobby ${rpState.bobbyReactionMs} ms`);
+    }
+    lines.push(`你赢 ${s.wins} 次 · Bobby 赢 ${s.losses} 次`);
+    lines.push(`最快手速 ${best} · 平均手速 ${average}`);
+    e.statsFoot.textContent = lines.join("\n");
+  }
+
+  function renderIntro() {
+    const e = els();
+    if (!e.chatArea) return;
+    e.chatArea.innerHTML = `
+      <div class="rp-intro">
+        <div class="rp-intro-icon" aria-hidden="true">🧧</div>
+        <p class="rp-intro-title">小Bobby远端养殖场</p>
+        <p class="rp-intro-desc">Bobby 在群里发了个 200 元拼手气红包<br />手快有，手慢无！</p>
+        <div class="rp-intro-rule">开始后进入空白群聊，红包随时可能突然出现</div>
+      </div>
+    `;
   }
 
   function openRedPacketModal() {
     Bobby.closeClassroomGame();
-    if (!dom.redpacketBackdrop) return;
+    const e = els();
+    if (!dom.redpacketBackdrop || !e.modal) return;
     Sound.toggle();
     clearRpTimers();
     rpState.phase = "idle";
-    renderRpStats();
-    if (dom.rpChatArea) {
-      dom.rpChatArea.innerHTML = `
-        <div class="rp-status-hint">
-          点下方「开始蹲红包」，等群里弹出红包的瞬间火速点击！<br />
-          Bobby 反应速度随机在 <strong>260ms ~ 520ms</strong> 之间，眨眼就被他自个儿秒了！
-        </div>
-      `;
+    rpState.dropTimestamp = 0;
+    rpState.dropClock = "";
+    rpState.playerMs = null;
+    rpState.playerWon = null;
+    rpState.resultTime = "";
+    rpState.finalLine = "";
+    rpState.messageDelivered = false;
+    rpState.collectionRecorded = false;
+    rpState.pendingCollectionQuote = "";
+    rpState.activePacket = null;
+
+    renderIntro();
+    if (e.chatControls) e.chatControls.classList.remove("hidden");
+    if (e.startBtn) {
+      e.startBtn.disabled = false;
+      e.startBtn.textContent = "开始蹲红包";
     }
-    if (dom.rpBobbyLine) {
-      dom.rpBobbyLine.textContent = "Bobby：“200 大红包我马上发啊，手慢无——看看今天手气最佳是不是还是我自个儿！”";
-    }
-    if (dom.rpStartBtn) {
-      dom.rpStartBtn.disabled = false;
-      dom.rpStartBtn.textContent = "🧧 开始蹲红包";
-    }
+    renderRpStats(false);
+    if (e.statsFoot) e.statsFoot.classList.remove("hidden");
+    setView("intro");
     dom.redpacketBackdrop.classList.remove("hidden");
+  }
+
+  // 在「小Bobby远端养殖场」群聊里，把 Bobby 的赛后台词接在红包消息下面
+  function appendBobbyGroupMessage(text) {
+    const e = els();
+    if (!e.chatArea || !text) return null;
+    const row = document.createElement("div");
+    row.className = "rp-chat-row rp-chat-row--text";
+    const avatar = document.createElement("img");
+    avatar.className = "rp-chat-avatar";
+    avatar.src = "assets/bobby-avatar.png";
+    avatar.alt = "Bobby";
+    avatar.draggable = false;
+    const msg = document.createElement("div");
+    msg.className = "rp-chat-msg";
+    const sender = document.createElement("div");
+    sender.className = "rp-chat-sender";
+    sender.textContent = "Bobby";
+    const bubble = document.createElement("div");
+    bubble.className = "rp-chat-text-bubble";
+    bubble.textContent = text;
+    msg.append(sender, bubble);
+    row.append(avatar, msg);
+    e.chatArea.append(row);
+    return row;
+  }
+
+  // 在结算界面点 x：回到群聊窗口，并把 Bobby 的本局消息放在红包气泡正下方
+  function returnToGroupChatWithResult() {
+    const e = els();
+    if (!rpState.finalLine) return;
+    if (!rpState.messageDelivered) {
+      appendBobbyGroupMessage(rpState.finalLine);
+      rpState.messageDelivered = true;
+    }
+    const packet = rpState.activePacket || document.getElementById("rp-packet-bubble");
+    if (packet) packet.classList.add("is-opened");
+    rpState.activePacket = null;
+    if (e.chatControls) e.chatControls.classList.remove("hidden");
+    if (e.startBtn) {
+      e.startBtn.disabled = false;
+      e.startBtn.textContent = "开始蹲红包";
+    }
+    if (e.statsFoot) e.statsFoot.classList.remove("hidden");
+    setView("chat");
+    if (e.chatArea) e.chatArea.scrollTop = e.chatArea.scrollHeight;
+  }
+
+  function handleExitClick() {
+    // 有结果且还未回到群聊：x 用于退出结果界面，回到群聊看 Bobby 的消息
+    if (rpState.finalLine && !rpState.messageDelivered) {
+      returnToGroupChatWithResult();
+      return;
+    }
+    // 已经在群聊里 / 尚未出结果：x 关闭整个抢红包弹窗
+    closeRedPacketModal();
   }
 
   function closeRedPacketModal() {
     clearRpTimers();
-    rpState.phase = "idle";
-    if (dom.redpacketBackdrop) {
-      dom.redpacketBackdrop.classList.add("hidden");
+    const pendingQuote = rpState.pendingCollectionQuote;
+    // 解锁 toast 等整个弹窗关闭后再显示，避免挡住结算界面下方的手速/输赢统计
+    if (pendingQuote && !rpState.collectionRecorded) {
+      rpState.collectionRecorded = true;
+      rpState.pendingCollectionQuote = "";
+      Bobby.collection.record("packet", pendingQuote);
     }
+    rpState.messageDelivered = false;
+    rpState.finalLine = "";
+    rpState.phase = "idle";
+    if (dom.redpacketBackdrop) dom.redpacketBackdrop.classList.add("hidden");
   }
 
-  function finishRedPacket({ playerWon, playerMs, falseStart = false }) {
+  function startRedPacketRound() {
+    const e = els();
+    if (!e.chatArea) return;
     clearRpTimers();
+    rpState.phase = "waiting";
+    rpState.playerMs = null;
+    rpState.playerWon = null;
+    rpState.resultTime = "";
+    rpState.finalLine = "";
+    rpState.messageDelivered = false;
+    rpState.dropTimestamp = 0;
+    rpState.activePacket = null;
+    // Bobby 反应速度随机在 350ms ~ 600ms 之间
+    rpState.bobbyReactionMs = 350 + Math.floor(Math.random() * 251);
+
+    // 首轮进入空白聊天窗口；同一群聊再次抢时保留已有对话，只在下面追加新红包
+    const hasConversation = Boolean(e.chatArea.querySelector(".rp-chat-row"));
+    if (!hasConversation) e.chatArea.innerHTML = "";
+    if (e.chatControls) e.chatControls.classList.add("hidden");
+    if (e.statsFoot) e.statsFoot.classList.add("hidden");
+    setView("waiting");
+    if (e.chatArea) e.chatArea.scrollTop = e.chatArea.scrollHeight;
+    Sound.toggle();
+
+    const suspenseDelay = 1300 + Math.floor(Math.random() * 2400);
+    rpState.dropTimer = setTimeout(() => {
+      rpState.dropTimer = null;
+      if (rpState.phase !== "waiting") return;
+      dropRedPacket();
+    }, suspenseDelay);
+  }
+
+  function dropRedPacket() {
+    const e = els();
+    rpState.phase = "dropped";
+    rpState.dropTimestamp = performance.now();
+    const now = new Date();
+    rpState.dropClock = formatClock(now);
+    Sound.clock();
+
+    if (e.chatArea) {
+      // 新红包追加在已有对话最下面；时间戳/红包 id 只保留最新一份，旧的仍保留在历史记录里
+      e.chatArea.querySelectorAll("#rp-chat-time").forEach((node) => node.removeAttribute("id"));
+      e.chatArea.querySelectorAll("#rp-packet-bubble").forEach((node) => node.removeAttribute("id"));
+      const timeNode = document.createElement("div");
+      timeNode.className = "rp-chat-time";
+      timeNode.id = "rp-chat-time";
+      timeNode.title = now.toLocaleString("zh-CN");
+      timeNode.textContent = rpState.dropClock;
+      const row = document.createElement("div");
+      row.className = "rp-chat-row";
+      row.innerHTML = `
+        <img class="rp-chat-avatar" src="assets/bobby-avatar.png" alt="Bobby" draggable="false" />
+        <div class="rp-chat-msg">
+          <div class="rp-chat-sender">Bobby</div>
+          <button id="rp-packet-bubble" class="rp-packet-bubble" type="button" aria-label="Bobby 的红包：恭喜发财，大吉大利">
+            <span class="rp-packet-icon" aria-hidden="true"><span class="rp-packet-coin">¥</span></span>
+            <span class="rp-packet-text">
+              <span class="rp-packet-title">恭喜发财，大吉大利</span>
+              <span class="rp-packet-foot">微信红包</span>
+            </span>
+          </button>
+        </div>
+      `;
+      const bubble = row.querySelector(".rp-packet-bubble");
+      if (bubble) bubble.addEventListener("click", () => handlePacketClick(bubble));
+      e.chatArea.append(timeNode, row);
+      rpState.activePacket = bubble;
+      e.chatArea.scrollTop = e.chatArea.scrollHeight;
+    }
+    setView("dropped");
+  }
+
+  function handlePacketClick(bubble) {
+    if (rpState.phase !== "dropped" || bubble !== rpState.activePacket) return;
+    rpState.playerMs = Math.max(1, Math.round(performance.now() - rpState.dropTimestamp));
+    rpState.phase = "envelope";
+    Sound.poke();
+    setView("envelope");
+  }
+
+  function openRedPacket() {
+    if (rpState.phase !== "envelope") return;
     rpState.phase = "done";
+    rpState.resultTime = formatClock(new Date());
+    const playerWon = rpState.playerMs != null && rpState.playerMs < rpState.bobbyReactionMs;
+    rpState.playerWon = playerWon;
+    finishRedPacket({ playerWon });
+  }
+
+  function finishRedPacket({ playerWon }) {
+    const e = els();
+    clearRpTimers();
     const stats = Storage.getRedPacketStats();
-
-    if (falseStart) {
-      Sound.combo();
-      if (dom.rpChatArea) {
-        dom.rpChatArea.innerHTML = `
-          <div class="rp-result-card">
-            <div class="rp-result-badge rp-result-badge--lose">⚠️ 抢跑违例！红包还没发呢</div>
-            <div class="rp-status-hint">心急吃不了热煎饼，等红包真正弹出来再点！</div>
-          </div>
-        `;
-      }
-      if (dom.rpBobbyLine) {
-        dom.rpBobbyLine.textContent = "Bobby：“还没发呢你瞎点嘛呀？抢跑直接被筛选了，重来！”";
-      }
-      if (dom.rpStartBtn) {
-        dom.rpStartBtn.disabled = false;
-        dom.rpStartBtn.textContent = "🧧 再蹲一次";
-      }
-      return;
-    }
-
     const bobbyMs = rpState.bobbyReactionMs;
-    if (playerMs != null) {
-      stats.totalMs += playerMs;
-      stats.timedRounds += 1;
-    }
+    const playerMs = rpState.playerMs != null ? rpState.playerMs : 0;
+    stats.totalMs += playerMs;
+    stats.timedRounds += 1;
+
     if (playerWon) {
       stats.wins += 1;
-      if (stats.bestMs == null || playerMs < stats.bestMs) {
-        stats.bestMs = playerMs;
-      }
+      if (stats.bestMs == null || playerMs < stats.bestMs) stats.bestMs = playerMs;
       Storage.saveRedPacketStats(stats);
       Sound.feed();
-      const myAmt = (142 + Math.random() * 52).toFixed(2);
-      const bobbyAmt = (200 - Number(myAmt)).toFixed(2);
-      if (dom.rpChatArea) {
-        dom.rpChatArea.innerHTML = `
-          <div class="rp-result-card">
-            <div class="rp-result-badge rp-result-badge--win">🎉 你抢到手气最佳！¥${myAmt}</div>
-            <div class="rp-speed-grid">
-              <div class="rp-speed-box">
-                <div class="rp-speed-label">你的手速（胜）</div>
-                <div class="rp-speed-val">${playerMs} ms</div>
-              </div>
-              <div class="rp-speed-box">
-                <div class="rp-speed-label">Bobby 手速（¥${bobbyAmt}）</div>
-                <div class="rp-speed-val">${bobbyMs} ms</div>
-              </div>
-            </div>
-          </div>
-        `;
-      }
-      const line = `不儿！我 ${bobbyMs}ms 自己发自己抢，居然被你 ${playerMs}ms 抢走 ¥${myAmt} 手气最佳？！你装外挂了吧！今晚加一套卷子！`;
-      if (dom.rpBobbyLine) dom.rpBobbyLine.textContent = `Bobby：“${line}”`;
-      Bobby.collection.record("packet", line);
+      const line = `不儿！我 ${bobbyMs}ms 自己发自己抢，居然被你 ${playerMs}ms 抢走 ¥200 手气最佳？！你装外挂了吧！今晚加一套卷子！`;
+      rpState.finalLine = line;
+      if (!rpState.pendingCollectionQuote) rpState.pendingCollectionQuote = line;
       const { appliedDelta } = Storage.updateState({ mood: -1 });
       Bobby.state.renderStatusBars(appliedDelta);
       Bobby.interaction.showSpeechBubble(line, { isWarning: true });
       Bobby.interaction.triggerBobbyAnim("bobby-shake");
+      showDetail("me");
     } else {
       stats.losses += 1;
       Storage.saveRedPacketStats(stats);
       Sound.combo();
-      const playerLabel = playerMs != null ? `${playerMs} ms` : "慢了一拍";
-      if (dom.rpChatArea) {
-        dom.rpChatArea.innerHTML = `
-          <div class="rp-result-card">
-            <div class="rp-result-badge rp-result-badge--lose">💨 手慢无！Bobby 秒抢 ¥200.00（手气最佳）</div>
-            <div class="rp-speed-grid">
-              <div class="rp-speed-box">
-                <div class="rp-speed-label">你的手速</div>
-                <div class="rp-speed-val">${playerLabel}</div>
-              </div>
-              <div class="rp-speed-box">
-                <div class="rp-speed-label">Bobby 手速（胜）</div>
-                <div class="rp-speed-val">${bobbyMs} ms</div>
-              </div>
-            </div>
-          </div>
-        `;
-      }
       const line = `哈哈哈哈手慢无！我 ${bobbyMs}ms 自己发自己秒，手气最佳依然是我自个儿！菜就多练，抢红包也得讲反应速度~`;
-      if (dom.rpBobbyLine) dom.rpBobbyLine.textContent = `Bobby：“${line}”`;
+      rpState.finalLine = line;
       const { appliedDelta } = Storage.updateState({ mood: 1 });
       Bobby.state.renderStatusBars(appliedDelta);
       Bobby.interaction.showSpeechBubble(line, { isHappy: true });
       Bobby.interaction.triggerBobbyAnim("bobby-bounce");
+      setView("empty");
     }
 
-    renderRpStats();
-    if (dom.rpStartBtn) {
-      dom.rpStartBtn.disabled = false;
-      dom.rpStartBtn.textContent = "🧧 再拼一局";
-    }
+    renderRpStats(true);
+    if (e.statsFoot) e.statsFoot.classList.remove("hidden");
   }
 
-  function startRedPacketRound() {
-    clearRpTimers();
-    rpState.phase = "waiting";
-    // Bobby 反应时间随机在 260ms ~ 520ms 之间（既够快像真秒抢，又完全有机会拼赢！）
-    rpState.bobbyReactionMs = 260 + Math.floor(Math.random() * 261);
-
-    if (dom.rpStartBtn) {
-      dom.rpStartBtn.disabled = true;
-      dom.rpStartBtn.textContent = "盯紧屏幕，随时发包…";
+  function showDetail(winner) {
+    const e = els();
+    if (!e.detailView) return;
+    const isMe = winner === "me";
+    if (e.winnerAvatar) {
+      e.winnerAvatar.className = `rp-winner-avatar ${isMe ? "rp-winner-avatar--me" : "rp-winner-avatar--bobby"}`;
+      e.winnerAvatar.innerHTML = isMe
+        ? "我"
+        : `<img src="assets/bobby-avatar.png" alt="Bobby" draggable="false" />`;
     }
-    if (dom.rpBobbyLine) {
-      dom.rpBobbyLine.textContent = "Bobby：“手指头放好啊，我随时点发送，可别眨眼！”";
-    }
-    if (dom.rpChatArea) {
-      dom.rpChatArea.innerHTML = "";
-      const pad = document.createElement("button");
-      pad.type = "button";
-      pad.className = "rp-waiting-pad";
-      pad.innerHTML = `<span>👀 正在死盯「小Bobby远端养殖场」…</span><span style="font-size:11.5px;color:#888">红包还没出，千万别提前乱点！</span>`;
-      pad.addEventListener("click", () => {
-        if (rpState.phase === "waiting") {
-          finishRedPacket({ playerWon: false, playerMs: null, falseStart: true });
-        }
-      });
-      dom.rpChatArea.appendChild(pad);
-    }
-
-    const suspenseDelay = 1300 + Math.floor(Math.random() * 2400);
-    rpState.dropTimer = setTimeout(() => {
-      if (rpState.phase !== "waiting") return;
-      rpState.phase = "dropped";
-      rpState.dropTimestamp = performance.now();
-      Sound.clock();
-
-      if (dom.rpChatArea) {
-        dom.rpChatArea.innerHTML = "";
-        const pkt = document.createElement("button");
-        pkt.type = "button";
-        pkt.className = "rp-packet-btn";
-        pkt.innerHTML = `
-          <div class="rp-packet-top">
-            <span class="rp-packet-coin">開</span>
-            <div>
-              <div class="rp-packet-title">恭喜发财，大吉大利</div>
-              <div class="rp-packet-sub">¥200.00 · 拼手气红包（快点！）</div>
-            </div>
-          </div>
-          <div class="rp-packet-foot">
-            <span>微信红包</span>
-            <span>Bobby 发出</span>
-          </div>
-        `;
-        pkt.addEventListener("click", () => {
-          if (rpState.phase !== "dropped") return;
-          const playerMs = Math.max(1, Math.round(performance.now() - rpState.dropTimestamp));
-          finishRedPacket({
-            playerWon: playerMs < rpState.bobbyReactionMs,
-            playerMs
-          });
-        });
-        dom.rpChatArea.appendChild(pkt);
-      }
-
-      // Bobby 自己的随机反应计时器到期 -> Bobby 先抢走！
-      rpState.bobbyTimer = setTimeout(() => {
-        if (rpState.phase === "dropped") {
-          finishRedPacket({ playerWon: false, playerMs: null });
-        }
-      }, rpState.bobbyReactionMs);
-    }, suspenseDelay);
+    if (e.winnerName) e.winnerName.textContent = isMe ? "我" : "Bobby";
+    if (e.winnerTime) e.winnerTime.textContent = rpState.resultTime || formatClock(new Date());
+    if (e.winnerAmount) e.winnerAmount.textContent = "200.00元";
+    setView("detail");
   }
 
   function bindEvents() {
     dom.openRedpacketBtn = document.getElementById("open-redpacket-btn");
     dom.redpacketBackdrop = document.getElementById("redpacket-modal-backdrop");
-    dom.rpCloseBtn = document.getElementById("rp-close-btn");
-    dom.rpChatArea = document.getElementById("rp-chat-area");
-    dom.rpBobbyLine = document.getElementById("rp-bobby-line");
-    dom.rpStartBtn = document.getElementById("rp-start-btn");
-    dom.rpStatsFoot = document.getElementById("rp-stats-foot");
 
-    if (dom.openRedpacketBtn) {
-      dom.openRedpacketBtn.addEventListener("click", openRedPacketModal);
-    }
-    if (dom.rpCloseBtn) {
-      dom.rpCloseBtn.addEventListener("click", closeRedPacketModal);
-    }
+    const e = els();
+    if (e.closeBtn) e.closeBtn.addEventListener("click", handleExitClick);
+    ["rp-empty-back-btn", "rp-detail-back-btn"].forEach((id) => {
+      const btn = document.getElementById(id);
+      if (btn) btn.addEventListener("click", handleExitClick);
+    });
+    if (e.startBtn) e.startBtn.addEventListener("click", startRedPacketRound);
+    if (e.openBtn) e.openBtn.addEventListener("click", openRedPacket);
+    if (e.checkLuckBtn) e.checkLuckBtn.addEventListener("click", () => showDetail("bobby"));
+    if (dom.openRedpacketBtn) dom.openRedpacketBtn.addEventListener("click", openRedPacketModal);
     if (dom.redpacketBackdrop) {
-      dom.redpacketBackdrop.addEventListener("click", (e) => {
-        if (e.target === dom.redpacketBackdrop) closeRedPacketModal();
+      dom.redpacketBackdrop.addEventListener("click", (event) => {
+        if (event.target === dom.redpacketBackdrop) handleExitClick();
       });
-    }
-    if (dom.rpStartBtn) {
-      dom.rpStartBtn.addEventListener("click", startRedPacketRound);
     }
   }
 
