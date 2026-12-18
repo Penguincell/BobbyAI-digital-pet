@@ -119,19 +119,61 @@ Bobby.chalktoss = (function () {
     return ctx;
   }
 
-  function spawnTarget() {
-    if (state.targets.length >= 4) return;
+  function syncBoardLayout() {
+    const board = els().board;
+    if (!board) return;
+    if (!state.open || window.innerWidth > 920 || !dom.classroomScene) {
+      board.style.removeProperty("left");
+      board.style.removeProperty("width");
+      board.style.removeProperty("height");
+      return;
+    }
+    // 手机全屏场景放大后，方程层固定在黑板左侧、Bobby 左边；按内容自然换行，避免被场景裁到屏幕外
+    const sceneRect = dom.classroomScene.getBoundingClientRect();
+    if (sceneRect.width < 2) return;
+    const bobbyRect = dom.bobbyCharacterBtn?.getBoundingClientRect();
+    const available = bobbyRect && bobbyRect.width > 10 ? bobbyRect.left - 12 : window.innerWidth * 0.592;
+    const width = Math.round(Math.min(232, Math.max(132, Math.min(window.innerWidth * 0.592, available))));
+    board.style.left = `${Math.round(8 - sceneRect.left)}px`;
+    board.style.width = `${width}px`;
+    board.style.height = "auto";
+  }
+
+  function getTargetSpawnRange(tpl) {
     const W = window.innerWidth;
     const H = window.innerHeight;
+    if (W > 920) {
+      return { minX: W * 0.14, maxX: W * 0.78, minY: H * 0.64, maxY: H * 0.84 };
+    }
+    // 手机端以实际 HUD/计时卡矩形为准：目标图标连同圆环和下方文字标签都落在无遮挡区域
+    const e = els();
+    const hudRect = e.hud && !e.hud.classList.contains("hidden") ? e.hud.getBoundingClientRect() : null;
+    const timerRect = e.timer && !e.timer.classList.contains("hidden") ? e.timer.getBoundingClientRect() : null;
+    const boardRect = e.board && e.board.classList.contains("is-active") ? e.board.getBoundingClientRect() : null;
+    const topbarRect = document.querySelector(".home-topbar")?.getBoundingClientRect();
+    const topLimit = Math.max(topbarRect?.bottom || 56, timerRect?.bottom || 0, boardRect?.bottom || 0);
+    const bottomLimit = hudRect && hudRect.height > 0 ? hudRect.top - 10 : H - 16;
+    const minX = 44;
+    const maxX = W - 44;
+    const minY = Math.max(H * 0.56, topLimit + tpl.radius + 16);
+    const maxY = Math.max(minY, bottomLimit - tpl.radius - 34);
+    return { minX, maxX, minY, maxY };
+  }
+
+  function spawnTarget() {
+    if (state.targets.length >= 4) return;
     const tpl = TARGET_TYPES[Math.floor(Math.random() * TARGET_TYPES.length)];
-    // 避开右侧情绪栏与顶部栏，落在教室前景课桌区
-    let x = W * (0.14 + Math.random() * 0.64);
-    let y = H * (0.64 + Math.random() * 0.20);
+    const range = getTargetSpawnRange(tpl);
+    const pick = () => ({
+      x: range.minX + Math.random() * (range.maxX - range.minX),
+      y: range.minY + Math.random() * (range.maxY - range.minY)
+    });
+    // 桌面端仍避开右侧情绪栏与顶部栏；手机端避开顶栏、计时卡和底部 HUD
+    let { x, y } = pick();
     for (let tries = 0; tries < 8; tries++) {
       const tooClose = state.targets.some((t) => Math.hypot(t.x - x, t.y - y) < 92);
       if (!tooClose) break;
-      x = W * (0.14 + Math.random() * 0.64);
-      y = H * (0.64 + Math.random() * 0.20);
+      ({ x, y } = pick());
     }
     state.targets.push({
       ...tpl,
@@ -298,6 +340,7 @@ Bobby.chalktoss = (function () {
     state.running = false;
     state.phase = "done";
     state.dragging = false;
+    if (dom.homeView) dom.homeView.classList.remove("is-chalktoss-playing");
     const stats = getStats();
     const isNewBest = state.score > stats.bestScore;
     if (isNewBest) stats.bestScore = state.score;
@@ -577,8 +620,6 @@ Bobby.chalktoss = (function () {
     state.startedAt = performance.now();
     state.lastFrameAt = state.startedAt;
     Sound.toggle();
-    spawnTarget();
-    spawnTarget();
     const e = els();
     if (e.countdown) {
       e.countdown.classList.add("hidden");
@@ -589,6 +630,10 @@ Bobby.chalktoss = (function () {
     if (e.hud) e.hud.classList.remove("hidden");
     if (e.timer) e.timer.classList.remove("hidden");
     renderHud(ROUND_MS);
+    if (dom.homeView) dom.homeView.classList.add("is-chalktoss-playing");
+    syncBoardLayout();
+    spawnTarget();
+    spawnTarget();
     const { boardEq, boardParams } = els();
     if (boardEq) boardEq.textContent = "y = −a x² + b x";
     if (boardParams) boardParams.textContent = "按住屏幕向后拉弹弓，实时解算抛物线！";
@@ -616,6 +661,7 @@ Bobby.chalktoss = (function () {
       dom.classroomScene.classList.remove("is-birthday-board");
       dom.classroomScene.classList.add("is-chalktoss-mode");
     }
+    syncBoardLayout();
     if (hud) hud.classList.add("hidden");
     if (state.rafId) {
       cancelAnimationFrame(state.rafId);
@@ -667,8 +713,9 @@ Bobby.chalktoss = (function () {
     state.dragCur = null;
     state.fromNoSwear = false;
     clearChalkBoardEffects();
-    if (dom.homeView) dom.homeView.classList.remove("is-chalktoss-mode");
+    if (dom.homeView) dom.homeView.classList.remove("is-chalktoss-mode", "is-chalktoss-playing");
     if (dom.classroomScene) dom.classroomScene.classList.remove("is-chalktoss-mode");
+    syncBoardLayout();
     if (board) board.classList.remove("is-active");
     if (canvas) canvas.classList.remove("is-active");
     if (hud) hud.classList.add("hidden");
@@ -725,6 +772,9 @@ Bobby.chalktoss = (function () {
 
     window.addEventListener("keydown", (e) => {
       if (state.open && e.key === "Escape") closeChalkToss();
+    });
+    window.addEventListener("resize", () => {
+      if (state.open) syncBoardLayout();
     });
   }
 

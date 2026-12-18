@@ -7,18 +7,14 @@
   #sheet-content .mobile-2048 { grid-column: 1 / -1; text-align: center; }
 }
 @media (max-width: 920px) {
-  :root { --mobile-bottom-safe: 0px; }
-  html:has(#nl-badge-frame) { --mobile-bottom-safe: 68px; }
-  #home-view:is(.is-complex-mode, .is-fanpai-mode, .is-escape-mode) .mobile-actions { display: none; }
+  #home-view:is(.is-complex-mode, .is-fanpai-mode, .is-escape-mode, .is-chalktoss-mode) .mobile-actions { display: none; }
   #home-view:is(.is-complex-mode, .is-fanpai-mode, .is-escape-mode, .is-chalktoss-mode) .mobile-topbar-pranks {
     visibility: hidden;
     pointer-events: none;
   }
-  /* 抛粉笔只收起「课堂整活」「伟伟道来」两个按钮，书架等其余入口保持原位 */
-  #home-view.is-chalktoss-mode .mobile-actions #mobile-chat {
-    visibility: hidden;
-    pointer-events: none;
-  }
+  /* 抛粉笔进行时只留教室背景：投喂/状态卡片与图鉴入口一并收起 */
+  #home-view.is-chalktoss-mode .home-left-rail,
+  #home-view.is-chalktoss-mode #mobile-collection { display: none; }
 }
 #mobile-sheet {
   margin: auto;
@@ -60,8 +56,8 @@
   #home-view {
     overflow-y: auto;
     background: #edeae1;
-    padding-bottom: calc(80px + var(--mobile-bottom-safe) + env(safe-area-inset-bottom));
-    scroll-padding-bottom: calc(84px + var(--mobile-bottom-safe));
+    padding-bottom: calc(80px + env(safe-area-inset-bottom));
+    scroll-padding-bottom: 84px;
   }
   #home-view > * { flex-shrink: 0; }
   .home-topbar { padding: 7px 10px; background: #faf8f2; gap: 4px; }
@@ -115,7 +111,7 @@
   .status-item-label { gap: 4px; }
   .mobile-actions {
     position: fixed;
-    inset: auto 0 var(--mobile-bottom-safe);
+    inset: auto 0 0;
     display: grid;
     grid-template-columns: .8fr 1.5fr;
     gap: 5px;
@@ -126,13 +122,30 @@
   }
   .mobile-actions button { padding: 0 2px; white-space: nowrap; font-size: clamp(12px, 3.7vw, 14px); background: #efede4; font-weight: 600; }
   #mobile-chat { background: var(--pine); color: white; }
-  .song-player-bar, .song-lyric-banner { position: fixed; width: 94vw; min-width: 0; bottom: calc(78px + var(--mobile-bottom-safe)); z-index: 60; }
-  .song-lyric-banner { bottom: calc(146px + var(--mobile-bottom-safe)); max-width: 94vw; white-space: normal; font-size: 14px; }
+  /* Netlify 只在右下角注入徽章：底栏仍贴底，两个按钮缩到左侧水印安全区，整条底栏背景保留 */
+  html:has(#nl-badge-frame) .mobile-actions {
+    padding-right: max(200px, calc(50vw + 2px));
+  }
+  html:has(#nl-badge-frame) .mobile-actions button { font-size: clamp(11px, 3.4vw, 13.5px); }
+  .song-player-bar, .song-lyric-banner { position: fixed; width: 94vw; min-width: 0; bottom: 78px; z-index: 60; }
+  .song-lyric-banner { bottom: 146px; max-width: 94vw; white-space: normal; font-size: 14px; }
   .song-player-bar { padding: 6px 10px; gap: 6px; justify-content: space-between; }
   .song-player-time, .song-eq-bars { display: none; }
   .song-stop-btn { min-height: 36px; flex-shrink: 0; }
   .modal-backdrop { padding: 8px; }
   .modal-backdrop > div { max-height: calc(100dvh - 16px); overflow: auto; overscroll-behavior: contain; }
+  /* 红包群聊 / 麻将牌桌的窗口整体让出右下角 Netlify 徽章的安全区 */
+  html:has(#nl-badge-frame) #redpacket-modal-backdrop,
+  html:has(#nl-badge-frame) #mahjong-modal-backdrop {
+    padding: 8px 8px calc(80px + env(safe-area-inset-bottom));
+  }
+  html:has(#nl-badge-frame) #redpacket-modal-backdrop > .rp-modal {
+    height: min(760px, calc(100dvh - 88px - env(safe-area-inset-bottom)));
+    max-height: calc(100dvh - 88px - env(safe-area-inset-bottom));
+  }
+  html:has(#nl-badge-frame) #mahjong-modal-backdrop > .mj-modal {
+    max-height: calc(100dvh - 88px - env(safe-area-inset-bottom));
+  }
   .api-modal { padding: 16px; }
   .api-modal h2 { font-size: 17px; }
   .api-form-footer { flex-wrap: wrap; }
@@ -165,6 +178,7 @@
 }
 @media (max-width: 920px) {
   .home-topbar .glass-btn { background: #eae9e0; color: var(--pine); border: none; box-shadow: none; }
+  /* 放大顶部居中的课堂整活，缩小它两侧的场景/音效按钮让出中间位置 */
   .home-topbar .mobile-topbar-pranks {
     display: inline-flex;
     position: absolute;
@@ -172,16 +186,28 @@
     left: 50%;
     transform: translateX(-50%);
     min-width: 0;
+    width: clamp(76px, 24vw, 104px);
+    justify-content: center;
     height: 42px;
-    padding: 0 clamp(4px, 1.5vw, 9px);
+    padding: 0;
     gap: 0;
-    font-size: clamp(11px, 3.4vw, 13px);
+    font-size: clamp(14px, 4vw, 16px);
     font-weight: 700;
     letter-spacing: 0.3px;
     white-space: nowrap;
     z-index: 1;
   }
-  #scene-switcher-btn::after { content: "场景"; }
+  .home-topbar #scene-switcher-btn,
+  .home-topbar #sound-toggle-btn {
+    width: 34px;
+    min-width: 34px;
+    height: 34px;
+    padding: 0;
+    gap: 0;
+    justify-content: center;
+  }
+  .home-topbar #scene-switcher-btn svg,
+  .home-topbar #sound-toggle-btn svg { width: 17px; height: 17px; }
   .scene-frame { background: #c8b49a; }
   .classroom-scene { height: max(200%, 64vw); }
   .feed-card { min-height: 54px; }

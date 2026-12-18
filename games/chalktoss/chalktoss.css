@@ -326,7 +326,30 @@
 }
 
 @media (max-width: 920px) {
-  /* 保留手机/窄屏全部顶栏与场景按钮：计时卡片放到顶栏下方的左侧空位，其他按钮原地不动 */
+  /* 手机对局直接铺满教室背景：场景按 16:9 全屏等比居中，不再只显示顶部横幅和米色空白 */
+  #home-view.is-chalktoss-mode {
+    overflow: hidden;
+    padding-bottom: 0;
+  }
+  #home-view.is-chalktoss-mode .scene-frame {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100dvh;
+    z-index: 0;
+    overflow: hidden;
+  }
+  #home-view.is-chalktoss-mode .classroom-scene {
+    height: 100%;
+    /* 全屏后略向右收，给黑板左侧的实时抛物线方程留出干净区域，Bobby 仍在画面内 */
+    transform: translate(calc(12vw - var(--podium-left) + 40px), calc(var(--podium-bottom) - 88%));
+  }
+  /* 手机 HUD 已有风况；黑板上的窄列只保留标题、方程与解题提示，避免互相挤压 */
+  #home-view.is-chalktoss-mode #chalktoss-board-wind { display: none; }
+  /* 场景右移 40px 后把电子钟调回原位，避免被右边缘裁掉 */
+  #home-view.is-chalktoss-mode #clock-edit { margin-left: -40px; }
+
+  /* 手机端计时卡片缩小，贴在顶栏下方的左侧，尽量少盖住黑板 */
   .chalktoss-timer {
     top: 64px;
     left: 8px;
@@ -337,24 +360,53 @@
     animation-name: chalkTimerDangerMobile;
   }
 
-  /* 手机端底部导航仍保留可见，抛粉笔 HUD 上移到导航条上方 */
+  /* 进行时底部导航、投喂/状态卡和图鉴入口全部隐藏；HUD 贴底放在左侧徽章安全区 */
   .chalktoss-hud-bar {
-    bottom: calc(62px + var(--mobile-bottom-safe, 0px) + env(safe-area-inset-bottom));
+    left: 8px;
+    right: auto;
+    bottom: calc(8px + env(safe-area-inset-bottom));
+    transform: none;
+    width: calc(50vw - 16px);
+    max-width: none;
+    padding: 8px 10px;
+    border-radius: 14px;
+    gap: 5px;
   }
+  html:has(#nl-badge-frame) .chalktoss-hud-bar {
+    width: min(calc(50vw - 16px), calc(100vw - 210px));
+  }
+  .chalktoss-hud-row { flex-direction: column; align-items: stretch; gap: 6px; }
+  .chalktoss-stats { gap: 4px 8px; font-size: 12px; }
+  .chalktoss-pill { padding: 2px 6px; font-size: 10.5px; }
+  .chalktoss-actions { justify-content: flex-end; flex-wrap: wrap; gap: 5px; }
+  .chalktoss-btn { padding: 4px 8px; font-size: 11.5px; }
+  .chalktoss-tip { display: none; }
+
+  /* 只在实际对局中隐藏 Bobby 指令/命中气泡；规则讲解和结束语仍正常显示 */
+  #home-view.is-chalktoss-mode.is-chalktoss-playing .speech-bubble { display: none !important; }
 }
 
 @media (max-width: 620px) {
   .chalktoss-timer {
-    top: 64px;
-    min-width: 172px;
-    padding: 6px 18px 8px;
-    border-radius: 16px;
-    font-size: 40px;
+    top: 60px;
+    min-width: 132px;
+    padding: 4px 12px 6px;
+    border-radius: 14px;
+    border-width: 1.5px;
+    font-size: 32px;
   }
 
   .chalktoss-timer::before {
-    font-size: 10.5px;
-    letter-spacing: 1.5px;
+    margin-bottom: 2px;
+    font-size: 9px;
+    letter-spacing: 1px;
   }
+}
 
+@media (max-width: 360px) {
+  .chalktoss-hud-bar { padding: 7px 8px; }
+  .chalktoss-stats { gap: 3px 6px; font-size: 11.5px; }
+  .chalktoss-btn { padding: 4px 6px; font-size: 11px; }
+  .chalktoss-board { padding: 10px 12px 8px; }
+  .chalktoss-board-eq { font-size: 14px; letter-spacing: 0; }
 }
