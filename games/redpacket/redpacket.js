@@ -8,12 +8,14 @@ Bobby.redpacket = (function () {
   // 点「开始蹲红包」→ 空白群聊 → 突然弹出 Bobby 的红包消息
   // 点红包 → 拆红包封面 → 点「開」揭晓 → 手慢了 / 大家的手气
   // =========================================================
+  const BOBBY_REACTION_MIN_MS = 450;
+  const BOBBY_REACTION_MAX_MS = 750;
   const rpState = {
     phase: "idle", // "idle" | "waiting" | "dropped" | "envelope" | "done"
     dropTimer: null,
     dropTimestamp: 0,
     dropClock: "",
-    bobbyReactionMs: 475,
+    bobbyReactionMs: (BOBBY_REACTION_MIN_MS + BOBBY_REACTION_MAX_MS) / 2,
     playerMs: null,
     playerWon: null,
     resultTime: "",
@@ -210,8 +212,8 @@ Bobby.redpacket = (function () {
     rpState.messageDelivered = false;
     rpState.dropTimestamp = 0;
     rpState.activePacket = null;
-    // Bobby 反应速度随机在 350ms ~ 600ms 之间
-    rpState.bobbyReactionMs = 350 + Math.floor(Math.random() * 251);
+    // Bobby 反应速度随机在 450ms ~ 750ms 之间
+    rpState.bobbyReactionMs = BOBBY_REACTION_MIN_MS + Math.floor(Math.random() * (BOBBY_REACTION_MAX_MS - BOBBY_REACTION_MIN_MS + 1));
 
     // 首轮进入空白聊天窗口；同一群聊再次抢时保留已有对话，只在下面追加新红包
     const hasConversation = Boolean(e.chatArea.querySelector(".rp-chat-row"));
@@ -273,7 +275,6 @@ Bobby.redpacket = (function () {
 
   function handlePacketClick(bubble) {
     if (rpState.phase !== "dropped" || bubble !== rpState.activePacket) return;
-    rpState.playerMs = Math.max(1, Math.round(performance.now() - rpState.dropTimestamp));
     rpState.phase = "envelope";
     Sound.poke();
     setView("envelope");
@@ -281,6 +282,8 @@ Bobby.redpacket = (function () {
 
   function openRedPacket() {
     if (rpState.phase !== "envelope") return;
+    // 手速统一从红包出现在群聊时开始计时，到玩家点开红包封面里的「開」才结算
+    rpState.playerMs = Math.max(1, Math.round(performance.now() - rpState.dropTimestamp));
     rpState.phase = "done";
     rpState.resultTime = formatClock(new Date());
     const playerWon = rpState.playerMs != null && rpState.playerMs < rpState.bobbyReactionMs;

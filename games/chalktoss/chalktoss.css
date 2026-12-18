@@ -339,7 +339,7 @@
 
   /* 手机端底部导航仍保留可见，抛粉笔 HUD 上移到导航条上方 */
   .chalktoss-hud-bar {
-    bottom: calc(62px + env(safe-area-inset-bottom));
+    bottom: calc(62px + var(--mobile-bottom-safe, 0px) + env(safe-area-inset-bottom));
   }
 }
 

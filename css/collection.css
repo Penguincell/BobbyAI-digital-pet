@@ -62,7 +62,7 @@
   position: fixed;
   left: 50%;
   transform: translateX(-50%);
-  bottom: calc(80px + env(safe-area-inset-bottom));
+  bottom: calc(80px + var(--mobile-bottom-safe, 0px) + env(safe-area-inset-bottom));
   z-index: 140;
   pointer-events: none;
   background: #164537;
