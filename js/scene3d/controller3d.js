@@ -418,20 +418,21 @@
       const w = hostEl.clientWidth || window.innerWidth;
       const h = hostEl.clientHeight || window.innerHeight;
       camera.aspect = w / Math.max(1, h);
+      // Widen FOV automatically on portrait phones so desks & 4 3D flipping cards fit comfortably!
+      camera.fov = camera.aspect < 0.85 ? 68 : 52;
       camera.updateProjectionMatrix();
       renderer.setSize(w, h, false);
     }
 
     function buildHudAndControls() {
       const homeView = document.getElementById("home-view");
-      const sceneEl = document.getElementById("classroom-scene");
-      if (!homeView || !sceneEl) return;
+      if (!homeView) return;
 
-      // 1. 3D Canvas Host inside #classroom-scene
+      // 1. Full-viewport 3D Canvas Host directly inside #home-view (immune to 2D mobile 16:9 frame cropping!)
       hostEl = document.createElement("div");
       hostEl.id = "scene3d-host";
       hostEl.className = "scene3d-host";
-      sceneEl.appendChild(hostEl);
+      homeView.appendChild(hostEl);
 
       // 2. Floating 3D Speech Bubble anchored over 奶娃 Bobby
       bubbleEl = document.createElement("div");
@@ -583,12 +584,35 @@
         btn.addEventListener("click", () => launchGameById(btn.dataset.play));
       });
 
-      // 5. Mobile Virtual Joystick
+      // 5. Mobile Virtual Joystick (Left Thumb) + Mobile Action Pad (Right Thumb)
       const joyWrap = document.createElement("div");
       joyWrap.id = "scene3d-joystick";
       joyWrap.className = "scene3d-joystick";
       joyWrap.innerHTML = `<div class="scene3d-joy-base"><div class="scene3d-joy-knob"></div></div>`;
       homeView.appendChild(joyWrap);
+
+      const mobPad = document.createElement("div");
+      mobPad.id = "scene3d-mobile-pad";
+      mobPad.className = "scene3d-mobile-pad";
+      mobPad.innerHTML = `
+        <button type="button" class="s3d-mp-btn s3d-mp-btn--games" id="s3d-mp-games" aria-label="小游戏">🎮<span>游戏</span></button>
+        <button type="button" class="s3d-mp-btn s3d-mp-btn--interact" id="s3d-mp-interact" aria-label="互动">✋<span>互动</span></button>
+        <button type="button" class="s3d-mp-btn s3d-mp-btn--laugh" id="s3d-mp-laugh" aria-label="奶娃笑">😂<span>奶娃笑</span></button>
+        <button type="button" class="s3d-mp-btn s3d-mp-btn--jump" id="s3d-mp-jump" aria-label="跳跃">⬆️<span>二段跳</span></button>
+      `;
+      homeView.appendChild(mobPad);
+
+      mobPad.querySelector("#s3d-mp-jump").addEventListener("pointerdown", (e) => { e.preventDefault(); triggerJump(); });
+      mobPad.querySelector("#s3d-mp-laugh").addEventListener("pointerdown", (e) => { e.preventDefault(); triggerLaugh(); });
+      mobPad.querySelector("#s3d-mp-interact").addEventListener("pointerdown", (e) => { e.preventDefault(); triggerInteraction(); });
+      mobPad.querySelector("#s3d-mp-games").addEventListener("click", () => {
+        gameDrawerEl.classList.toggle("hidden");
+      });
+
+      // On mobile viewports, start with bottom HUD collapsed so joystick & action pad have maximum room!
+      if (window.innerWidth <= 900) {
+        document.body.classList.add("s3d-hud-collapsed");
+      }
 
       const joyBase = joyWrap.querySelector(".scene3d-joy-base");
       const joyKnob = joyWrap.querySelector(".scene3d-joy-knob");
@@ -709,42 +733,74 @@
         keys.w = keys.a = keys.s = keys.d = keys.q = keys.r = keys.shift = false;
       });
 
-      // Mouse / Touch drag to orbit camera + click floor to walk
+      // Multi-touch safe pointer tracking: 1-finger drag orbits camera (independent of joystick), 2-finger pinch zooms!
+      const activePointers = new Map();
+      let pinchStartDist = 0;
+      let pinchStartOrbitDist = orbit.dist;
+
       renderer.domElement.addEventListener("pointerdown", (e) => {
         if (!active) return;
         const gName = games3d ? games3d.getActiveGame() : null;
         if (gName && gName !== "redpacket") {
-          // Fixed-camera 3D mini-games handle clicks directly without dragging orbit camera
+          if (games3d) games3d.handlePointerMove(e);
           handleCanvasClick(e);
           return;
         }
-        orbit.dragging = true;
-        orbit.moved = false;
-        orbit.lastX = e.clientX;
-        orbit.lastY = e.clientY;
+        activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
         renderer.domElement.setPointerCapture(e.pointerId);
+
+        if (activePointers.size === 1) {
+          orbit.dragging = true;
+          orbit.moved = false;
+          orbit.lastX = e.clientX;
+          orbit.lastY = e.clientY;
+        } else if (activePointers.size === 2) {
+          orbit.dragging = false;
+          orbit.moved = true;
+          const pts = Array.from(activePointers.values());
+          pinchStartDist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+          pinchStartOrbitDist = orbit.dist;
+        }
       });
 
       renderer.domElement.addEventListener("pointermove", (e) => {
         if (active && games3d) games3d.handlePointerMove(e);
-        if (!orbit.dragging || !active) return;
+        if (!active) return;
+        if (activePointers.has(e.pointerId)) {
+          activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        }
+        if (activePointers.size === 2) {
+          const pts = Array.from(activePointers.values());
+          const curDist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+          if (pinchStartDist > 10) {
+            const ratio = pinchStartDist / Math.max(10, curDist);
+            orbit.dist = Math.max(2.2, Math.min(8.5, pinchStartOrbitDist * ratio));
+          }
+          return;
+        }
+        if (!orbit.dragging) return;
         const dx = e.clientX - orbit.lastX;
         const dy = e.clientY - orbit.lastY;
         if (Math.abs(dx) + Math.abs(dy) > 3) orbit.moved = true;
         orbit.lastX = e.clientX;
         orbit.lastY = e.clientY;
-        orbit.yaw -= dx * 0.0065;
-        orbit.pitch = Math.max(0.08, Math.min(1.05, orbit.pitch + dy * 0.0055));
+        orbit.yaw -= dx * 0.0068;
+        orbit.pitch = Math.max(0.08, Math.min(1.05, orbit.pitch + dy * 0.0058));
         orbit.manualCooldown = 1.3;
       });
 
-      renderer.domElement.addEventListener("pointerup", (e) => {
-        if (!orbit.dragging) return;
-        orbit.dragging = false;
-        if (!orbit.moved && active) {
-          handleCanvasClick(e);
+      function endCanvasPointer(e) {
+        const wasSingle = activePointers.size === 1;
+        activePointers.delete(e.pointerId);
+        if (activePointers.size === 0) {
+          if (orbit.dragging && wasSingle && !orbit.moved && active) {
+            handleCanvasClick(e);
+          }
+          orbit.dragging = false;
         }
-      });
+      }
+      renderer.domElement.addEventListener("pointerup", endCanvasPointer);
+      renderer.domElement.addEventListener("pointercancel", endCanvasPointer);
 
       renderer.domElement.addEventListener("wheel", (e) => {
         if (!active) return;
@@ -855,11 +911,13 @@
       const inGame3D = Boolean(activeGameName);
       const lockPlayerMove = inGame3D && activeGameName !== "redpacket";
       document.body.classList.toggle("in-3d-game", inGame3D);
+      document.body.classList.toggle("in-3d-redpacket", activeGameName === "redpacket");
       if (classroom && classroom.setBadgesVisible) classroom.setBadgesVisible(!inGame3D);
 
       // 1. Determine movement input vector relative to camera yaw
       let inX = 0;
       let inZ = 0;
+      let joyMag = 0;
       if (!lockPlayerMove) {
         if (keys.w) inZ -= 1;
         if (keys.s) inZ += 1;
@@ -868,6 +926,7 @@
         if (joy.active) {
           inX += joy.x;
           inZ += joy.y;
+          joyMag = Math.hypot(joy.x, joy.y);
         }
       } else {
         player.target = null;
@@ -877,7 +936,7 @@
       let moveX = 0;
       let moveZ = 0;
       let speed = 0;
-      const isSprinting = keys.shift;
+      const isSprinting = keys.shift || joyMag > 0.86;
 
       if (Math.hypot(inX, inZ) > 0.05) {
         const len = Math.hypot(inX, inZ);
@@ -1027,6 +1086,8 @@
           }
         }
       }
+      const mpInteract = document.getElementById("s3d-mp-interact");
+      if (mpInteract) mpInteract.classList.toggle("is-hot", Boolean(nearestInteractable && !inGame3D));
       if (promptEl) {
         if (nearestInteractable && !inGame3D) {
           promptEl.textContent = nearestInteractable.label;
@@ -1158,7 +1219,7 @@
       renderer.shadowMap.type = THREE.PCFSoftShadowMap;
       renderer.outputEncoding = THREE.sRGBEncoding || undefined;
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
-      renderer.toneMappingExposure = 1.02;
+      renderer.toneMappingExposure = 0.94;
       hostEl.insertBefore(renderer.domElement, hostEl.firstChild);
 
       scene = new THREE.Scene();

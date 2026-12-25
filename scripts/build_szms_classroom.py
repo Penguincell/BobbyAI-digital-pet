@@ -41,8 +41,14 @@ m_oak = make_mat("LightOak", (0.56, 0.42, 0.27), roughness=0.56)
 m_bronze = make_mat("BronzeFrame", (0.26, 0.21, 0.14), roughness=0.36, metallic=0.58)
 m_metal_dark = make_mat("MetalDark", (0.16, 0.18, 0.21), roughness=0.40, metallic=0.68)
 m_metal_light = make_mat("MetalSilver", (0.68, 0.71, 0.75), roughness=0.30, metallic=0.75)
-m_desk_top = make_mat("DeskTopGrey", (0.74, 0.75, 0.77), roughness=0.45)
-m_chair_dark = make_mat("ChairCharcoal", (0.11, 0.12, 0.15), roughness=0.58)
+m_desk_top = make_mat("DeskTopWood", (0.72, 0.57, 0.39), roughness=0.44)
+m_chair_dark = make_mat("ChairCharcoal", (0.14, 0.17, 0.22), roughness=0.52)
+m_bag_navy = make_mat("BagNavy", (0.12, 0.20, 0.38), roughness=0.82)
+m_bag_crimson = make_mat("BagCrimson", (0.56, 0.14, 0.16), roughness=0.82)
+m_bag_olive = make_mat("BagOlive", (0.20, 0.34, 0.22), roughness=0.82)
+m_bag_mustard = make_mat("BagMustard", (0.68, 0.48, 0.14), roughness=0.82)
+bag_mats = [m_bag_navy, m_bag_crimson, m_bag_olive, m_bag_mustard]
+m_screen_glow = make_mat("PodiumScreenGlow", (0.18, 0.42, 0.72), roughness=0.18, emission=(0.25, 0.55, 0.90), emission_strength=0.9)
 m_green_board = make_mat("DynamicChalkboardMat", (0.06, 0.16, 0.11), roughness=0.85)
 m_proj_board = make_mat("DynamicProjBoardMat", (0.88, 0.89, 0.88), roughness=0.32)
 m_flag_mat = make_mat("NationalFlagMat", (0.78, 0.07, 0.05), roughness=0.76)
@@ -431,20 +437,28 @@ for hy in (0.42, 1.95):
 add_box("ClassboardFrame", (0.07, 0.74, 0.50), (5.52, 1.58, -2.15), m_metal_dark, bevel=0.012)
 add_plane_uv("ClassboardScreen", 0.42, 0.64, (5.56, 1.58, -2.15), m_classboard_mat, facing="+X")
 
-# Teacher's Podium & 12 Connected Student Desks & Chairs
+# Teacher's Podium (upgraded with angled PC monitor, keyboard, gooseneck mic, chalk box & 《伟伟道来》!)
 px, pz = 1.9, -3.65
-add_box("PodiumBody", (1.12, 0.94, 0.62), (px, 0.53, pz), m_oak, bevel=0.012)
-add_box("PodiumFrontPanel", (0.96, 0.72, 0.04), (px, 0.53, pz + 0.31), m_walnut_dark, bevel=0.008)
-add_box("PodiumTop", (1.24, 0.06, 0.74), (px, 1.03, pz), m_walnut_dark, bevel=0.012)
-add_box("PodiumMonitor", (0.36, 0.04, 0.24), (px - 0.30, 1.07, pz - 0.05), m_metal_dark, bevel=0.006)
-add_real_book("PodiumBook", (px + 0.24, 1.08, pz + 0.04), 0.16, real_book_mats[0])
-add_box("PodiumEraser", (0.16, 0.045, 0.06), (px + 0.28, 1.08, pz - 0.20), m_chair_dark, bevel=0.005)
+add_box("PodiumBody", (1.16, 0.94, 0.64), (px, 0.53, pz), m_oak, bevel=0.014)
+add_box("PodiumFrontPanel", (0.98, 0.72, 0.045), (px, 0.53, pz + 0.32), m_walnut_dark, bevel=0.01)
+add_box("PodiumTrimGold", (1.02, 0.03, 0.02), (px, 0.90, pz + 0.33), m_bronze)
+add_box("PodiumTop", (1.28, 0.065, 0.76), (px, 1.03, pz), m_walnut_dark, bevel=0.014)
+# Angled desktop monitor + glowing screen + keyboard + gooseneck mic
+add_box("PodiumMonStand", (0.14, 0.16, 0.08), (px - 0.32, 1.13, pz - 0.10), m_metal_dark)
+add_box("PodiumMonitor", (0.44, 0.28, 0.032), (px - 0.32, 1.24, pz - 0.08), m_metal_dark, rot_three=(-0.22, 0.18, 0), bevel=0.008)
+add_box("PodiumMonitorScreen", (0.40, 0.24, 0.012), (px - 0.32, 1.24, pz - 0.064), m_screen_glow, rot_three=(-0.22, 0.18, 0))
+add_box("PodiumKeyboard", (0.34, 0.018, 0.12), (px - 0.28, 1.072, pz + 0.12), m_chair_dark, bevel=0.004)
+add_cyl("PodiumMicBase", 0.045, 0.02, (px + 0.06, 1.07, pz - 0.16), m_metal_dark, verts=12)
+add_cyl("PodiumMicStem", 0.008, 0.28, (px + 0.06, 1.19, pz - 0.14), m_metal_dark, rot_three=(0.25, 0, 0), verts=8)
+add_cyl("PodiumMicHead", 0.018, 0.045, (px + 0.06, 1.32, pz - 0.10), m_rubber_black, rot_three=(0.35, 0, 0), verts=10)
+add_real_book("PodiumBook", (px + 0.32, 1.08, pz + 0.06), 0.16, real_book_mats[0])
+add_box("PodiumEraser", (0.16, 0.045, 0.06), (px + 0.32, 1.08, pz - 0.20), m_chair_dark, bevel=0.005)
 
 seed = 0
 for rz in (-1.45, 0.75, 2.95):
     for cx in (-3.4, -1.2, 1.2, 3.4):
         seed += 1
-        add_box(f"DeskTop_{seed}", (1.22, 0.045, 0.58), (cx, 0.74, rz), m_desk_top, bevel=0.008)
+        add_box(f"DeskTop_{seed}", (1.22, 0.045, 0.58), (cx, 0.74, rz), m_desk_top, bevel=0.009)
         add_box(f"DeskCubbyBot_{seed}", (1.10, 0.025, 0.44), (cx, 0.55, rz), m_metal_light)
         add_box(f"DeskCubbyBack_{seed}", (1.10, 0.19, 0.025), (cx, 0.645, rz - 0.21), m_metal_light)
         for side in (-0.54, 0.54):
@@ -456,13 +470,17 @@ for rz in (-1.45, 0.75, 2.95):
             add_box(f"DeskCapB_{seed}_{side}", (0.052, 0.024, 0.06), (cx + side, 0.012, rz - 0.24), m_rubber_black)
         add_box(f"DeskCrossBar_{seed}", (1.08, 0.032, 0.032), (cx, 0.24, rz - 0.04), m_metal_dark)
 
+        # Packed textbook stack in under-desk cubby + on tabletop!
+        add_box(f"CubbyBooks_{seed}", (0.34, 0.11, 0.28), (cx - 0.26, 0.62, rz + 0.02), real_book_mats[seed % len(real_book_mats)], bevel=0.005)
         stack_n = 2 + (seed % 3)
         side_off = -0.36 if (seed % 2 == 0) else 0.36
         for b in range(stack_n):
             add_real_book(f"Book_{seed}_{b}", (cx + side_off, 0.778 + b * 0.035, rz - 0.04), (b - 1) * 0.10, real_book_mats[(seed + b) % len(real_book_mats)])
+        # Pencil case on every desk
+        add_box(f"PencilCase_{seed}", (0.19, 0.042, 0.075), (cx - side_off * 0.65, 0.782, rz - 0.12), bag_mats[seed % len(bag_mats)], rot_three=(0, 0.18 if seed % 2 else -0.14, 0), bevel=0.012)
         if seed % 3 == 0:
-            add_box(f"NotebookL_{seed}", (0.16, 0.008, 0.22), (cx - side_off * 0.3, 0.768, rz + 0.05), m_pages, rot_three=(0, 0.06, 0))
-            add_box(f"NotebookR_{seed}", (0.16, 0.008, 0.22), (cx - side_off * 0.3 + 0.165, 0.768, rz + 0.06), m_pages, rot_three=(0, 0.06, 0))
+            add_box(f"NotebookL_{seed}", (0.16, 0.008, 0.22), (cx - side_off * 0.22, 0.768, rz + 0.06), m_pages, rot_three=(0, 0.06, 0))
+            add_box(f"NotebookR_{seed}", (0.16, 0.008, 0.22), (cx - side_off * 0.22 + 0.165, 0.768, rz + 0.07), m_pages, rot_three=(0, 0.06, 0))
         if seed % 2 == 1:
             bx_off = -side_off
             add_cyl(f"Bottle_{seed}", 0.034, 0.18, (cx + bx_off, 0.85, rz + 0.14), bottle_mats[seed % 3], verts=12)
@@ -470,6 +488,11 @@ for rz in (-1.45, 0.75, 2.95):
 
         add_box(f"ChairSeat_{seed}", (0.44, 0.035, 0.41), (cx, 0.44, rz + 0.52), m_chair_dark, bevel=0.01)
         add_box(f"ChairBack_{seed}", (0.44, 0.32, 0.035), (cx, 0.70, rz + 0.715), m_chair_dark, rot_three=(-0.05, 0, 0), bevel=0.01)
+        # Hanging student backpack on alternating chairs (authentic Chinese high-school life!)
+        if seed % 2 == 0:
+            bm = bag_mats[(seed // 2) % len(bag_mats)]
+            add_box(f"Backpack_{seed}", (0.32, 0.38, 0.14), (cx, 0.54, rz + 0.80), bm, rot_three=(0.06, 0, 0), bevel=0.035)
+            add_box(f"BackpackPocket_{seed}", (0.24, 0.16, 0.05), (cx, 0.46, rz + 0.88), m_chair_dark, bevel=0.016)
         for lx in (-0.19, 0.19):
             add_box(f"ChairPost_{seed}_{lx}", (0.028, 0.36, 0.028), (cx + lx, 0.58, rz + 0.70), m_metal_dark)
             add_box(f"ChairLegF_{seed}_{lx}", (0.028, 0.44, 0.028), (cx + lx, 0.22, rz + 0.34), m_metal_dark)
@@ -649,21 +672,21 @@ def join_and_bake_shell(objs, name, out_path, res=2048):
     sh.data.uv_layers[0].active_render = True
     return sh
 
-# Setup warm golden-hour Shenzhen sunlight for Cycles GI bake
+# Setup high-contrast golden-hour Shenzhen sunlight for Cycles GI + crisp contact AO bake!
 sun_data = bpy.data.lights.new("BakeSun", type='SUN')
-sun_data.energy = 3.4
-sun_data.angle = math.radians(4.0)
-sun_data.color = (1.0, 0.91, 0.78)
+sun_data.energy = 5.4
+sun_data.angle = math.radians(2.2)
+sun_data.color = (1.0, 0.87, 0.68)
 sun_obj = bpy.data.objects.new("BakeSun", sun_data)
-sun_obj.rotation_euler = Euler((math.radians(44), math.radians(36), math.radians(-48)), 'XYZ')
+sun_obj.rotation_euler = Euler((math.radians(52), math.radians(32), math.radians(-52)), 'XYZ')
 scene.collection.objects.link(sun_obj)
 
 win_data = bpy.data.lights.new("WindowSkyPortal", type='AREA')
 win_data.shape = 'RECTANGLE'
 win_data.size = 10.2
 win_data.size_y = 2.2
-win_data.energy = 280
-win_data.color = (0.86, 0.93, 1.0)
+win_data.energy = 135
+win_data.color = (0.78, 0.89, 1.0)
 win_obj = bpy.data.objects.new("WindowSkyPortal", win_data)
 win_obj.location = (-5.05, -0.3, 2.1)
 win_obj.rotation_euler = Euler((0, math.radians(-90), 0), 'XYZ')
@@ -673,8 +696,8 @@ world = bpy.data.worlds.new("BakeWorld")
 scene.world = world
 world.use_nodes = True
 bg = world.node_tree.nodes.get("Background")
-bg.inputs["Color"].default_value = (0.62, 0.78, 0.95, 1.0)
-bg.inputs["Strength"].default_value = 0.55
+bg.inputs["Color"].default_value = (0.55, 0.72, 0.94, 1.0)
+bg.inputs["Strength"].default_value = 0.28
 
 scene.render.engine = 'CYCLES'
 scene.cycles.device = 'CPU'

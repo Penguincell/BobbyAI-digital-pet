@@ -836,11 +836,13 @@
               const m = new THREE.MeshStandardMaterial({
                 map: floorTex,
                 bumpMap: floorTex,
-                bumpScale: 0.006,
+                bumpScale: 0.008,
+                color: 0xeae4da,
                 lightMap: hasUv2 ? lightmapTex : null,
-                lightMapIntensity: 1.05,
-                roughness: 0.34,
-                metalness: 0.06
+                lightMapIntensity: 1.25,
+                roughness: 0.26,
+                metalness: 0.08,
+                envMapIntensity: 0.65
               });
               obj.material = m;
               shellMats.push(m);
@@ -848,21 +850,33 @@
               const m = new THREE.MeshStandardMaterial({
                 map: wallTex,
                 bumpMap: wallTex,
-                bumpScale: 0.004,
-                color: matName === "WallSkirt" ? 0xd2cdc4 : 0xf4f1eb,
+                bumpScale: 0.005,
+                color: matName === "WallSkirt" ? 0xc8c1b6 : 0xebe5da,
                 lightMap: hasUv2 ? lightmapTex : null,
-                lightMapIntensity: 1.15,
-                roughness: 0.88,
+                lightMapIntensity: 1.25,
+                roughness: 0.90,
                 metalness: 0.0
               });
               obj.material = m;
               shellMats.push(m);
+            } else if (matName === "DeskTopWood" || n.startsWith("DeskTop")) {
+              obj.material = new THREE.MeshStandardMaterial({
+                map: oakTex,
+                bumpMap: oakTex,
+                bumpScale: 0.007,
+                color: 0xf4e2c8,
+                roughness: 0.40,
+                metalness: 0.02,
+                envMapIntensity: 0.45
+              });
             } else if (n === "PodiumBody" || n === "FrontDoorLeaf" || n.includes("Jamb") || n.includes("SideL") || n.includes("SideR")) {
               obj.material = new THREE.MeshStandardMaterial({
                 map: oakTex,
                 bumpMap: oakTex,
-                bumpScale: 0.01,
-                roughness: 0.50
+                bumpScale: 0.012,
+                color: 0xe6cfa8,
+                roughness: 0.46,
+                envMapIntensity: 0.42
               });
             } else if (matName === "NigangRedBrick" || n === "NigangOppBuilding" || n.startsWith("CorridorPillar") || n.startsWith("EastWingMain") || n.startsWith("NorthLibMain") || n.startsWith("SouthWing") || n === "SouthSkybridge" || n.startsWith("ClassroomExt") || n === "MonumentBody" || n.startsWith("EastCol") || n.startsWith("NorthLibCol") || n === "CorridorFascia") {
               obj.material = new THREE.MeshStandardMaterial({
@@ -1053,8 +1067,8 @@
       animatedProps.push({ type: "pulse", obj: ring, baseScale: 1.0 });
 
       if (badgeLabel) {
-        const sp = createFloatingBadgeSprite(badgeLabel, "rgba(15, 23, 42, 0.78)", `#${colorHex.toString(16).padStart(6, "0")}`);
-        sp.scale.set(0.92, 0.26, 1);
+        const sp = createFloatingBadgeSprite(badgeLabel, "rgba(15, 23, 42, 0.64)", `#${colorHex.toString(16).padStart(6, "0")}`);
+        sp.scale.set(0.76, 0.21, 1);
         const by = y + (badgeYOffset || 2.15);
         sp.position.set(x, by, z);
         stationBadgesGroup.add(sp);
@@ -1200,19 +1214,19 @@
         skyDomeMat.needsUpdate = true;
         scene.background = new THREE.Color(0x8bc2ec);
         scene.fog = new THREE.Fog(0xd8e8f5, 38, 105);
-        hemiLight.color.setHex(0xedf4fc);
-        hemiLight.groundColor.setHex(0x7a6b5c);
-        hemiLight.intensity = 0.52;
-        sunLight.color.setHex(0xffe9c7);
-        sunLight.position.set(-14, 18, 6);
-        baseSunIntensity = 1.05;
+        hemiLight.color.setHex(0xd4e6fc);
+        hemiLight.groundColor.setHex(0x6e5a47);
+        hemiLight.intensity = 0.36;
+        sunLight.color.setHex(0xffdfad);
+        sunLight.position.set(-16, 16, 7);
+        baseSunIntensity = 1.48;
         sunLight.intensity = baseSunIntensity;
-        roomLight1.intensity = 0.20;
-        roomLight2.intensity = 0.18;
-        corridorLight.intensity = 0.20;
-        courtyardLight.intensity = 0.10;
+        roomLight1.intensity = 0.16;
+        roomLight2.intensity = 0.14;
+        corridorLight.intensity = 0.18;
+        courtyardLight.intensity = 0.12;
         oppWinMats.forEach((m) => { m.emissiveIntensity = 0.05; });
-        ledLampMats.forEach((m) => { m.emissiveIntensity = 0.55; });
+        ledLampMats.forEach((m) => { m.emissiveIntensity = 0.65; });
         campusLampMats.forEach((m) => { m.emissiveIntensity = 0.20; });
       }
     }

@@ -4,8 +4,10 @@
    ========================================================= */
 
 .scene3d-host {
-  position: absolute;
+  position: fixed;
   inset: 0;
+  width: 100vw;
+  height: 100dvh;
   z-index: 6;
   display: none;
   overflow: hidden;
@@ -125,7 +127,8 @@ body.view-3d.s3d-hud-collapsed .scene3d-games-drawer {
 body.view-3d #weiwei-dock,
 body.view-3d #home-api-pill,
 body.view-3d #bobby-speech-bubble,
-body.view-3d .mobile-actions {
+body.view-3d .mobile-actions,
+body.view-3d #mobile-collection {
   display: none !important;
 }
 
@@ -656,37 +659,292 @@ body.in-3d-game .scene3d-hud {
   font-size: 11.5px;
 }
 
-/* 手机端虚拟摇杆（桌面端隐藏，触屏/窄屏显示） */
+/* 手机端虚拟摇杆（左下） + 动作键区（右下），手游级 3D 触控布局 */
 .scene3d-joystick {
   display: none;
   position: fixed;
-  left: 20px;
-  bottom: 92px;
-  z-index: 28;
+  left: 18px;
+  bottom: max(20px, env(safe-area-inset-bottom));
+  z-index: 30;
   touch-action: none;
+  -webkit-tap-highlight-color: transparent;
 }
 
 .scene3d-joy-base {
-  width: 96px;
-  height: 96px;
+  width: 112px;
+  height: 112px;
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.55);
-  backdrop-filter: blur(8px);
+  background: rgba(255, 255, 255, 0.44);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
   border: 2px solid rgba(255, 255, 255, 0.85);
-  box-shadow: 0 6px 20px rgba(15, 23, 42, 0.14);
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.16);
   display: flex;
   align-items: center;
   justify-content: center;
 }
 
 .scene3d-joy-knob {
-  width: 40px;
-  height: 40px;
+  width: 46px;
+  height: 46px;
   border-radius: 50%;
-  background: rgba(245, 158, 11, 0.92);
-  border: 2px solid #ffffff;
-  box-shadow: 0 3px 10px rgba(180, 83, 9, 0.35);
+  background: linear-gradient(145deg, #fbbf24, #d97706);
+  border: 2.5px solid #ffffff;
+  box-shadow: 0 4px 12px rgba(180, 83, 9, 0.4);
   pointer-events: none;
+}
+
+.scene3d-mobile-pad {
+  display: none;
+  position: fixed;
+  right: 16px;
+  bottom: max(20px, env(safe-area-inset-bottom));
+  z-index: 30;
+  width: 156px;
+  height: 152px;
+  pointer-events: none;
+  touch-action: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.s3d-mp-btn {
+  position: absolute;
+  pointer-events: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(255, 255, 255, 0.9);
+  background: rgba(255, 255, 255, 0.82);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.16);
+  color: #0f172a;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+  user-select: none;
+  transition: transform 0.1s ease, background 0.15s ease;
+}
+
+.s3d-mp-btn span {
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1;
+  color: #334155;
+}
+
+.s3d-mp-btn:active {
+  transform: scale(0.91);
+  background: #fffbeb;
+}
+
+.s3d-mp-btn--jump {
+  right: 4px;
+  bottom: 4px;
+  width: 64px;
+  height: 64px;
+  background: linear-gradient(145deg, #fffbeb, #fef3c7);
+  border-color: rgba(245, 158, 11, 0.85);
+}
+
+.s3d-mp-btn--laugh {
+  right: 78px;
+  bottom: 8px;
+  width: 52px;
+  height: 52px;
+}
+
+.s3d-mp-btn--interact {
+  right: 8px;
+  bottom: 78px;
+  width: 52px;
+  height: 52px;
+}
+
+.s3d-mp-btn--interact.is-hot {
+  background: #fef3c7;
+  border-color: #f59e0b;
+  box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.28);
+}
+
+.s3d-mp-btn--games {
+  right: 74px;
+  bottom: 74px;
+  width: 48px;
+  height: 48px;
+}
+
+@media (max-width: 900px), (hover: none) and (pointer: coarse) {
+  body.view-3d .scene3d-joystick,
+  body.view-3d .scene3d-mobile-pad {
+    display: block;
+  }
+
+  /* 固定视角小游戏（抛粉笔/逃拖堂/复数/翻牌子）隐藏摇杆与动作键；抢红包保留摇杆+跳跃！ */
+  body.view-3d.in-3d-game:not(.in-3d-redpacket) .scene3d-joystick,
+  body.view-3d.in-3d-game:not(.in-3d-redpacket) .scene3d-mobile-pad {
+    display: none !important;
+  }
+
+  body.view-3d.in-3d-redpacket .s3d-mp-btn--games,
+  body.view-3d.in-3d-redpacket .s3d-mp-btn--interact,
+  body.view-3d.in-3d-redpacket .s3d-mp-btn--laugh {
+    display: none !important;
+  }
+
+  /* 抢红包时把顶部计分栏放到上方，彻底避开左下摇杆与右下跳跃键 */
+  body.view-3d.in-3d-redpacket .scene3d-game-overlay {
+    top: max(64px, env(safe-area-inset-top));
+    bottom: auto;
+  }
+
+  body.view-3d .scene3d-hud-hint,
+  body.view-3d .scene3d-action-group #s3d-laugh-btn,
+  body.view-3d .scene3d-action-group #s3d-jump-btn,
+  body.view-3d .scene3d-action-group #s3d-interact-btn,
+  body.view-3d #s3d-games-mini-btn,
+  body.view-3d #mobile-pranks,
+  body.view-3d #mobile-games {
+    display: none !important;
+  }
+
+  /* 手机端折叠状态将「展开控制」放到右上角（顶栏下方），彻底远离左下摇杆和右下动作键 */
+  body.view-3d.s3d-hud-collapsed .scene3d-hud {
+    top: 64px;
+    right: 10px;
+    left: auto;
+    bottom: auto;
+    transform: none;
+    padding: 4px 8px;
+  }
+
+  body.view-3d.s3d-hud-collapsed #s3d-hud-expand-btn {
+    padding: 4px 9px;
+    font-size: 11.5px;
+    border: none;
+    background: transparent;
+  }
+
+  body.view-3d:not(.s3d-hud-collapsed) .scene3d-hud {
+    top: 106px;
+    bottom: auto;
+    max-width: calc(100vw - 20px);
+    padding: 8px 10px;
+  }
+
+  body.view-3d .scene3d-hud-row {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    justify-content: flex-start;
+    max-width: 100%;
+    scrollbar-width: none;
+    gap: 6px;
+  }
+
+  body.view-3d .scene3d-hud-row::-webkit-scrollbar {
+    display: none;
+  }
+
+  body.view-3d .scene3d-prompt {
+    bottom: 152px;
+    font-size: 12.5px;
+    padding: 6px 14px;
+    max-width: 82vw;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  body.view-3d.s3d-hud-collapsed .scene3d-prompt {
+    bottom: 142px;
+  }
+
+  body.view-3d .scene3d-games-drawer {
+    bottom: auto;
+    top: 66px;
+    max-height: calc(100vh - 150px);
+    overflow-y: auto;
+    width: calc(100vw - 24px);
+    padding: 12px;
+  }
+
+  body.view-3d .scene3d-game-overlay {
+    bottom: max(10px, env(safe-area-inset-bottom));
+    width: calc(100vw - 18px);
+  }
+
+  body.view-3d .g3d-bar {
+    padding: 9px 11px;
+    gap: 6px;
+    border-radius: 14px;
+  }
+
+  body.view-3d .g3d-meta,
+  body.view-3d .g3d-controls {
+    font-size: 12px;
+    gap: 6px;
+  }
+
+  body.view-3d .g3d-quiz-q {
+    font-size: 13px;
+  }
+
+  body.view-3d .g3d-opt-btn {
+    padding: 7px 9px;
+    font-size: 12px;
+  }
+
+  body.view-3d .s3d-rail-toggle {
+    top: 64px;
+    left: 10px;
+    padding: 5px 10px;
+    font-size: 11.5px;
+  }
+
+  body.view-3d .scene3d-bubble {
+    max-width: 72vw;
+    font-size: 12.5px;
+    padding: 8px 12px;
+  }
+}
+
+/* 横屏手机进一步收紧高度，保留最大 3D 视野 */
+@media (max-height: 480px) and (max-width: 960px) {
+  body.view-3d .scene3d-joy-base {
+    width: 92px;
+    height: 92px;
+  }
+
+  body.view-3d .scene3d-joy-knob {
+    width: 38px;
+    height: 38px;
+  }
+
+  body.view-3d .scene3d-mobile-pad {
+    width: 138px;
+    height: 132px;
+  }
+
+  body.view-3d .s3d-mp-btn--jump {
+    width: 54px;
+    height: 54px;
+  }
+
+  body.view-3d .s3d-mp-btn--laugh,
+  body.view-3d .s3d-mp-btn--interact {
+    width: 44px;
+    height: 44px;
+    font-size: 14px;
+  }
+
+  body.view-3d .s3d-mp-btn--games {
+    width: 42px;
+    height: 42px;
+    font-size: 14px;
+  }
 }
 
 @media (max-width: 900px), (hover: none) and (pointer: coarse) {
