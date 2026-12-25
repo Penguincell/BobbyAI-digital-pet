@@ -49,18 +49,20 @@
 
     const keys = {
       w: false, a: false, s: false, d: false,
+      q: false, r: false,
       shift: false
     };
 
     // Mobile joystick vector (-1..1)
     const joy = { x: 0, y: 0, active: false };
 
-    // Camera orbit & presets
-    let camMode = "follow"; // "follow" | "overview" | "podium"
+    // Camera orbit & presets ("chase" = 樱花校园模拟器第三人称背后跟随)
+    let camMode = "chase"; // "chase" | "overview" | "podium" | "drone"
     const orbit = {
-      yaw: 0.16,
-      pitch: 0.34,
-      dist: 4.9,
+      yaw: Math.PI, // Starts behind 奶娃 Bobby facing the classroom desks!
+      pitch: 0.28,
+      dist: 3.7,
+      manualCooldown: 0,
       dragging: false,
       lastX: 0,
       lastY: 0,
@@ -141,6 +143,12 @@
         laughAudio.currentTime = 0;
         laughAudio.play().catch(() => {});
       } catch (_) {}
+    }
+
+    function hide3DBubble() {
+      if (!bubbleEl) return;
+      if (bubbleHideTimer) clearTimeout(bubbleHideTimer);
+      bubbleEl.classList.remove("visible");
     }
 
     function show3DBubble(text, durationMs = 5200) {
@@ -449,7 +457,7 @@
         <div class="scene3d-hud-row">
           <span id="scene3d-loc-badge" class="scene3d-loc-badge">📍 讲台黑板区</span>
           <div class="scene3d-cam-group" role="group" aria-label="3D 相机视角">
-            <button type="button" class="scene3d-pill active" data-cam="follow">跟随奶娃</button>
+            <button type="button" class="scene3d-pill active" data-cam="chase">跟随</button>
             <button type="button" class="scene3d-pill" data-cam="overview">教室全景</button>
             <button type="button" class="scene3d-pill" data-cam="podium">讲台特写</button>
             <button type="button" class="scene3d-pill" data-cam="drone">校园航拍</button>
@@ -469,7 +477,7 @@
             <button type="button" class="scene3d-w-btn" data-weather="petals">🌸 凤凰花雨</button>
             <button type="button" class="scene3d-w-btn" data-weather="snow">❄️ 飘雪</button>
           </div>
-          <span class="scene3d-hud-hint"><kbd>WASD</kbd> 移动 · <kbd>Space</kbd> 二段跳 · <kbd>F</kbd> 奶娃笑 · <kbd>E</kbd> 互动</span>
+          <span class="scene3d-hud-hint"><kbd>WASD</kbd> 移动 · <kbd>Q/R</kbd> 或拖拽转视角 · <kbd>滚轮</kbd> 缩放 · <kbd>Space</kbd> 二段跳 · <kbd>F</kbd> 奶娃笑 · <kbd>E</kbd> 互动</span>
         </div>
       `;
       homeView.appendChild(hudEl);
@@ -636,6 +644,8 @@
         else if (k === "s" || e.key === "ArrowDown") { keys.s = true; player.target = null; }
         else if (k === "a" || e.key === "ArrowLeft") { keys.a = true; player.target = null; }
         else if (k === "d" || e.key === "ArrowRight") { keys.d = true; player.target = null; }
+        else if (k === "q") { keys.q = true; }
+        else if (k === "r") { keys.r = true; }
         else if (k === "shift") { keys.shift = true; }
         else if (e.code === "Space") {
           e.preventDefault();
@@ -654,16 +664,24 @@
         else if (k === "s" || e.key === "ArrowDown") keys.s = false;
         else if (k === "a" || e.key === "ArrowLeft") keys.a = false;
         else if (k === "d" || e.key === "ArrowRight") keys.d = false;
+        else if (k === "q") keys.q = false;
+        else if (k === "r") keys.r = false;
         else if (k === "shift") keys.shift = false;
       });
 
       window.addEventListener("blur", () => {
-        keys.w = keys.a = keys.s = keys.d = keys.shift = false;
+        keys.w = keys.a = keys.s = keys.d = keys.q = keys.r = keys.shift = false;
       });
 
       // Mouse / Touch drag to orbit camera + click floor to walk
       renderer.domElement.addEventListener("pointerdown", (e) => {
         if (!active) return;
+        const gName = games3d ? games3d.getActiveGame() : null;
+        if (gName && gName !== "redpacket") {
+          // Fixed-camera 3D mini-games handle clicks directly without dragging orbit camera
+          handleCanvasClick(e);
+          return;
+        }
         orbit.dragging = true;
         orbit.moved = false;
         orbit.lastX = e.clientX;
@@ -680,7 +698,8 @@
         orbit.lastX = e.clientX;
         orbit.lastY = e.clientY;
         orbit.yaw -= dx * 0.0065;
-        orbit.pitch = Math.max(0.12, Math.min(1.05, orbit.pitch + dy * 0.0055));
+        orbit.pitch = Math.max(0.08, Math.min(1.05, orbit.pitch + dy * 0.0055));
+        orbit.manualCooldown = 1.3;
       });
 
       renderer.domElement.addEventListener("pointerup", (e) => {
@@ -796,16 +815,27 @@
     }
 
     function stepSimulation(dt) {
+      const activeGameName = games3d ? games3d.getActiveGame() : null;
+      const inGame3D = Boolean(activeGameName);
+      const lockPlayerMove = inGame3D && activeGameName !== "redpacket";
+      document.body.classList.toggle("in-3d-game", inGame3D);
+      if (classroom && classroom.setBadgesVisible) classroom.setBadgesVisible(!inGame3D);
+
       // 1. Determine movement input vector relative to camera yaw
       let inX = 0;
       let inZ = 0;
-      if (keys.w) inZ -= 1;
-      if (keys.s) inZ += 1;
-      if (keys.a) inX -= 1;
-      if (keys.d) inX += 1;
-      if (joy.active) {
-        inX += joy.x;
-        inZ += joy.y;
+      if (!lockPlayerMove) {
+        if (keys.w) inZ -= 1;
+        if (keys.s) inZ += 1;
+        if (keys.a) inX -= 1;
+        if (keys.d) inX += 1;
+        if (joy.active) {
+          inX += joy.x;
+          inZ += joy.y;
+        }
+      } else {
+        player.target = null;
+        if (targetRing) targetRing.visible = false;
       }
 
       let moveX = 0;
@@ -818,8 +848,8 @@
         inX /= len;
         inZ /= len;
 
-        // Rotate input by camera horizontal facing
-        const camYaw = camMode === "follow" ? orbit.yaw : 0;
+        // Rotate input by camera horizontal facing (Sakura School Simulator third-person movement!)
+        const camYaw = (camMode === "chase" || camMode === "follow") ? orbit.yaw : 0;
         const sinY = Math.sin(camYaw);
         const cosY = Math.cos(camYaw);
         const worldX = inX * cosY + inZ * sinY;
@@ -830,6 +860,15 @@
         moveZ = worldZ * maxSpd * dt;
         speed = maxSpd;
         if (targetRing) targetRing.visible = false;
+
+        // Sakura School Simulator gentle behind-the-back auto-align when turning/running!
+        if (camMode === "chase" && !orbit.dragging && orbit.manualCooldown <= 0 && inZ <= 0.15) {
+          const behindYaw = Math.atan2(-worldX, -worldZ);
+          let yDiff = behindYaw - orbit.yaw;
+          while (yDiff > Math.PI) yDiff -= Math.PI * 2;
+          while (yDiff < -Math.PI) yDiff += Math.PI * 2;
+          orbit.yaw += yDiff * Math.min(1, dt * 1.9);
+        }
       } else if (player.target) {
         const dx = player.target.x - player.x;
         const dz = player.target.z - player.z;
@@ -939,8 +978,6 @@
       }
       if (weather3d) weather3d.update(dt);
       const gameCamOverride = games3d ? games3d.update(dt) : null;
-      const inGame3D = Boolean(games3d && games3d.isActive());
-      if (classroom.setBadgesVisible) classroom.setBadgesVisible(!inGame3D);
 
       // 5. Proximity interactables check
       nearestInteractable = null;
@@ -965,6 +1002,12 @@
 
       updateLocationBadge();
 
+      if (orbit.manualCooldown > 0) orbit.manualCooldown -= dt;
+      if (!lockPlayerMove) {
+        if (keys.q) { orbit.yaw += dt * 1.9; orbit.manualCooldown = 0.8; }
+        if (keys.r) { orbit.yaw -= dt * 1.9; orbit.manualCooldown = 0.8; }
+      }
+
       // 6. Camera follow / presets
       const desiredPos = new THREE.Vector3();
       const desiredLook = new THREE.Vector3();
@@ -983,19 +1026,24 @@
         desiredPos.set(15.2, 10.8, 12.6);
         desiredLook.set(15.2, 1.4, -2.5);
       } else {
+        // Sakura School Simulator third-person chase camera behind 奶娃 Bobby!
         const horiz = Math.cos(orbit.pitch) * orbit.dist;
-        const vert = Math.sin(orbit.pitch) * orbit.dist + 1.25 + player.y * 0.65;
+        const vert = Math.sin(orbit.pitch) * orbit.dist + 1.18 + player.y * 0.65;
         desiredPos.set(
           player.x + Math.sin(orbit.yaw) * horiz,
-          player.x > 8.8 ? Math.min(12.0, Math.max(1.2, vert)) : Math.min(4.65, Math.max(1.0, vert)),
+          player.x > 8.8 ? Math.min(12.0, Math.max(0.95, vert)) : Math.min(4.35, Math.max(0.95, vert)),
           player.z + Math.cos(orbit.yaw) * horiz
         );
-        // Gently keep camera inside room when indoors; completely free outdoors in the grand campus!
+        // Smooth indoor wall clamp so camera never clips outside the classroom walls!
         if (player.x < 5.0) {
-          desiredPos.x = Math.max(-4.85, Math.min(4.95, desiredPos.x));
-          desiredPos.z = Math.max(-4.85, Math.min(5.45, desiredPos.z));
+          desiredPos.x = Math.max(-4.75, Math.min(4.85, desiredPos.x));
+          desiredPos.z = Math.max(-4.65, Math.min(5.25, desiredPos.z));
         }
-        desiredLook.set(player.x, 1.05 + player.y * 0.75, player.z);
+        desiredLook.set(
+          player.x - Math.sin(orbit.yaw) * 0.6,
+          1.15 + player.y * 0.75,
+          player.z - Math.cos(orbit.yaw) * 0.6
+        );
       }
 
       const lerpAlpha = Math.min(1, dt * 7.5);
@@ -1004,7 +1052,7 @@
       camera.position.copy(camPosCurrent);
       camera.lookAt(camLookCurrent);
 
-      // 7. Project 3D speech bubble over 奶娃 Bobby's head
+      // 7. Project 3D speech bubble over 奶娃 Bobby's head (clamped clear of left sidebar & bottom HUD!)
       if (bubbleEl && bubbleEl.classList.contains("visible")) {
         naiwa.getHeadWorldPosition(headProjVec);
         headProjVec.project(camera);
@@ -1013,8 +1061,10 @@
           const h = hostEl.clientHeight || window.innerHeight;
           const sx = (headProjVec.x * 0.5 + 0.5) * w;
           const sy = (-headProjVec.y * 0.5 + 0.5) * h;
-          bubbleEl.style.left = `${Math.max(140, Math.min(w - 140, sx))}px`;
-          bubbleEl.style.top = `${Math.max(88, Math.min(h - 140, sy - 18))}px`;
+          const minX = w > 920 ? 395 : 150;
+          const maxX = Math.max(minX, w - 175);
+          bubbleEl.style.left = `${Math.max(minX, Math.min(maxX, sx))}px`;
+          bubbleEl.style.top = `${Math.max(108, Math.min(h - 175, sy - 18))}px`;
           bubbleEl.style.opacity = "1";
         } else {
           bubbleEl.style.opacity = "0";
@@ -1125,6 +1175,7 @@
           naiwa,
           player,
           show3DBubble,
+          hide3DBubble,
           playLaugh: triggerLaugh
         });
       }

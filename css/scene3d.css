@@ -129,9 +129,9 @@ body.view-3d .mobile-actions {
 .scene3d-prompt {
   position: absolute;
   left: 50%;
-  bottom: 108px;
+  bottom: 184px;
   transform: translateX(-50%);
-  z-index: 15;
+  z-index: 28;
   padding: 8px 18px;
   border-radius: 999px;
   border: 1px solid rgba(245, 158, 11, 0.6);
@@ -271,7 +271,7 @@ body.view-3d .scene3d-hud {
 .scene3d-games-drawer {
   position: fixed;
   left: 50%;
-  bottom: 102px;
+  bottom: 182px;
   transform: translateX(-50%);
   z-index: 32;
   width: min(94vw, 680px);
@@ -418,13 +418,47 @@ body.view-3d .scene3d-hud {
   box-shadow: 0 2px 5px rgba(15, 23, 42, 0.08);
 }
 
+/* 进入原生 3D 小游戏时隐藏常规底部控制栏，把 3D 游戏操作栏放到底部，彻底释放中间与上方 3D 舞台 */
+body.in-3d-game .scene3d-hud {
+  display: none !important;
+}
+
 .scene3d-game-overlay {
   position: fixed;
   left: 50%;
-  top: 72px;
+  bottom: 18px;
   transform: translateX(-50%);
   z-index: 34;
   width: min(94vw, 760px);
+}
+
+.g3d-exec-flash {
+  position: fixed;
+  inset: 0;
+  z-index: 45;
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle, rgba(220, 38, 38, 0.25) 0%, rgba(153, 27, 27, 0.72) 100%);
+  animation: g3dFlashIn 0.22s ease;
+}
+
+.g3d-exec-banner {
+  padding: 16px 28px;
+  border-radius: 18px;
+  background: rgba(15, 23, 42, 0.92);
+  border: 2px solid #f87171;
+  color: #fef2f2;
+  font-size: 20px;
+  font-weight: 800;
+  text-align: center;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+}
+
+@keyframes g3dFlashIn {
+  from { opacity: 0; transform: scale(1.04); }
+  to { opacity: 1; transform: scale(1); }
 }
 
 .scene3d-game-overlay.hidden {

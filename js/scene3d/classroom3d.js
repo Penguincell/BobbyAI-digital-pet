@@ -539,6 +539,24 @@
       tex.needsUpdate = true;
     }
 
+    function drawWrappedText(text, x, y, maxWidth, lineHeight) {
+      let line = "";
+      let cy = y;
+      for (let i = 0; i < text.length; i++) {
+        const ch = text[i];
+        const test = line + ch;
+        if (ctx.measureText(test).width > maxWidth && line.length > 0) {
+          ctx.fillText(line, x, cy);
+          line = ch;
+          cy += lineHeight;
+        } else {
+          line = test;
+        }
+      }
+      if (line) ctx.fillText(line, x, cy);
+      return cy + lineHeight;
+    }
+
     function drawCustom(title, lines, accent) {
       const grad = ctx.createLinearGradient(0, 0, 1024, 512);
       grad.addColorStop(0, "#193328");
@@ -555,13 +573,14 @@
       ctx.lineWidth = 2;
       ctx.beginPath();
       ctx.moveTo(48, 92);
-      ctx.lineTo(960, 92);
+      ctx.lineTo(968, 92);
       ctx.stroke();
 
+      let curY = 152;
       (lines || []).forEach((line, i) => {
         ctx.fillStyle = i === lines.length - 1 ? (accent || "#fde68a") : "rgba(248, 250, 245, 0.96)";
-        ctx.font = i === 0 ? "bold 32px sans-serif" : "29px 'JetBrains Mono', sans-serif";
-        ctx.fillText(line, 52, 162 + i * 78);
+        ctx.font = i === 0 ? "bold 32px sans-serif" : "28px 'JetBrains Mono', sans-serif";
+        curY = drawWrappedText(line, 52, curY, 916, i === 0 ? 46 : 54) + 10;
       });
       tex.needsUpdate = true;
     }
@@ -1042,12 +1061,12 @@
         animatedProps.push({ type: "floatOnly", obj: sp, baseY: by });
       }
     }
-    addStationBeacon(1.9, 0.06, -2.85, 0xf59e0b, "🎯 3D 抛粉笔", 2.75);
-    addStationBeacon(2.7, 0.06, -4.35, 0xef4444, "⚡ 复数保命", 2.75);
-    addStationBeacon(-2.1, 0.06, -4.2, 0x6366f1, "🎴 翻牌子", 2.75);
+    addStationBeacon(1.9, 0.06, -2.55, 0xf59e0b, "🎯 3D 抛粉笔", 2.45);
+    addStationBeacon(3.2, 0.06, -4.35, 0xef4444, "⚡ 复数保命", 2.85);
+    addStationBeacon(-2.5, 0.06, -4.2, 0x6366f1, "🎴 3D 翻牌子", 2.85);
     addStationBeacon(4.5, 0.0, 4.25, 0x10b981, "🏃 3D 逃拖堂", 2.25);
     addStationBeacon(11.4, 0.0, 0.0, 0x16a34a, "🀄 庭院麻将", 2.15);
-    addStationBeacon(16.2, 0.66, 0.6, 0xef4444, "🧧 红包雨", 2.15);
+    addStationBeacon(18.0, 0.66, 0.6, 0xef4444, "🧧 红包雨", 2.15);
     addStationBeacon(16.2, 0.0, -10.5, 0x3b82f6, "🧩 图书馆 2048", 2.35);
 
     // =====================================================
@@ -1121,7 +1140,26 @@
         m.metalness = isWet ? 0.25 : 0.05;
       });
 
-      if (lastNight) {
+      if (lastWeather === "sunset") {
+        skyDomeMat.map = sunsetSkyTex;
+        skyDomeMat.needsUpdate = true;
+        scene.background = new THREE.Color(0xc96c4c);
+        scene.fog = new THREE.Fog(0xdf885a, 24, 78);
+        hemiLight.color.setHex(0xffb574);
+        hemiLight.groundColor.setHex(0x613928);
+        hemiLight.intensity = 0.56;
+        sunLight.color.setHex(0xff7e33);
+        sunLight.position.set(-24, 7.5, 9);
+        baseSunIntensity = 1.45;
+        sunLight.intensity = baseSunIntensity;
+        roomLight1.intensity = 0.34;
+        roomLight2.intensity = 0.30;
+        corridorLight.intensity = 0.55;
+        courtyardLight.intensity = 0.72;
+        oppWinMats.forEach((m) => { m.emissiveIntensity = 0.30; });
+        ledLampMats.forEach((m) => { m.emissiveIntensity = 0.95; });
+        campusLampMats.forEach((m) => { m.emissiveIntensity = 1.4; });
+      } else if (lastNight) {
         skyDomeMat.map = nightSkyTex;
         skyDomeMat.needsUpdate = true;
         scene.background = new THREE.Color(0x0b1324);
@@ -1139,35 +1177,16 @@
         oppWinMats.forEach((m) => { m.emissiveIntensity = 0.55; });
         ledLampMats.forEach((m) => { m.emissiveIntensity = 1.45; });
         campusLampMats.forEach((m) => { m.emissiveIntensity = 2.0; });
-      } else if (lastWeather === "sunset") {
-        skyDomeMat.map = sunsetSkyTex;
-        skyDomeMat.needsUpdate = true;
-        scene.background = new THREE.Color(0xd98462);
-        scene.fog = new THREE.Fog(0xe8a47c, 32, 92);
-        hemiLight.color.setHex(0xffd2a8);
-        hemiLight.groundColor.setHex(0x6e4e3a);
-        hemiLight.intensity = 0.54;
-        sunLight.color.setHex(0xffa95e);
-        sunLight.position.set(-22, 9.5, 8);
-        baseSunIntensity = 1.22;
-        sunLight.intensity = baseSunIntensity;
-        roomLight1.intensity = 0.32;
-        roomLight2.intensity = 0.28;
-        corridorLight.intensity = 0.42;
-        courtyardLight.intensity = 0.45;
-        oppWinMats.forEach((m) => { m.emissiveIntensity = 0.22; });
-        ledLampMats.forEach((m) => { m.emissiveIntensity = 0.85; });
-        campusLampMats.forEach((m) => { m.emissiveIntensity = 1.1; });
       } else if (lastWeather === "rain") {
         skyDomeMat.map = rainSkyTex;
         skyDomeMat.needsUpdate = true;
-        scene.background = new THREE.Color(0x4b5c70);
-        scene.fog = new THREE.Fog(0x5b6d82, 20, 66);
-        hemiLight.color.setHex(0x9fb4cc);
-        hemiLight.groundColor.setHex(0x4b5159);
-        hemiLight.intensity = 0.48;
-        sunLight.color.setHex(0xb8cbe0);
-        baseSunIntensity = 0.45;
+        scene.background = new THREE.Color(0x364557);
+        scene.fog = new THREE.Fog(0x46576b, 16, 54);
+        hemiLight.color.setHex(0x88a1bd);
+        hemiLight.groundColor.setHex(0x3c434d);
+        hemiLight.intensity = 0.44;
+        sunLight.color.setHex(0xa3bad4);
+        baseSunIntensity = 0.34;
         sunLight.intensity = baseSunIntensity;
         roomLight1.intensity = 0.72;
         roomLight2.intensity = 0.68;
