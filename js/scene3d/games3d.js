@@ -402,7 +402,7 @@
             <span id="g3d-rp-time" class="g3d-timer">25.0s</span>
           </div>
           <div class="g3d-controls">
-            <span class="g3d-tip">WASD / 二段跳跑去接住空降 3D 红包，或直接用鼠标点击红包！</span>
+            <span class="g3d-tip">用 <kbd>WASD</kbd> 或 <kbd>↑↓←→</kbd> 方向键（可按 <kbd>Space</kbd> 二段跳）操控奶娃接住空降 3D 红包！</span>
             <button type="button" class="g3d-btn g3d-btn--exit" id="g3d-exit-btn">✕ 退出</button>
           </div>
         </div>
@@ -796,17 +796,8 @@
         }
         return true;
       }
-      if (activeGame === "redpacket" && state.packets) {
-        for (const p of state.packets) {
-          if (p.caught) continue;
-          if (raycaster.intersectObject(p.group, true).length > 0) {
-            collectRedPacket(p);
-            return true;
-          }
-        }
-      }
-      if (activeGame === "escape" || activeGame === "complex") {
-        return true; // Prevent accidental click-to-walk during fixed-camera games
+      if (activeGame === "redpacket" || activeGame === "escape" || activeGame === "complex") {
+        return true; // Prevent accidental click-to-walk during 3D mini-games
       }
       return false;
     }
@@ -980,7 +971,7 @@
             p.group.position.y += p.vy * dt;
           }
           const dist = Math.hypot(p.group.position.x - player.x, p.group.position.z - player.z);
-          if (dist < 1.25 && Math.abs(p.group.position.y - (player.y + 0.75)) < 1.45) {
+          if (dist < 1.42 && Math.abs(p.group.position.y - (player.y + 0.75)) < 1.55) {
             collectRedPacket(p);
             state.packets.splice(i, 1);
             continue;

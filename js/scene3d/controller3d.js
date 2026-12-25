@@ -848,8 +848,8 @@
         inX /= len;
         inZ /= len;
 
-        // Rotate input by camera horizontal facing (Sakura School Simulator third-person movement!)
-        const camYaw = (camMode === "chase" || camMode === "follow") ? orbit.yaw : 0;
+        // Rotate input by camera horizontal facing; during redpacket use screen-aligned WASD/Arrow controls (camYaw = 0)!
+        const camYaw = activeGameName === "redpacket" ? 0 : ((camMode === "chase" || camMode === "follow") ? orbit.yaw : 0);
         const sinY = Math.sin(camYaw);
         const cosY = Math.cos(camYaw);
         const worldX = inX * cosY + inZ * sinY;
@@ -862,7 +862,7 @@
         if (targetRing) targetRing.visible = false;
 
         // Sakura School Simulator gentle behind-the-back auto-align when turning/running!
-        if (camMode === "chase" && !orbit.dragging && orbit.manualCooldown <= 0 && inZ <= 0.15) {
+        if (!activeGameName && camMode === "chase" && !orbit.dragging && orbit.manualCooldown <= 0 && inZ <= 0.15) {
           const behindYaw = Math.atan2(-worldX, -worldZ);
           let yDiff = behindYaw - orbit.yaw;
           while (yDiff > Math.PI) yDiff -= Math.PI * 2;
