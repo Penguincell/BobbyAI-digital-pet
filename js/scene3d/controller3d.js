@@ -716,9 +716,9 @@
         desiredPos.set(player.x + 1.4, 2.05 + player.y * 0.5, player.z + 2.8);
         desiredLook.set(player.x, 1.15 + player.y * 0.6, player.z - 0.8);
       } else if (camMode === "drone") {
-        // Grand Shenzhen Middle School Nigang "Little Stanford" bird's-eye drone view!
-        desiredPos.set(16.5, 16.5, 18.5);
-        desiredLook.set(13.5, 1.2, -2.5);
+        // Grand Shenzhen Middle School Nigang "Little Stanford" bird's-eye drone view (unobstructed)!
+        desiredPos.set(15.2, 10.8, 12.6);
+        desiredLook.set(15.2, 1.4, -2.5);
       } else {
         const horiz = Math.cos(orbit.pitch) * orbit.dist;
         const vert = Math.sin(orbit.pitch) * orbit.dist + 1.25 + player.y * 0.65;

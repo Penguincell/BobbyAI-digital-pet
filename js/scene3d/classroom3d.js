@@ -184,7 +184,7 @@
     const tex = new THREE.CanvasTexture(c);
     tex.wrapS = THREE.RepeatWrapping;
     tex.wrapT = THREE.RepeatWrapping;
-    tex.repeat.set(4, 2.5);
+    tex.repeat.set(10, 6);
     tex.encoding = THREE.sRGBEncoding;
     return tex;
   }
@@ -639,8 +639,9 @@
               obj.material = new THREE.MeshStandardMaterial({
                 map: brickTex,
                 bumpMap: brickTex,
-                bumpScale: 0.032,
-                roughness: 0.85
+                bumpScale: 0.025,
+                color: 0xd8a898,
+                roughness: 0.86
               });
             } else if (n.startsWith("CeilingSlat") || n.startsWith("RoofBack") || n.startsWith("Rafter") || n === "CentralRidgeBeam" || n === "CorridorCeiling") {
               obj.material = new THREE.MeshStandardMaterial({
