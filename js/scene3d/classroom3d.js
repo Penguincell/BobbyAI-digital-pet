@@ -87,6 +87,52 @@
     return tex;
   }
 
+  function createCampusSignTexture(title, subtitle, bgHex, accentHex) {
+    const c = document.createElement("canvas");
+    c.width = 512;
+    c.height = 192;
+    const ctx = c.getContext("2d");
+    ctx.fillStyle = bgHex;
+    ctx.fillRect(0, 0, 512, 192);
+    ctx.strokeStyle = accentHex;
+    ctx.lineWidth = 6;
+    ctx.strokeRect(10, 10, 492, 172);
+    ctx.fillStyle = accentHex;
+    ctx.font = "bold 40px 'Noto Serif SC', serif";
+    ctx.textAlign = "center";
+    ctx.fillText(title, 256, 86);
+    ctx.fillStyle = "rgba(255,255,255,0.9)";
+    ctx.font = "22px sans-serif";
+    ctx.fillText(subtitle, 256, 142);
+    const tex = new THREE.CanvasTexture(c);
+    tex.encoding = THREE.sRGBEncoding;
+    tex.flipY = false;
+    return tex;
+  }
+
+  function createPavingTexture() {
+    const c = document.createElement("canvas");
+    c.width = 512;
+    c.height = 512;
+    const ctx = c.getContext("2d");
+    ctx.fillStyle = "#c4bfb6";
+    ctx.fillRect(0, 0, 512, 512);
+    const step = 128;
+    for (let y = 0; y < 512; y += step) {
+      for (let x = 0; x < 512; x += step) {
+        const s = (((x + y) / step) % 2) * 8 - 4;
+        ctx.fillStyle = `rgb(${194 + s}, ${189 + s}, ${181 + s})`;
+        ctx.fillRect(x + 2, y + 2, step - 4, step - 4);
+      }
+    }
+    const tex = new THREE.CanvasTexture(c);
+    tex.wrapS = THREE.RepeatWrapping;
+    tex.wrapT = THREE.RepeatWrapping;
+    tex.repeat.set(12, 18);
+    tex.encoding = THREE.sRGBEncoding;
+    return tex;
+  }
+
   function createTerrazzoFloorTexture() {
     const c = document.createElement("canvas");
     c.width = 512;
@@ -466,13 +512,13 @@
       colliders.push({ minX, maxX, minZ, maxZ, topY, tag });
     }
 
-    // Invisible walkable floor raycast plane (works immediately for click-to-walk)
+    // Invisible walkable floor raycast plane covering BOTH classroom + grand campus courtyard!
     const floorMesh = new THREE.Mesh(
-      new THREE.PlaneGeometry(16.0, 14.0),
+      new THREE.PlaneGeometry(36.0, 38.0),
       new THREE.MeshBasicMaterial({ visible: false })
     );
     floorMesh.rotation.x = -Math.PI / 2;
-    floorMesh.position.set(1.8, 0.01, 0.3);
+    floorMesh.position.set(9.0, 0.01, 0.5);
     root.add(floorMesh);
 
     const boardCtrl = createBlackboardController();
@@ -481,11 +527,15 @@
     const clockTex = createClockDialTexture();
     const classboardTex = createClassboardTexture();
     const floorTex = createTerrazzoFloorTexture();
+    const pavingTex = createPavingTexture();
     const brickTex = createRedBrickTexture();
     const woodTex = createWoodGrainTexture();
     const wallTex = createWallPlasterTexture();
     const oakTex = createOakWoodTexture();
     const posterTex = createCampusPosterTexture();
+    const monumentTex = createCampusSignTexture("深圳中学 · 泥岗校区", "凤凰木广场 · 深圳小斯坦福", "#8b1e1a", "#fde047");
+    const libraryTex = createCampusSignTexture("深圳中学图书馆 · 资源中心", "SHENZHEN MIDDLE SCHOOL LIBRARY", "#162032", "#f8fafc");
+    const canteenTex = createCampusSignTexture("泥岗食堂 · 斯善楼连廊 →", "下课铃响，全速冲锋干饭！", "#1b3b30", "#fde68a");
 
     // Load 2K Blender Cycles Raytraced GI + AO Lightmap (UV2)!
     const texLoader = new THREE.TextureLoader();
@@ -494,6 +544,7 @@
     lightmapTex.encoding = THREE.sRGBEncoding;
 
     const shellMats = [];
+    const campusLampMats = [];
 
     // Load high-detail Blender 5.3.0 ArchViz Shenzhen Middle School Nigang Classroom GLB!
     if (THREE.GLTFLoader) {
@@ -513,10 +564,10 @@
             const matName = (obj.material && obj.material.name) || "";
             const hasUv2 = Boolean(obj.geometry && obj.geometry.attributes && obj.geometry.attributes.uv2);
 
-            if (n.startsWith("Desk") || n.startsWith("Chair") || n.startsWith("Podium") || n.startsWith("Book") || n.startsWith("Bottle") || n.startsWith("Rafter") || n.startsWith("CorridorPillar") || n.startsWith("FrontDoorLeaf")) {
+            if (n.startsWith("Desk") || n.startsWith("Chair") || n.startsWith("Podium") || n.startsWith("Book") || n.startsWith("Bottle") || n.startsWith("Rafter") || n.startsWith("CorridorPillar") || n.startsWith("FrontDoorLeaf") || n.startsWith("Bench") || n.startsWith("Tree") || n.startsWith("Monument") || n.startsWith("LampPole")) {
               obj.castShadow = true;
               obj.receiveShadow = true;
-            } else if (matName === "TerrazzoFloor" || matName === "WallCream" || matName === "WallSkirt" || n.startsWith("ClassroomShell")) {
+            } else if (matName === "TerrazzoFloor" || matName === "WallCream" || matName === "WallSkirt" || n.startsWith("ClassroomShell") || n === "GrandCourtyardFloor" || n === "CorridorFloor" || n.startsWith("Plaza") || n === "PoolBridgeDeck") {
               obj.receiveShadow = true;
             }
 
@@ -538,6 +589,20 @@
               obj.material = new THREE.MeshBasicMaterial({ map: classboardTex });
             } else if (n === "WallPoster") {
               obj.material = new THREE.MeshStandardMaterial({ map: posterTex, roughness: 0.55 });
+            } else if (n === "MonumentSign" || n === "MonumentSignBack") {
+              obj.material = new THREE.MeshStandardMaterial({ map: monumentTex, roughness: 0.45 });
+            } else if (n === "LibrarySign") {
+              obj.material = new THREE.MeshStandardMaterial({ map: libraryTex, roughness: 0.35, emissive: new THREE.Color(0x1e293b), emissiveIntensity: 0.18 });
+            } else if (n === "CanteenSign") {
+              obj.material = new THREE.MeshStandardMaterial({ map: canteenTex, roughness: 0.42 });
+            } else if (n === "GrandCourtyardFloor" || n === "CorridorFloor") {
+              obj.material = new THREE.MeshStandardMaterial({
+                map: pavingTex,
+                bumpMap: pavingTex,
+                bumpScale: 0.012,
+                roughness: 0.72,
+                metalness: 0.04
+              });
             } else if (matName === "TerrazzoFloor") {
               const m = new THREE.MeshStandardMaterial({
                 map: floorTex,
@@ -570,12 +635,12 @@
                 bumpScale: 0.01,
                 roughness: 0.50
               });
-            } else if (n === "NigangOppBuilding" || n === "CorridorParapet" || n.startsWith("CorridorPillar") || n.startsWith("CorridorEnd")) {
+            } else if (matName === "NigangRedBrick" || n === "NigangOppBuilding" || n.startsWith("CorridorPillar") || n.startsWith("EastWingMain") || n.startsWith("NorthLibMain") || n.startsWith("SouthWing") || n === "SouthSkybridge" || n.startsWith("ClassroomExt") || n === "MonumentBody" || n.startsWith("EastCol") || n.startsWith("NorthLibCol") || n === "CorridorFascia") {
               obj.material = new THREE.MeshStandardMaterial({
                 map: brickTex,
                 bumpMap: brickTex,
                 bumpScale: 0.032,
-                roughness: 0.86
+                roughness: 0.85
               });
             } else if (n.startsWith("CeilingSlat") || n.startsWith("RoofBack") || n.startsWith("Rafter") || n === "CentralRidgeBeam" || n === "CorridorCeiling") {
               obj.material = new THREE.MeshStandardMaterial({
@@ -594,12 +659,22 @@
               });
               obj.material = m;
               ledLampMats.push(m);
-            } else if (n.startsWith("OppWin")) {
+            } else if (n.startsWith("CampusLampGlow")) {
               const m = new THREE.MeshStandardMaterial({
-                color: 0x52657d,
+                color: 0xfff7e0,
+                emissive: 0xffd27d,
+                emissiveIntensity: 0.35,
+                roughness: 0.2
+              });
+              obj.material = m;
+              campusLampMats.push(m);
+            } else if (n.startsWith("OppWin") || n.startsWith("EastWin") || n === "NorthLibGlass" || n === "SouthSkybridgeGlass") {
+              const m = new THREE.MeshStandardMaterial({
+                color: 0x4b5f78,
                 emissive: 0xfef3c7,
-                emissiveIntensity: 0.12,
-                roughness: 0.25
+                emissiveIntensity: 0.14,
+                roughness: 0.22,
+                metalness: 0.25
               });
               obj.material = m;
               oppWinMats.push(m);
@@ -633,25 +708,54 @@
       });
     });
 
-    // Room & Corridor solid walls (topY = 5.0, leaving front & back right doorways open!)
+    // Classroom walls (leaving front & back right doorways open into the corridor & grand campus!)
     addCollider(-5.8, -5.05, -5.6, 6.2, 5.0, "wall"); // Left window wall
-    addCollider(-5.6, 9.0, -5.8, -5.05, 5.0, "wall"); // Front wall
-    addCollider(-5.6, 9.0, 5.65, 6.4, 5.0, "wall");   // Back wall
-    addCollider(8.3, 9.2, -5.6, 6.2, 5.0, "wall");    // Corridor outer parapet
+    addCollider(-5.6, 5.5, -5.8, -5.05, 5.0, "wall"); // Front classroom wall
+    addCollider(-5.6, 5.5, 5.65, 6.4, 5.0, "wall");   // Back classroom wall
     addCollider(5.08, 5.52, -5.2, -4.38, 5.0, "wall");
     addCollider(5.08, 5.52, -2.82, 3.52, 5.0, "wall");
     addCollider(5.08, 5.52, 4.98, 5.8, 5.0, "wall");
 
+    // Grand Campus Courtyard outer building boundaries (x: 5.5..22.8, z: -12.6..+14.5)
+    addCollider(5.5, 24.0, -14.2, -12.4, 8.0, "wall"); // North Library wall
+    addCollider(5.5, 24.0, 14.3, 16.0, 8.0, "wall");   // South Canteen/Sishan Wing
+    addCollider(22.6, 24.5, -14.0, 15.5, 8.0, "wall"); // East Chengde Building
+    addCollider(4.5, 5.5, -14.0, -5.6, 8.0, "wall");   // West courtyard north edge
+    addCollider(4.5, 5.5, 6.2, 15.5, 8.0, "wall");     // West courtyard south edge
+
+    // Walkable & Jumpable Grand Campus Features!
+    // Central Raised Landmark Plaza steps (凤凰木广场开放阶梯)
+    addCollider(13.3, 19.1, -3.6, 3.6, 0.22, "plaza");
+    addCollider(13.8, 18.6, -3.1, 3.1, 0.44, "plaza");
+    addCollider(14.3, 18.1, -2.6, 2.6, 0.66, "plaza");
+    addCollider(15.0, 17.4, -1.96, -1.24, 0.94, "monument");
+    addCollider(15.15, 17.25, -1.82, -1.38, 2.28, "monument");
+
+    // Reflecting Pool stone bridge (walkable!) & lawn planters (jumpable!)
+    addCollider(14.6, 17.8, 4.8, 8.8, 0.33, "bridge");
+    addCollider(10.4, 14.8, -9.7, -5.9, 0.36, "planter");
+    addCollider(17.4, 21.8, -9.7, -5.9, 0.36, "planter");
+
+    // Jumpable campus benches
+    addCollider(5.95, 6.45, 0.0, 1.6, 0.48, "bench");
+    addCollider(12.15, 12.65, -0.8, 0.8, 0.48, "bench");
+    addCollider(19.75, 20.25, -0.8, 0.8, 0.48, "bench");
+    addCollider(15.4, 17.0, -4.85, -4.35, 0.48, "bench");
+
     // =====================================================
-    // INTERACTIVE HOTSPOTS
+    // INTERACTIVE HOTSPOTS (Classroom + Grand Campus Landmarks!)
     // =====================================================
     interactables.push(
       { id: "blackboard", label: "按 E 切换黑板板书", x: 0.2, z: -4.25, radius: 1.85 },
       { id: "podium", label: "按 E 站上讲台抽课堂整活", x: 1.9, z: -2.85, radius: 1.45 },
-      { id: "classboard", label: "按 E 查看泥岗电子班牌", x: 6.1, z: -2.5, radius: 1.55 },
+      { id: "classboard", label: "按 E 查看泥岗电子班牌", x: 6.2, z: -2.2, radius: 1.55 },
       { id: "backdoor", label: "按 E 从后门开启「逃拖堂」", x: 4.5, z: 4.25, radius: 1.55 },
-      { id: "corridor", label: "按 E 在红砖连廊吹风摸鱼", x: 7.2, z: 0.5, radius: 1.9 },
-      { id: "frontdesk", label: "按 E 查前排同学作业 / 伟伟道来 2048", x: -1.2, z: -2.3, radius: 1.35 }
+      { id: "corridor", label: "按 E 在立心楼红砖连廊吹风", x: 7.5, z: 0.8, radius: 1.8 },
+      { id: "frontdesk", label: "按 E 查前排同学作业 / 伟伟道来 2048", x: -1.2, z: -2.3, radius: 1.35 },
+      { id: "monument", label: "按 E 在深中凤凰木广场纪念碑打卡", x: 16.2, z: -0.2, radius: 2.5 },
+      { id: "library", label: "按 E 打卡深中 5000㎡ 图书馆资源中心", x: 16.2, z: -10.6, radius: 2.8 },
+      { id: "bridge", label: "按 E 站在笔架山河景观小桥看风景", x: 16.2, z: 6.8, radius: 2.3 },
+      { id: "canteen", label: "按 E 冲向泥岗食堂干饭！", x: 16.5, z: 12.6, radius: 2.8 }
     );
 
     // =====================================================
@@ -661,19 +765,19 @@
     hemiLight.position.set(0, 8, 0);
     scene.add(hemiLight);
 
-    const sunLight = new THREE.DirectionalLight(0xfff1d6, 1.15);
-    sunLight.position.set(-11, 8.5, 2.2);
+    const sunLight = new THREE.DirectionalLight(0xfff1d6, 1.25);
+    sunLight.position.set(-14, 18, 6);
     sunLight.castShadow = true;
     sunLight.shadow.mapSize.width = 2048;
     sunLight.shadow.mapSize.height = 2048;
     sunLight.shadow.camera.near = 1;
-    sunLight.shadow.camera.far = 30;
-    sunLight.shadow.camera.left = -9;
-    sunLight.shadow.camera.right = 9;
-    sunLight.shadow.camera.top = 9;
-    sunLight.shadow.camera.bottom = -9;
+    sunLight.shadow.camera.far = 65;
+    sunLight.shadow.camera.left = -24;
+    sunLight.shadow.camera.right = 28;
+    sunLight.shadow.camera.top = 24;
+    sunLight.shadow.camera.bottom = -24;
     sunLight.shadow.bias = -0.0005;
-    sunLight.shadow.normalBias = 0.02;
+    sunLight.shadow.normalBias = 0.025;
     scene.add(sunLight);
 
     const roomLight1 = new THREE.PointLight(0xfff4df, 0.22, 16);
@@ -684,37 +788,45 @@
     roomLight2.position.set(0, 3.6, 2.4);
     scene.add(roomLight2);
 
-    const corridorLight = new THREE.PointLight(0xffedd5, 0.22, 12);
-    corridorLight.position.set(6.9, 3.2, 0.2);
+    const corridorLight = new THREE.PointLight(0xffedd5, 0.28, 18);
+    corridorLight.position.set(7.2, 3.2, 0.2);
     scene.add(corridorLight);
+
+    const courtyardLight = new THREE.PointLight(0xffdf9e, 0.15, 28);
+    courtyardLight.position.set(16.2, 6.5, 0.0);
+    scene.add(courtyardLight);
 
     function setNightMode(isNight) {
       if (isNight) {
-        scene.background = new THREE.Color(0x111a2e);
-        scene.fog = new THREE.Fog(0x111a2e, 18, 44);
+        scene.background = new THREE.Color(0x0f172a);
+        scene.fog = new THREE.Fog(0x0f172a, 24, 72);
         hemiLight.color.setHex(0x88a4d8);
         hemiLight.groundColor.setHex(0x362e28);
-        hemiLight.intensity = 0.38;
+        hemiLight.intensity = 0.36;
         sunLight.color.setHex(0x7aa2f7);
-        sunLight.intensity = 0.26;
+        sunLight.intensity = 0.28;
         roomLight1.intensity = 0.95;
         roomLight2.intensity = 0.88;
-        corridorLight.intensity = 0.72;
-        oppWinMats.forEach((m) => { m.emissiveIntensity = 0.72; });
+        corridorLight.intensity = 0.85;
+        courtyardLight.intensity = 1.25;
+        oppWinMats.forEach((m) => { m.emissiveIntensity = 0.78; });
         ledLampMats.forEach((m) => { m.emissiveIntensity = 1.45; });
+        campusLampMats.forEach((m) => { m.emissiveIntensity = 2.0; });
       } else {
-        scene.background = new THREE.Color(0xb6dbf5);
-        scene.fog = new THREE.Fog(0xd8ecfa, 24, 54);
+        scene.background = new THREE.Color(0x9fd0f5);
+        scene.fog = new THREE.Fog(0xd4eafc, 34, 95);
         hemiLight.color.setHex(0xf6f9fc);
         hemiLight.groundColor.setHex(0x8f7e6c);
-        hemiLight.intensity = 0.62;
+        hemiLight.intensity = 0.65;
         sunLight.color.setHex(0xfff1d6);
-        sunLight.intensity = 1.15;
+        sunLight.intensity = 1.25;
         roomLight1.intensity = 0.22;
         roomLight2.intensity = 0.20;
-        corridorLight.intensity = 0.22;
+        corridorLight.intensity = 0.24;
+        courtyardLight.intensity = 0.15;
         oppWinMats.forEach((m) => { m.emissiveIntensity = 0.08; });
         ledLampMats.forEach((m) => { m.emissiveIntensity = 0.55; });
+        campusLampMats.forEach((m) => { m.emissiveIntensity = 0.25; });
       }
     }
 

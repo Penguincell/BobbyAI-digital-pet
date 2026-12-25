@@ -243,6 +243,19 @@
         show3DBubble("前排这位同学，桌上堆这么多《伟伟道来》，来一把 2048 醒醒脑！", 4200);
         const btn2048 = document.getElementById("open-w2048-btn");
         if (btn2048) btn2048.click();
+      } else if (id === "monument") {
+        naiwa.triggerEmote("laugh", 3.6);
+        playNaiwaLaughAudio();
+        show3DBubble("深圳中学泥岗校区 · 凤凰木广场打卡！“小斯坦福”红砖配奶娃，帅呆了！", 4800);
+      } else if (id === "library") {
+        naiwa.triggerEmote("wave", 1.8);
+        show3DBubble("深中 5000㎡ 超大平层图书馆资源中心！快进去刷完《伟伟道来》第 1～11 册！", 4600);
+      } else if (id === "bridge") {
+        naiwa.triggerEmote("wave", 1.8);
+        show3DBubble("笔架山河景观水池小桥，微风一吹，连微积分都顺眼多了！", 4600);
+      } else if (id === "canteen") {
+        naiwa.triggerEmote("react", 1.8);
+        show3DBubble("泥岗食堂就在斯善楼连廊后面！今天谁拖堂谁请客喝元气森林！", 4600);
       }
     }
 
@@ -254,8 +267,14 @@
         locationBadgeEl.textContent = "📍 踩在课桌上！";
       } else if (player.surfaceTag === "chair" && player.y >= 0.35) {
         locationBadgeEl.textContent = "📍 站在椅子上！";
+      } else if (player.surfaceTag === "monument") {
+        locationBadgeEl.textContent = "📍 站在深中纪念碑上！";
+      } else if (player.surfaceTag === "bridge") {
+        locationBadgeEl.textContent = "📍 笔架山河景观小桥";
+      } else if (player.x > 9.3) {
+        locationBadgeEl.textContent = "📍 深中泥岗 · 凤凰木中心庭院";
       } else if (player.x > 5.3) {
-        locationBadgeEl.textContent = "📍 深中泥岗 · 红砖连廊";
+        locationBadgeEl.textContent = "📍 立心楼 · 红砖风雨连廊";
       } else if (player.z < -3.1) {
         locationBadgeEl.textContent = "📍 讲台黑板区";
       } else if (player.z > 3.6) {
@@ -318,8 +337,9 @@
           <span id="scene3d-loc-badge" class="scene3d-loc-badge">📍 讲台黑板区</span>
           <div class="scene3d-cam-group" role="group" aria-label="3D 相机视角">
             <button type="button" class="scene3d-pill active" data-cam="follow">跟随奶娃</button>
-            <button type="button" class="scene3d-pill" data-cam="overview">泥岗全景</button>
+            <button type="button" class="scene3d-pill" data-cam="overview">教室全景</button>
             <button type="button" class="scene3d-pill" data-cam="podium">讲台特写</button>
+            <button type="button" class="scene3d-pill" data-cam="drone">校园航拍</button>
           </div>
           <div class="scene3d-action-group">
             <button type="button" class="scene3d-act-btn" id="s3d-laugh-btn" title="奶娃爆笑，支持空中触发 (F / L)">😂 奶娃笑 (F)</button>
@@ -514,8 +534,9 @@
       if (floorHits.length > 0) {
         const pt = floorHits[0].point;
         const clamped = resolveCollisions(
-          Math.max(-4.7, Math.min(8.0, pt.x)),
-          Math.max(-4.6, Math.min(5.2, pt.z))
+          Math.max(-4.7, Math.min(22.2, pt.x)),
+          Math.max(-11.8, Math.min(13.8, pt.z)),
+          player.y
         );
         player.target = { x: clamped.x, z: clamped.z };
         if (targetRing) {
@@ -692,24 +713,26 @@
         desiredPos.set(-2.6, 2.95, 4.35);
         desiredLook.set(0.45, 1.35, -3.6);
       } else if (camMode === "podium") {
-        desiredPos.set(player.x + 1.4, 2.05, player.z + 2.8);
-        desiredLook.set(player.x, 1.15, player.z - 0.8);
+        desiredPos.set(player.x + 1.4, 2.05 + player.y * 0.5, player.z + 2.8);
+        desiredLook.set(player.x, 1.15 + player.y * 0.6, player.z - 0.8);
+      } else if (camMode === "drone") {
+        // Grand Shenzhen Middle School Nigang "Little Stanford" bird's-eye drone view!
+        desiredPos.set(16.5, 16.5, 18.5);
+        desiredLook.set(13.5, 1.2, -2.5);
       } else {
         const horiz = Math.cos(orbit.pitch) * orbit.dist;
-        const vert = Math.sin(orbit.pitch) * orbit.dist + 1.25;
+        const vert = Math.sin(orbit.pitch) * orbit.dist + 1.25 + player.y * 0.65;
         desiredPos.set(
           player.x + Math.sin(orbit.yaw) * horiz,
-          Math.min(4.65, Math.max(1.0, vert)),
+          player.x > 8.8 ? Math.min(12.0, Math.max(1.2, vert)) : Math.min(4.65, Math.max(1.0, vert)),
           player.z + Math.cos(orbit.yaw) * horiz
         );
-        // Keep camera inside room bounds gently when inside classroom
+        // Gently keep camera inside room when indoors; completely free outdoors in the grand campus!
         if (player.x < 5.0) {
           desiredPos.x = Math.max(-4.85, Math.min(4.95, desiredPos.x));
-        } else {
-          desiredPos.x = Math.max(5.55, Math.min(8.2, desiredPos.x));
+          desiredPos.z = Math.max(-4.85, Math.min(5.45, desiredPos.z));
         }
-        desiredPos.z = Math.max(-4.85, Math.min(5.45, desiredPos.z));
-        desiredLook.set(player.x, 1.05 + player.y * 0.4, player.z);
+        desiredLook.set(player.x, 1.05 + player.y * 0.75, player.z);
       }
 
       const lerpAlpha = Math.min(1, dt * 7.5);
@@ -820,7 +843,7 @@
         pmrem.dispose();
       } catch (_) {}
 
-      camera = new THREE.PerspectiveCamera(52, 16 / 9, 0.1, 80);
+      camera = new THREE.PerspectiveCamera(52, 16 / 9, 0.1, 160);
 
       classroom = Bobby.buildClassroom3D(scene);
       naiwa = Bobby.createNaiwaBobby3D();

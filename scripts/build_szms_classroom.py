@@ -8,15 +8,13 @@ REPO_DIR = "/home/xingmangzxy/.gemini/antigravity/scratch/BobbyAI-digital-pet-re
 OUT_DIR = os.path.join(REPO_DIR, "assets/models")
 BOOKS_DIR = os.path.join(REPO_DIR, "assets/books")
 LIGHTMAP_PATH = os.path.join(OUT_DIR, "szms_lightmap.png")
-PREVIEW_PATH = "/home/xingmangzxy/.gemini/antigravity/brain/2d9ea47b-88da-4e88-805b-544645d71b41/scratch/preview_classroom_cycles.png"
 os.makedirs(OUT_DIR, exist_ok=True)
-os.makedirs(os.path.dirname(PREVIEW_PATH), exist_ok=True)
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
 scene = bpy.context.scene
 
 # =========================================================
-# 1. MATERIALS
+# 1. MATERIALS PALETTE (Shenzhen Middle School "Little Stanford")
 # =========================================================
 def make_mat(name, color, roughness=0.6, metallic=0.0, emission=None, emission_strength=0.0, alpha=1.0):
     mat = bpy.data.materials.new(name=name)
@@ -51,19 +49,29 @@ m_clock_face_mat = make_mat("ClockFaceMat", (0.94, 0.94, 0.94), roughness=0.28)
 m_classboard_mat = make_mat("ClassboardScreenMat", (0.05, 0.12, 0.24), roughness=0.25)
 m_led_housing = make_mat("LedHousing", (0.86, 0.87, 0.89), roughness=0.36)
 m_led_glow = make_mat("LedDiffuser", (1.0, 0.98, 0.93), roughness=0.18, emission=(1.0, 0.96, 0.88), emission_strength=2.2)
-m_glass = make_mat("WindowGlass", (0.78, 0.88, 0.96), roughness=0.05, metallic=0.05, alpha=0.18)
-m_red_brick = make_mat("NigangRedBrick", (0.42, 0.14, 0.09), roughness=0.86)
-m_roof_tile = make_mat("LingnanRoofTile", (0.18, 0.20, 0.23), roughness=0.82)
+m_glass = make_mat("WindowGlass", (0.76, 0.87, 0.96), roughness=0.05, metallic=0.08, alpha=0.20)
+m_red_brick = make_mat("NigangRedBrick", (0.44, 0.14, 0.09), roughness=0.86)
+m_stone_light = make_mat("CampusStone", (0.76, 0.74, 0.70), roughness=0.78)
+m_paving = make_mat("CourtyardPaving", (0.68, 0.66, 0.62), roughness=0.76)
+m_lawn = make_mat("CampusLawn", (0.14, 0.36, 0.12), roughness=0.88)
+m_water = make_mat("CampusWater", (0.12, 0.38, 0.48), roughness=0.08, metallic=0.15, alpha=0.82)
+m_roof_tile = make_mat("LingnanRoofTile", (0.17, 0.19, 0.22), roughness=0.82)
 m_tree_trunk = make_mat("TreeTrunk", (0.24, 0.16, 0.10), roughness=0.90)
-m_tree_leaf = make_mat("TreeLeaf", (0.15, 0.34, 0.14), roughness=0.80)
+m_tree_leaf = make_mat("TreeLeaf", (0.15, 0.36, 0.14), roughness=0.78)
+m_phoenix_leaf = make_mat("PhoenixBlossom", (0.72, 0.16, 0.08), roughness=0.72)  # 深圳凤凰花树!
 m_ac_white = make_mat("ProjectorWhite", (0.84, 0.86, 0.88), roughness=0.34)
 m_poster_mat = make_mat("CampusPosterMat", (0.86, 0.84, 0.80), roughness=0.60)
+m_sign_lib = make_mat("SignLibraryMat", (0.12, 0.16, 0.22), roughness=0.35)
+m_sign_monument = make_mat("SignMonumentMat", (0.55, 0.11, 0.08), roughness=0.45)
+m_sign_canteen = make_mat("SignCanteenMat", (0.14, 0.28, 0.22), roughness=0.40)
+m_lamp_glow = make_mat("CampusLampGlow", (1.0, 0.92, 0.74), roughness=0.2, emission=(1.0, 0.88, 0.65), emission_strength=1.5)
 m_chalk_white = make_mat("ChalkWhite", (0.96, 0.96, 0.93), roughness=0.90)
 m_blind_beige = make_mat("WindowBlindBeige", (0.78, 0.74, 0.66), roughness=0.78)
 m_rubber_black = make_mat("RubberBlack", (0.05, 0.05, 0.06), roughness=0.85)
 m_pages = make_mat("BookPages", (0.93, 0.91, 0.86), roughness=0.86)
+m_bench_wood = make_mat("BenchTeak", (0.44, 0.26, 0.13), roughness=0.62)
 
-# Load REAL 《伟伟道来》 book covers (book-01.webp ~ book-06.webp) and pack into GLB!
+# Load REAL 《伟伟道来》 book covers
 real_book_mats = []
 for bi in range(1, 7):
     bpath = os.path.join(BOOKS_DIR, f"book-{bi:02d}.webp")
@@ -80,8 +88,6 @@ for bi in range(1, 7):
             nt.links.new(tex.outputs["Color"], bsdf.inputs["Base Color"])
         except Exception:
             bsdf.inputs["Base Color"].default_value = (0.65, 0.12, 0.12, 1.0)
-    else:
-        bsdf.inputs["Base Color"].default_value = (0.65, 0.12, 0.12, 1.0)
     bsdf.inputs["Roughness"].default_value = 0.52
     real_book_mats.append(bmat)
 
@@ -93,9 +99,8 @@ bottle_mats = [
 
 # =========================================================
 # 2. GEOMETRY HELPERS (Three.js Y-up -> Blender Z-up)
-#    Blender X = Three X, Blender Y = -Three Z, Blender Z = Three Y
 # =========================================================
-shell_objects = []  # Static room shell objects to join & Cycles-bake UV2 lightmap!
+shell_objects = []
 
 def add_box(name, size, loc_three, mat, rot_three=(0, 0, 0), bevel=0.0, is_shell=False):
     sx, sy_h, sz = size
@@ -118,7 +123,7 @@ def add_box(name, size, loc_three, mat, rot_three=(0, 0, 0), bevel=0.0, is_shell
         shell_objects.append(obj)
     return obj
 
-def add_cyl(name, r, h, loc_three, mat, rot_three=(0, 0, 0), verts=20):
+def add_cyl(name, r, h, loc_three, mat, rot_three=(0, 0, 0), verts=16):
     tx, ty_h, tz = loc_three
     bx, by, bz = tx, -tz, ty_h
     bpy.ops.mesh.primitive_cylinder_add(vertices=verts, radius=r, depth=h, location=(bx, by, bz))
@@ -138,10 +143,13 @@ def add_plane_uv(name, w, h, loc_three, mat, facing="+Z"):
     hw, hh = w / 2.0, h / 2.0
     if facing == "+Z":
         verts = [(-hw, 0, -hh), (hw, 0, -hh), (hw, 0, hh), (-hw, 0, hh)]
+    elif facing == "-Z":
+        verts = [(hw, 0, -hh), (-hw, 0, -hh), (-hw, 0, hh), (hw, 0, hh)]
     elif facing == "+X":
         verts = [(0, hw, -hh), (0, -hw, -hh), (0, -hw, hh), (0, hw, hh)]
+    elif facing == "-X":
+        verts = [(0, -hw, -hh), (0, hw, -hh), (0, hw, hh), (0, -hw, hh)]
     elif facing == "+Y":
-        # Facing UP (+Z in Blender) for book covers on desks!
         verts = [(-hw, -hh, 0), (hw, -hh, 0), (hw, hh, 0), (-hw, hh, 0)]
     else:
         verts = [(-hw, 0, -hh), (hw, 0, -hh), (hw, 0, hh), (-hw, 0, hh)]
@@ -154,7 +162,7 @@ def add_plane_uv(name, w, h, loc_three, mat, facing="+Z"):
     obj.data.materials.append(mat)
     return obj
 
-def add_sloped_plank(name, x0, z0, x1, z1, thick, y_start, y_end, mat, is_shell=False):
+def add_sloped_plank(name, x0, z0, x1, z1, thick, y_start, y_end, mat):
     mesh = bpy.data.meshes.new(name + "_mesh")
     obj = bpy.data.objects.new(name, mesh)
     scene.collection.objects.link(obj)
@@ -172,31 +180,51 @@ def add_sloped_plank(name, x0, z0, x1, z1, thick, y_start, y_end, mat, is_shell=
     faces = [(0,1,2,3),(7,6,5,4),(0,4,5,1),(1,5,6,2),(2,6,7,3),(3,7,4,0)]
     mesh.from_pydata(verts, [], faces)
     obj.data.materials.append(mat)
-    if is_shell:
-        shell_objects.append(obj)
     return obj
 
 def add_real_book(name, loc_three, rot_y, cover_mat):
-    """Build a realistic 3D book with white page block + real 《伟伟道来》 UV-mapped cover on top!"""
     tx, ty_h, tz = loc_three
-    # White paper page block
     add_box(name + "_pg", (0.20, 0.026, 0.27), (tx, ty_h, tz), m_pages, rot_three=(0, rot_y, 0))
-    # Colored spine & back cover
     add_box(name + "_sp", (0.21, 0.030, 0.278), (tx - 0.004, ty_h - 0.001, tz), cover_mat, rot_three=(0, rot_y, 0), bevel=0.002)
-    # Crisp real cover plane on top
     cov = add_plane_uv(name + "_cov", 0.208, 0.276, (tx, ty_h + 0.016, tz), cover_mat, facing="+Y")
     cov.rotation_euler = Euler((0, 0, rot_y), 'XYZ')
 
+def add_campus_tree(tag, tx, tz, base_y=0.0, scale=1.0, blossom=False):
+    add_cyl(f"TreeTrunk_{tag}", 0.22 * scale, 2.8 * scale, (tx, base_y + 1.4 * scale, tz), m_tree_trunk, verts=10)
+    leaf_m = m_phoenix_leaf if blossom else m_tree_leaf
+    for j, (ox, oy, oz, rad) in enumerate([
+        (0, 3.2, 0, 1.55), (-0.85, 2.75, 0.55, 1.15), (0.85, 2.85, -0.5, 1.2), (0.1, 3.85, 0.2, 1.05)
+    ]):
+        bpy.ops.mesh.primitive_ico_sphere_add(
+            subdivisions=2,
+            radius=rad * scale,
+            location=(tx + ox * scale, -(tz + oz * scale), base_y + oy * scale),
+        )
+        crown = bpy.context.active_object
+        crown.name = f"TreeCrown_{tag}_{j}"
+        crown.data.materials.append(leaf_m)
+
+def add_campus_bench(tag, tx, tz, rot_y=0.0, base_y=0.0):
+    add_box(f"BenchSeat_{tag}", (1.55, 0.06, 0.44), (tx, base_y + 0.45, tz), m_bench_wood, rot_three=(0, rot_y, 0), bevel=0.008)
+    for off in (-0.58, 0.58):
+        ox = off * math.cos(rot_y)
+        oz = -off * math.sin(rot_y)
+        add_box(f"BenchLeg_{tag}_{off}", (0.08, 0.44, 0.40), (tx + ox, base_y + 0.22, tz + oz), m_metal_dark, rot_three=(0, rot_y, 0))
+
+def add_campus_lamp(tag, tx, tz, base_y=0.0):
+    add_cyl(f"LampPole_{tag}", 0.055, 3.6, (tx, base_y + 1.8, tz), m_metal_dark, verts=10)
+    add_box(f"LampBase_{tag}", (0.28, 0.14, 0.28), (tx, base_y + 0.07, tz), m_stone_light)
+    add_box(f"LampHead_{tag}", (0.32, 0.10, 0.32), (tx, base_y + 3.65, tz), m_metal_dark, bevel=0.01)
+    add_box(f"CampusLampGlow_{tag}", (0.24, 0.18, 0.24), (tx, base_y + 3.52, tz), m_lamp_glow)
+
 # =========================================================
-# 3. STATIC ARCHITECTURAL SHELL (Joined & Cycles GI-Baked!)
+# 3. ZONE 1: CORE CLASSROOM SHELL (Joined & 2K Cycles GI-Baked!)
 # =========================================================
-# Floor & Front Podium Platform
-add_box("ClassroomFloor", (14.4, 0.16, 12.2), (1.7, -0.08, 0.3), m_floor, is_shell=True)
+add_box("ClassroomFloor", (10.6, 0.16, 11.4), (0.0, -0.08, 0.3), m_floor, is_shell=True)
 add_box("FrontPlatform", (10.3, 0.06, 1.9), (0.0, 0.03, -4.25), m_wall_trim, bevel=0.008, is_shell=True)
 add_box("FrontBaseboard", (10.4, 0.12, 0.04), (0.0, 0.12, -5.18), m_wall_trim, is_shell=True)
 add_box("BackBaseboard", (10.4, 0.12, 0.04), (0.0, 0.06, 5.78), m_wall_trim, is_shell=True)
 
-# Front & Back Walls + Gables (extended slightly into side walls so zero corner gaps!)
 add_box("FrontWall", (10.90, 3.68, 0.28), (0.0, 1.84, -5.32), m_wall, is_shell=True)
 add_box("BackWall", (10.90, 3.68, 0.28), (0.0, 1.84, 5.92), m_wall, is_shell=True)
 
@@ -218,7 +246,6 @@ def add_gable(name, tz):
 add_gable("FrontGable", -5.32)
 add_gable("BackGable", 5.92)
 
-# Left Window Wall base & header + Right Wall segments
 add_box("LeftWallLow", (0.24, 0.90, 11.4), (-5.32, 0.45, 0.3), m_wall, is_shell=True)
 add_box("LeftWindowSill", (0.34, 0.06, 11.3), (-5.26, 0.91, 0.3), m_wall_trim, bevel=0.01, is_shell=True)
 add_box("LeftWallTop", (0.24, 0.46, 11.4), (-5.32, 3.42, 0.3), m_wall, is_shell=True)
@@ -230,8 +257,17 @@ add_box("BackDoorHeader", (0.24, 0.72, 1.62), (5.32, 3.29, 4.25), m_wall, is_she
 add_box("LeftSoffit", (0.55, 0.28, 11.4), (-5.0, 3.65, 0.3), m_wall, is_shell=True)
 add_box("RightSoffit", (0.55, 0.28, 11.4), (5.0, 3.65, 0.3), m_wall, is_shell=True)
 
+# Red-brick exterior cladding on outside of classroom building (visible from courtyard!)
+add_box("ClassroomExtEastMid", (0.08, 3.65, 6.26), (5.46, 1.825, 0.35), m_red_brick)
+add_box("ClassroomExtEastFront", (0.08, 3.65, 0.90), (5.46, 1.825, -4.85), m_red_brick)
+add_box("ClassroomExtEastBack", (0.08, 3.65, 0.95), (5.46, 1.825, 5.45), m_red_brick)
+add_box("ClassroomExtUpper", (10.9, 2.2, 11.6), (0.0, 6.45, 0.3), m_red_brick)
+# Lingnan grey-tile pitched roof crowning our classroom building (visible in drone view!)
+add_sloped_plank("ClassroomOuterRoofL", -5.9, 5.55, 0.0, 7.85, 0.22, -5.8, 6.4, m_roof_tile)
+add_sloped_plank("ClassroomOuterRoofR", 0.0, 7.85, 5.9, 5.55, 0.22, -5.8, 6.4, m_roof_tile)
+
 # =========================================================
-# 4. PITCHED WALNUT WOOD-SLAT CEILING & HANGING LED FIXTURES
+# 4. CLASSROOM WALNUT CEILING, LED LIGHTS, BLACKBOARD & FURNITURE
 # =========================================================
 add_sloped_plank("RoofBackLeft", -5.35, 3.58, 0.0, 5.35, 0.14, -5.45, 6.05, m_walnut_dark)
 add_sloped_plank("RoofBackRight", 0.0, 5.35, 5.35, 3.58, 0.14, -5.45, 6.05, m_walnut_dark)
@@ -251,12 +287,13 @@ for side in (-1, 1):
             add_sloped_plank(f"CeilingSlatR_{i}", x0, z0 - 0.05, x1, z1 - 0.05, 0.05, -5.22, 5.82, m_walnut_slat)
 
 add_box("CentralRidgeBeam", (0.52, 0.34, 11.4), (0.0, 5.18, 0.3), m_walnut_dark, bevel=0.015)
-# Smoke detector on central ridge beam (real classroom detail!)
-add_cyl("CeilingSmokeDetector", 0.065, 0.035, (0.0, 4.99, -2.5), m_ac_white, verts=16)
-
+add_cyl("CeilingSmokeDetector", 0.065, 0.035, (0.0, 4.99, -2.5), m_ac_white, verts=14)
 for rz in (-4.7, -1.6, 1.5, 4.7):
     add_sloped_plank(f"RafterL_{rz}", -5.25, 3.44, -0.22, 5.10, 0.18, rz - 0.10, rz + 0.10, m_walnut_dark)
     add_sloped_plank(f"RafterR_{rz}", 0.22, 5.10, 5.25, 3.44, 0.18, rz - 0.10, rz + 0.10, m_walnut_dark)
+
+def roof_underside_y(x):
+    return 5.30 - abs(x) * (1.74 / 5.35)
 
 led_positions = [
     (-2.45, 3.98, -3.2), (2.45, 3.98, -3.2),
@@ -265,9 +302,6 @@ led_positions = [
     (-0.92, 4.35, -1.6), (0.92, 4.35, -1.6),
     (-0.92, 4.35, 1.8), (0.92, 4.35, 1.8),
 ]
-def roof_underside_y(x):
-    return 5.30 - abs(x) * (1.74 / 5.35)
-
 for idx, (lx, ly, lz) in enumerate(led_positions):
     add_box(f"LedHousing_{idx}", (0.14, 0.06, 1.68), (lx, ly + 0.025, lz), m_led_housing, bevel=0.008)
     add_box(f"LedGlow_{idx}", (0.11, 0.025, 1.62), (lx, ly - 0.01, lz), m_led_glow)
@@ -278,9 +312,7 @@ for idx, (lx, ly, lz) in enumerate(led_positions):
         add_cyl(f"LedRod_{idx}_{dz}", 0.009, rod_h, (lx, rod_mid, lz + dz), m_metal_dark, verts=8)
         add_cyl(f"LedCanopy_{idx}_{dz}", 0.036, 0.028, (lx, top_y - 0.01, lz + dz), m_ac_white, verts=10)
 
-# =========================================================
-# 5. FRONT BLACKBOARD WALL, PROJECTOR, FLAG, CLOCK, POSTER & OUTLETS
-# =========================================================
+# Front Blackboard Wall
 add_box("BoardFrameTop", (7.96, 0.09, 0.14), (-0.15, 2.81, -5.14), m_bronze, bevel=0.01)
 add_box("BoardFrameBot", (7.96, 0.09, 0.14), (-0.15, 1.03, -5.14), m_bronze, bevel=0.01)
 add_box("BoardFrameLeft", (0.09, 1.86, 0.14), (-4.09, 1.92, -5.14), m_bronze, bevel=0.01)
@@ -290,28 +322,22 @@ add_box("ChalkTray", (7.96, 0.035, 0.18), (-0.15, 0.99, -5.06), m_bronze, bevel=
 for cx in (0.4, 0.56, 1.9, 2.1):
     add_cyl(f"TrayChalk_{cx}", 0.012, 0.08, (cx, 1.02, -5.02), m_chalk_white, rot_three=(0, 0, math.pi / 2), verts=8)
 
-# Left Interactive Projection Board + Ultra-Short-Throw Projector
 add_box("ProjBoardBack", (3.80, 1.70, 0.06), (-2.12, 1.92, -5.15), m_metal_light)
 add_plane_uv("DynamicProjBoard", 3.52, 1.58, (-2.12, 1.92, -5.11), m_proj_board, facing="+Z")
 add_box("ProjSpeakerL", (0.11, 1.56, 0.03), (-3.96, 1.92, -5.11), m_metal_dark)
 add_box("ProjSpeakerR", (0.11, 1.56, 0.03), (-0.29, 1.92, -5.11), m_metal_dark)
-
 add_box("ProjWallPlate", (0.28, 0.28, 0.04), (-2.12, 3.16, -5.18), m_ac_white, bevel=0.008)
 add_box("ProjArm", (0.12, 0.10, 0.56), (-2.12, 3.14, -4.90), m_ac_white, bevel=0.01)
 add_box("ProjBody", (0.58, 0.15, 0.42), (-2.12, 3.04, -4.64), m_ac_white, bevel=0.025)
 add_box("ProjLensRecess", (0.24, 0.06, 0.10), (-2.12, 2.98, -4.82), m_metal_dark)
 add_cyl("ProjConduit", 0.016, 0.42, (-3.15, 3.04, -5.17), m_ac_white, verts=10)
-# Realistic wall power outlets above board (just like real photo!)
 for ox in (-3.15, 1.85):
     add_box(f"WallOutlet_{ox}", (0.14, 0.09, 0.02), (ox, 3.25, -5.19), m_ac_white, bevel=0.004)
 
-# Right Dynamic Green Chalkboard
 add_box("GreenBoardBack", (3.88, 1.70, 0.05), (1.80, 1.92, -5.15), m_green_board)
 add_plane_uv("DynamicChalkboard", 3.82, 1.64, (1.80, 1.92, -5.11), m_green_board, facing="+Z")
-
-# National Flag + Circular Analog Wall Clock
 add_plane_uv("NationalFlag", 1.18, 0.78, (-0.52, 3.30, -5.17), m_flag_mat, facing="+Z")
-add_cyl("ClockCase", 0.32, 0.07, (0.72, 3.30, -5.16), m_metal_light, rot_three=(math.pi / 2, 0, 0), verts=36)
+add_cyl("ClockCase", 0.32, 0.07, (0.72, 3.30, -5.16), m_metal_light, rot_three=(math.pi / 2, 0, 0), verts=32)
 add_plane_uv("ClockFace", 0.57, 0.57, (0.72, 3.30, -5.118), m_clock_face_mat, facing="+Z")
 
 def add_clock_hand(name, width, length, z_off, mat):
@@ -336,49 +362,22 @@ add_clock_hand("ClockHourHand", 0.022, 0.15, 0.004, m_metal_dark)
 add_clock_hand("ClockMinHand", 0.015, 0.21, 0.008, m_metal_dark)
 add_clock_hand("ClockSecHand", 0.007, 0.23, 0.012, m_flag_mat)
 
-# Wall AC/Breaker Box + PROPER UV-MAPPED Campus Poster (fixes sideways text bug 100%!)
 add_box("WallACBox", (0.70, 0.32, 0.11), (4.42, 2.24, -5.14), m_ac_white, bevel=0.012)
 add_box("WallACStripe", (0.62, 0.07, 0.02), (4.42, 2.28, -5.08), m_metal_dark)
 add_plane_uv("WallPoster", 0.68, 0.96, (4.42, 1.48, -5.185), m_poster_mat, facing="+Z")
-
-# Back Bulletin Board
 add_box("BackBulletinFrame", (5.8, 1.48, 0.06), (0.0, 1.92, 5.76), m_bronze, bevel=0.01)
 add_box("BackBulletinBoard", (5.62, 1.32, 0.04), (0.0, 1.92, 5.74), m_green_board)
 
-# =========================================================
-# 6. LEFT WINDOWS + ROLLER BLINDS + NIGANG RED-BRICK CAMPUS OUTSIDE
-# =========================================================
+# Left Windows + Blinds
 add_box("LeftWindowGlass", (0.03, 2.30, 11.0), (-5.24, 2.08, 0.3), m_glass)
 for wz in (-4.6, -2.65, -0.7, 1.25, 3.2, 5.15):
     add_box(f"WinMullion_{wz}", (0.14, 2.34, 0.09), (-5.24, 2.08, wz), m_metal_dark, bevel=0.008)
 add_box("WinTransomTop", (0.12, 0.08, 11.1), (-5.24, 2.68, 0.3), m_metal_dark)
 add_box("WinTransomMid", (0.10, 0.06, 11.1), (-5.24, 1.62, 0.3), m_metal_dark)
-# Rolled-up classroom sunshade roller blinds along top of windows!
 for b_idx, bz in enumerate((-3.62, -1.68, 0.28, 2.22, 4.18)):
-    add_cyl(f"WindowBlind_{b_idx}", 0.042, 1.82, (-5.12, 3.12, bz), m_blind_beige, rot_three=(math.pi / 2, 0, 0), verts=14)
+    add_cyl(f"WindowBlind_{b_idx}", 0.042, 1.82, (-5.12, 3.12, bz), m_blind_beige, rot_three=(math.pi / 2, 0, 0), verts=12)
 
-# Exterior Nigang Courtyard & Red-Brick Teaching Building
-add_box("NigangCourtyard", (34.0, 0.2, 42.0), (-19.0, -3.3, 0.3), m_wall_trim)
-add_box("NigangOppBuilding", (7.6, 14.2, 28.0), (-22.5, 3.6, 0.3), m_red_brick)
-add_box("NigangOppRoofL", (5.8, 0.35, 29.0), (-20.4, 11.6, 0.3), m_roof_tile, rot_three=(0, 0, -0.38))
-add_box("NigangOppRoofR", (5.8, 0.35, 29.0), (-24.6, 11.6, 0.3), m_roof_tile, rot_three=(0, 0, 0.38))
-for fl in range(3):
-    fy = -0.4 + fl * 4.1
-    add_box(f"OppCorridorSlab_{fl}", (0.9, 0.26, 27.6), (-18.4, fy - 1.1, 0.3), m_wall)
-    for wi in range(-3, 4):
-        add_box(f"OppWin_{fl}_{wi}", (0.25, 1.75, 2.4), (-18.65, fy + 0.1, wi * 3.6), m_classboard_mat)
-
-for idx, (tx, tz) in enumerate([(-11.8, -5.2), (-13.2, 1.0), (-11.4, 6.8)]):
-    add_cyl(f"TreeTrunk_{idx}", 0.26, 4.2, (tx, -1.1, tz), m_tree_trunk, verts=10)
-    for j, (ox, oy, oz, rad) in enumerate([(0, 1.7, 0, 1.85), (-0.9, 1.2, 0.7, 1.35), (0.8, 1.4, -0.6, 1.45), (0.2, 2.6, 0.2, 1.25)]):
-        bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=2, radius=rad, location=(tx + ox, -(tz + oz), oy))
-        crown = bpy.context.active_object
-        crown.name = f"TreeCrown_{idx}_{j}"
-        crown.data.materials.append(m_tree_leaf)
-
-# =========================================================
-# 7. RIGHT OAK DOORWAYS, OPEN DOOR LEAF & RED-BRICK CORRIDOR
-# =========================================================
+# Right Oak Doorways + Open Door Leaf + Electronic Classboard
 for dz, tag in [(-3.6, "FrontDoor"), (4.25, "BackDoor")]:
     add_box(f"{tag}TransomGlass", (0.04, 0.50, 1.50), (5.32, 2.68, dz), m_glass)
     add_box(f"{tag}TopJamb", (0.30, 0.10, 1.68), (5.32, 2.94, dz), m_oak, bevel=0.008)
@@ -386,29 +385,15 @@ for dz, tag in [(-3.6, "FrontDoor"), (4.25, "BackDoor")]:
     add_box(f"{tag}SideL", (0.30, 2.94, 0.10), (5.32, 1.47, dz - 0.80), m_oak, bevel=0.008)
     add_box(f"{tag}SideR", (0.30, 2.94, 0.10), (5.32, 1.47, dz + 0.80), m_oak, bevel=0.008)
 
-# Open oak door leaf connected via hinges cleanly to right door jamb (z = -2.80)
 add_box("FrontDoorLeaf", (0.055, 2.36, 1.04), (5.84, 1.18, -2.68), m_oak, rot_three=(0, 1.38, 0), bevel=0.008)
 add_box("FrontDoorHandle", (0.08, 0.03, 0.14), (6.24, 1.04, -2.59), m_metal_light)
 for hy in (0.42, 1.95):
     add_cyl(f"FrontDoorHinge_{hy}", 0.016, 0.09, (5.42, hy, -2.79), m_metal_light, verts=10)
 
-# Electronic classboard outside front door
-add_box("ClassboardFrame", (0.07, 0.74, 0.50), (5.48, 1.58, -2.25), m_metal_dark, bevel=0.012)
-add_plane_uv("ClassboardScreen", 0.42, 0.64, (5.52, 1.58, -2.25), m_classboard_mat, facing="+X")
+add_box("ClassboardFrame", (0.07, 0.74, 0.50), (5.52, 1.58, -2.15), m_metal_dark, bevel=0.012)
+add_plane_uv("ClassboardScreen", 0.42, 0.64, (5.56, 1.58, -2.15), m_classboard_mat, facing="+X")
 
-# Walkable Red-Brick Corridor
-add_box("CorridorParapet", (0.32, 1.15, 12.2), (8.65, 0.575, 0.3), m_red_brick)
-add_box("CorridorCoping", (0.38, 0.07, 12.2), (8.65, 1.18, 0.3), m_wall_trim, bevel=0.01)
-add_box("CorridorRail", (0.08, 0.06, 12.2), (8.65, 1.38, 0.3), m_metal_light)
-for pz in (-4.8, -1.4, 2.0, 5.4):
-    add_box(f"CorridorPillar_{pz}", (0.56, 3.85, 0.56), (8.62, 1.925, pz), m_red_brick, bevel=0.015)
-add_box("CorridorCeiling", (3.8, 0.20, 12.4), (7.10, 3.72, 0.3), m_walnut_slat)
-add_box("CorridorEndFront", (3.6, 3.75, 0.24), (7.0, 1.875, -5.42), m_red_brick)
-add_box("CorridorEndBack", (3.6, 3.75, 0.24), (7.0, 1.875, 6.02), m_red_brick)
-
-# =========================================================
-# 8. TEACHER'S PODIUM & 12 DETAILED STUDENT DESKS WITH REAL 《伟伟道来》 BOOKS
-# =========================================================
+# Teacher's Podium & 12 Connected Student Desks & Chairs
 px, pz = 1.9, -3.65
 add_box("PodiumBody", (1.12, 0.94, 0.62), (px, 0.53, pz), m_oak, bevel=0.012)
 add_box("PodiumFrontPanel", (0.96, 0.72, 0.04), (px, 0.53, pz + 0.31), m_walnut_dark, bevel=0.008)
@@ -417,47 +402,34 @@ add_box("PodiumMonitor", (0.36, 0.04, 0.24), (px - 0.30, 1.07, pz - 0.05), m_met
 add_real_book("PodiumBook", (px + 0.24, 1.08, pz + 0.04), 0.16, real_book_mats[0])
 add_box("PodiumEraser", (0.16, 0.045, 0.06), (px + 0.28, 1.08, pz - 0.20), m_chair_dark, bevel=0.005)
 
-col_xs = [-3.4, -1.2, 1.2, 3.4]
-row_zs = [-1.45, 0.75, 2.95]
-
 seed = 0
-for rz in row_zs:
-    for cx in col_xs:
+for rz in (-1.45, 0.75, 2.95):
+    for cx in (-3.4, -1.2, 1.2, 3.4):
         seed += 1
         add_box(f"DeskTop_{seed}", (1.22, 0.045, 0.58), (cx, 0.74, rz), m_desk_top, bevel=0.008)
         add_box(f"DeskCubbyBot_{seed}", (1.10, 0.025, 0.44), (cx, 0.55, rz), m_metal_light)
         add_box(f"DeskCubbyBack_{seed}", (1.10, 0.19, 0.025), (cx, 0.645, rz - 0.21), m_metal_light)
         for side in (-0.54, 0.54):
-            # Full connected C-frame: vertical leg + bottom foot + top under-desk rail + side cubby panel
             add_box(f"DeskLeg_{seed}_{side}", (0.042, 0.72, 0.045), (cx + side, 0.37, rz - 0.04), m_metal_dark, bevel=0.005)
             add_box(f"DeskTopRail_{seed}_{side}", (0.042, 0.032, 0.50), (cx + side, 0.708, rz), m_metal_dark, bevel=0.004)
             add_box(f"DeskCubbySide_{seed}_{side}", (0.024, 0.19, 0.44), (cx + side, 0.645, rz), m_metal_light)
             add_box(f"DeskFoot_{seed}_{side}", (0.048, 0.036, 0.52), (cx + side, 0.018, rz), m_metal_dark, bevel=0.005)
             add_box(f"DeskCapF_{seed}_{side}", (0.052, 0.024, 0.06), (cx + side, 0.012, rz + 0.24), m_rubber_black)
             add_box(f"DeskCapB_{seed}_{side}", (0.052, 0.024, 0.06), (cx + side, 0.012, rz - 0.24), m_rubber_black)
-        # Cross modesty bar connecting left & right legs
         add_box(f"DeskCrossBar_{seed}", (1.08, 0.032, 0.032), (cx, 0.24, rz - 0.04), m_metal_dark)
 
-        # Real 《伟伟道来》 book stacks on every desk!
         stack_n = 2 + (seed % 3)
         side_off = -0.36 if (seed % 2 == 0) else 0.36
         for b in range(stack_n):
-            by_h = 0.778 + b * 0.035
-            rot_y = (b - 1) * 0.10
-            add_real_book(f"Book_{seed}_{b}", (cx + side_off, by_h, rz - 0.04), rot_y, real_book_mats[(seed + b) % len(real_book_mats)])
-
-        # Open white exercise notebook on alternate desks
+            add_real_book(f"Book_{seed}_{b}", (cx + side_off, 0.778 + b * 0.035, rz - 0.04), (b - 1) * 0.10, real_book_mats[(seed + b) % len(real_book_mats)])
         if seed % 3 == 0:
             add_box(f"NotebookL_{seed}", (0.16, 0.008, 0.22), (cx - side_off * 0.3, 0.768, rz + 0.05), m_pages, rot_three=(0, 0.06, 0))
             add_box(f"NotebookR_{seed}", (0.16, 0.008, 0.22), (cx - side_off * 0.3 + 0.165, 0.768, rz + 0.06), m_pages, rot_three=(0, 0.06, 0))
-
-        # Water / Genki Forest bottle
         if seed % 2 == 1:
             bx_off = -side_off
             add_cyl(f"Bottle_{seed}", 0.034, 0.18, (cx + bx_off, 0.85, rz + 0.14), bottle_mats[seed % 3], verts=12)
             add_cyl(f"BottleCap_{seed}", 0.018, 0.025, (cx + bx_off, 0.955, rz + 0.14), m_chalk_white, verts=10)
 
-        # Ergonomic student chair (100% structurally connected rails & stretchers!)
         add_box(f"ChairSeat_{seed}", (0.44, 0.035, 0.41), (cx, 0.44, rz + 0.52), m_chair_dark, bevel=0.01)
         add_box(f"ChairBack_{seed}", (0.44, 0.32, 0.035), (cx, 0.70, rz + 0.715), m_chair_dark, rot_three=(-0.05, 0, 0), bevel=0.01)
         for lx in (-0.19, 0.19):
@@ -470,7 +442,118 @@ for rz in row_zs:
         add_box(f"ChairCrossB_{seed}", (0.38, 0.024, 0.024), (cx, 0.16, rz + 0.70), m_metal_dark)
 
 # =========================================================
-# 9. JOIN STATIC SHELL & BAKE 2K CYCLES GI + AO LIGHTMAP ON UV2!
+# 5. ZONE 2: OPEN COVERED RED-BRICK CORRIDOR (立心楼风雨连廊, x=5.3..9.0)
+#    Now completely OPEN to the Grand Shenzhen Middle School Courtyard!
+# =========================================================
+add_box("CorridorFloor", (4.0, 0.16, 26.0), (7.3, -0.08, 0.5), m_paving)
+add_box("CorridorCeiling", (4.1, 0.24, 24.5), (7.3, 3.74, 0.5), m_walnut_slat)
+add_box("CorridorFascia", (0.24, 0.48, 24.6), (9.22, 3.82, 0.5), m_red_brick)
+# Colonnade red-brick pillars along corridor edge (wide open arches into courtyard!)
+for pz in (-10.8, -6.4, -2.0, 2.4, 6.8, 11.2):
+    add_box(f"CorridorPillar_{pz}", (0.62, 3.72, 0.62), (9.0, 1.86, pz), m_red_brick, bevel=0.015)
+    add_box(f"CorridorPillarBase_{pz}", (0.72, 0.22, 0.72), (9.0, 0.11, pz), m_stone_light)
+# Corridor bench
+add_campus_bench("Corridor1", 6.2, 0.8, rot_y=math.pi / 2)
+
+# =========================================================
+# 6. ZONE 3: GRAND SHENZHEN MIDDLE SCHOOL "LITTLE STANFORD" COURTYARD!
+#    Walkable plaza (x: 9.0..24.0, z: -14.0..+16.0) surrounded by:
+#    - 成德楼 (East 3-story Red-Brick Wing)
+#    - 图书馆 · 资源中心 (North Glass & Red-Brick Wing)
+#    - 斯善楼 & 泥岗食堂连廊 (South Skybridge Archway)
+#    - 凤凰木广场纪念碑台、笔架山河景观水池小桥、草坪花坛与凤凰花树!
+# =========================================================
+# Grand courtyard stone paving
+add_box("GrandCourtyardFloor", (20.0, 0.16, 36.0), (17.5, -0.08, 0.5), m_paving)
+
+# Central Raised Landmark Plaza (凤凰木广场开放阶梯, x: 13.5..18.5, z: -3.2..+3.2)
+add_box("PlazaStep1", (5.8, 0.22, 7.2), (16.2, 0.11, 0.0), m_stone_light, bevel=0.01)
+add_box("PlazaStep2", (4.8, 0.22, 6.2), (16.2, 0.33, 0.0), m_stone_light, bevel=0.01)
+add_box("PlazaTopDeck", (3.8, 0.22, 5.2), (16.2, 0.55, 0.0), m_stone_light, bevel=0.01)
+
+# Shenzhen Middle School Landmark Monument Stele on the raised plaza!
+add_box("MonumentBase", (2.4, 0.28, 0.72), (16.2, 0.80, -1.6), m_stone_light, bevel=0.012)
+add_box("MonumentBody", (2.1, 1.35, 0.42), (16.2, 1.60, -1.6), m_red_brick, bevel=0.015)
+add_plane_uv("MonumentSign", 1.92, 1.12, (16.2, 1.62, -1.38), m_sign_monument, facing="+Z")
+add_plane_uv("MonumentSignBack", 1.92, 1.12, (16.2, 1.62, -1.82), m_sign_monument, facing="-Z")
+
+# Bijiashan River Ecological Reflecting Pool & Stone Stepping Bridge (z: +5.2..+8.4)
+add_box("PoolCurbN", (12.0, 0.26, 0.28), (16.2, 0.13, 5.1), m_stone_light)
+add_box("PoolCurbS", (12.0, 0.26, 0.28), (16.2, 0.13, 8.5), m_stone_light)
+add_box("PoolCurbW", (0.28, 0.26, 3.6), (10.3, 0.13, 6.8), m_stone_light)
+add_box("PoolCurbE", (0.28, 0.26, 3.6), (22.1, 0.13, 6.8), m_stone_light)
+add_box("PoolWater", (11.6, 0.14, 3.2), (16.2, 0.08, 6.8), m_water)
+# Walkable stone bridge over reflecting pool (x: 14.6..17.8)
+add_box("PoolBridgeDeck", (3.2, 0.22, 4.0), (16.2, 0.22, 6.8), m_stone_light, bevel=0.01)
+for bx in (14.7, 17.7):
+    add_box(f"BridgeRail_{bx}", (0.12, 0.62, 3.8), (bx, 0.62, 6.8), m_metal_dark)
+
+# Sunken Green Lawn Planters (North courtyard, z: -10.0..-5.8)
+for lx, tag in [(12.6, "N1"), (19.6, "N2")]:
+    add_box(f"PlanterCurb_{tag}", (4.4, 0.34, 3.8), (lx, 0.17, -7.8), m_stone_light, bevel=0.01)
+    add_box(f"PlanterLawn_{tag}", (4.0, 0.36, 3.4), (lx, 0.18, -7.8), m_lawn)
+
+# Subtropical Shenzhen Phoenix Blossom & Banyan Trees!
+add_campus_tree("PhoenixN1", 12.6, -7.8, base_y=0.35, scale=1.15, blossom=True)
+add_campus_tree("BanyanN2", 19.6, -7.8, base_y=0.35, scale=1.25, blossom=False)
+add_campus_tree("PhoenixS1", 12.0, 11.4, base_y=0.0, scale=1.1, blossom=True)
+add_campus_tree("BanyanS2", 20.4, 11.4, base_y=0.0, scale=1.2, blossom=False)
+
+# Courtyard Benches & Streetlights (glow warmly at night!)
+add_campus_bench("CourtyardW", 12.4, 0.0, rot_y=math.pi / 2)
+add_campus_bench("CourtyardE", 20.0, 0.0, rot_y=-math.pi / 2)
+add_campus_bench("CourtyardN", 16.2, -4.6, rot_y=0.0)
+for idx, (lx, lz) in enumerate([(11.2, -4.5), (21.2, -4.5), (11.2, 4.2), (21.2, 4.2), (11.2, 10.5), (21.2, 10.5)]):
+    add_campus_lamp(f"CL_{idx}", lx, lz)
+
+# --- EAST WING: 成德楼 (3-Story Red-Brick "Little Stanford" Building, x = 25.0) ---
+add_box("EastWingMain", (6.5, 13.8, 30.0), (26.8, 6.9, 0.5), m_red_brick)
+# White stone cornice bands & ground-floor grey-space colonnade
+for fy in (4.2, 8.4, 12.6):
+    add_box(f"EastWingTrim_{fy}", (6.9, 0.34, 30.4), (26.7, fy, 0.5), m_stone_light)
+for pz in (-11.0, -6.5, -2.0, 2.5, 7.0, 11.5):
+    add_box(f"EastCol_{pz}", (0.72, 4.2, 0.72), (23.2, 2.1, pz), m_red_brick)
+    for fl in (1, 2):
+        add_box(f"EastWin_{fl}_{pz}", (0.25, 2.1, 2.8), (23.48, 2.1 + fl * 4.2, pz), m_classboard_mat)
+# Lingnan grey-tile pitched roof on East Wing
+add_sloped_plank("EastRoofL", 22.8, 13.8, 26.8, 16.4, 0.3, -15.0, 16.0, m_roof_tile)
+add_sloped_plank("EastRoofR", 26.8, 16.4, 30.8, 13.8, 0.3, -15.0, 16.0, m_roof_tile)
+
+# --- NORTH WING: 深圳中学图书馆 · 资源中心 (Glass & Red-Brick Facade, z = -15.8) ---
+add_box("NorthLibMain", (32.0, 13.2, 6.8), (11.0, 6.6, -16.8), m_red_brick)
+add_box("NorthLibGlass", (16.5, 8.8, 0.35), (15.5, 5.2, -13.35), m_classboard_mat)
+add_box("NorthLibCanopy", (12.0, 0.45, 3.2), (16.2, 4.2, -12.4), m_stone_light, bevel=0.02)
+for lx in (11.0, 21.4):
+    add_box(f"NorthLibCol_{lx}", (0.65, 4.1, 0.65), (lx, 2.05, -11.2), m_red_brick)
+add_plane_uv("LibrarySign", 6.8, 1.05, (16.2, 4.85, -11.9), m_sign_lib, facing="+Z")
+add_sloped_plank("NorthLibRoof", -5.5, 13.2, 27.5, 13.2, 0.4, -20.5, -13.0, m_roof_tile)
+
+# --- SOUTH WING: 斯善楼 & 泥岗食堂连廊拱门 (z = +16.2) ---
+add_box("SouthWingL", (11.5, 12.6, 5.8), (10.5, 6.3, 17.5), m_red_brick)
+add_box("SouthWingR", (11.5, 12.6, 5.8), (22.5, 6.3, 17.5), m_red_brick)
+# Elevated skybridge connecting South wings over the Canteen archway!
+add_box("SouthSkybridge", (10.5, 4.2, 4.6), (16.5, 6.8, 17.2), m_red_brick)
+add_box("SouthSkybridgeGlass", (8.4, 2.4, 4.8), (16.5, 6.8, 17.2), m_classboard_mat)
+add_plane_uv("CanteenSign", 4.6, 0.88, (16.5, 4.4, 14.8), m_sign_canteen, facing="-Z")
+
+# =========================================================
+# 7. ZONE 4: WEST COURTYARD & 勤志楼 (Outside Left Classroom Windows!)
+# =========================================================
+add_box("NigangCourtyardWest", (34.0, 0.2, 48.0), (-21.0, -3.3, 0.5), m_paving)
+add_box("NigangOppBuilding", (7.6, 14.6, 32.0), (-22.8, 3.8, 0.5), m_red_brick)
+add_sloped_plank("NigangOppRoofL", -27.2, 11.2, -22.8, 13.8, 0.3, -16.0, 17.0, m_roof_tile)
+add_sloped_plank("NigangOppRoofR", -22.8, 13.8, -18.4, 11.2, 0.3, -16.0, 17.0, m_roof_tile)
+for fl in range(3):
+    fy = -0.4 + fl * 4.2
+    add_box(f"OppCorridorSlab_{fl}", (0.95, 0.28, 31.6), (-18.6, fy - 1.1, 0.5), m_stone_light)
+    for wi in range(-4, 5):
+        add_box(f"OppWin_{fl}_{wi}", (0.25, 1.75, 2.4), (-18.9, fy + 0.1, wi * 3.4), m_classboard_mat)
+
+for idx, (tx, tz, bl) in enumerate([(-11.8, -5.2, True), (-13.2, 1.0, False), (-11.4, 6.8, True), (-14.0, -11.0, False)]):
+    add_campus_tree(f"West_{idx}", tx, tz, base_y=-3.2, scale=1.35, blossom=bl)
+
+# =========================================================
+# 8. JOIN STATIC CLASSROOM SHELL & BAKE 2K CYCLES GI + AO LIGHTMAP ON UV2!
 # =========================================================
 bpy.ops.object.select_all(action='DESELECT')
 for obj in shell_objects:
@@ -480,7 +563,6 @@ bpy.ops.object.join()
 shell = bpy.context.active_object
 shell.name = "ClassroomShell"
 
-# Ensure UV1 exists (uniform world-scale cube projection for tiled plaster/terrazzo in Three.js)
 while len(shell.data.uv_layers) > 0:
     shell.data.uv_layers.remove(shell.data.uv_layers[0])
 shell.data.uv_layers.new(name="UVMap")
@@ -490,7 +572,6 @@ bpy.ops.mesh.select_all(action='SELECT')
 bpy.ops.uv.cube_project(cube_size=2.0)
 bpy.ops.object.mode_set(mode='OBJECT')
 
-# Create UV2 for non-overlapping Cycles Lightmap baking!
 shell.data.uv_layers.new(name="LightmapUV")
 shell.data.uv_layers.active_index = 1
 bpy.ops.object.mode_set(mode='EDIT')
@@ -498,17 +579,15 @@ bpy.ops.mesh.select_all(action='SELECT')
 bpy.ops.uv.smart_project(angle_limit=math.radians(66), island_margin=0.015)
 bpy.ops.object.mode_set(mode='OBJECT')
 
-# Setup realistic Shenzhen sunlit classroom lighting for Cycles GI bake!
+# Setup realistic sunlit lighting for Cycles GI bake
 sun_data = bpy.data.lights.new("BakeSun", type='SUN')
 sun_data.energy = 3.8
 sun_data.angle = math.radians(3.5)
 sun_data.color = (1.0, 0.94, 0.84)
 sun_obj = bpy.data.objects.new("BakeSun", sun_data)
-# Sunlight streaming from left windows (-X) diagonally across desks toward right wall (+X)
 sun_obj.rotation_euler = Euler((math.radians(48), math.radians(38), math.radians(-52)), 'XYZ')
 scene.collection.objects.link(sun_obj)
 
-# Window sky portal area light along left windows
 win_data = bpy.data.lights.new("WindowSkyPortal", type='AREA')
 win_data.shape = 'RECTANGLE'
 win_data.size = 10.2
@@ -527,7 +606,6 @@ bg = world.node_tree.nodes.get("Background")
 bg.inputs["Color"].default_value = (0.72, 0.84, 0.96, 1.0)
 bg.inputs["Strength"].default_value = 0.65
 
-# Create 2048x2048 Lightmap image target & attach unconnected Image Texture node to every shell material
 lm_img = bpy.data.images.new("ClassroomLightmap", width=2048, height=2048, alpha=False)
 temp_nodes = []
 for slot in shell.material_slots:
@@ -540,7 +618,6 @@ for slot in shell.material_slots:
     nt.nodes.active = img_node
     temp_nodes.append((nt, img_node))
 
-# Configure Cycles CPU + OpenImageDenoise (fast 16-thread GI bake!)
 scene.render.engine = 'CYCLES'
 scene.cycles.device = 'CPU'
 scene.cycles.samples = 36
@@ -549,7 +626,7 @@ scene.cycles.max_bounces = 4
 scene.cycles.diffuse_bounces = 3
 scene.render.bake.use_pass_direct = True
 scene.render.bake.use_pass_indirect = True
-scene.render.bake.use_pass_color = False  # Pure lighting (GI + soft shadows + AO), multiplied onto crisp PBR albedo in Three.js!
+scene.render.bake.use_pass_color = False
 scene.render.bake.margin = 8
 
 bpy.ops.object.select_all(action='DESELECT')
@@ -560,24 +637,19 @@ shell.data.uv_layers[1].active = True
 shell.data.uv_layers[1].active_render = True
 bpy.context.view_layer.update()
 
-print("Starting 2K Cycles GI + AO Lightmap bake (16 threads, OIDN)... UV layers:", [u.name for u in shell.data.uv_layers])
+print("Baking 2K Cycles GI + AO Lightmap for Grand SZMS Nigang Campus...")
 bpy.ops.object.bake(type='DIFFUSE')
 
 lm_img.filepath_raw = LIGHTMAP_PATH
 lm_img.file_format = 'PNG'
 lm_img.save()
-print(f"Saved Cycles 2K Lightmap: {LIGHTMAP_PATH}")
 
-# Clean up temporary bake nodes & restore UV1 active before glTF export
 for nt, node in temp_nodes:
     nt.nodes.remove(node)
 shell.data.uv_layers.active_index = 0
 shell.data.uv_layers[0].active = True
 shell.data.uv_layers[0].active_render = True
 
-# =========================================================
-# 10. EXPORT GLB WITH BOTH UV1 (PBR) + UV2 (CYCLES LIGHTMAP)
-# =========================================================
 glb_path = os.path.join(OUT_DIR, "szms_classroom.glb")
 bpy.ops.export_scene.gltf(
     filepath=glb_path,
@@ -588,4 +660,4 @@ bpy.ops.export_scene.gltf(
     export_lights=False,
     export_cameras=False,
 )
-print(f"Exported ArchViz classroom GLB: {glb_path}")
+print(f"Exported GRAND Shenzhen Middle School Nigang Campus GLB: {glb_path}")
