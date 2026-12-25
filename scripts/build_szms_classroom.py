@@ -8,6 +8,7 @@ REPO_DIR = "/home/xingmangzxy/.gemini/antigravity/scratch/BobbyAI-digital-pet-re
 OUT_DIR = os.path.join(REPO_DIR, "assets/models")
 BOOKS_DIR = os.path.join(REPO_DIR, "assets/books")
 LIGHTMAP_PATH = os.path.join(OUT_DIR, "szms_lightmap.png")
+COURTYARD_LM_PATH = os.path.join(OUT_DIR, "szms_courtyard_lm.png")
 os.makedirs(OUT_DIR, exist_ok=True)
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -51,14 +52,17 @@ m_led_housing = make_mat("LedHousing", (0.86, 0.87, 0.89), roughness=0.36)
 m_led_glow = make_mat("LedDiffuser", (1.0, 0.98, 0.93), roughness=0.18, emission=(1.0, 0.96, 0.88), emission_strength=2.2)
 m_glass = make_mat("WindowGlass", (0.76, 0.87, 0.96), roughness=0.05, metallic=0.08, alpha=0.20)
 m_red_brick = make_mat("NigangRedBrick", (0.44, 0.14, 0.09), roughness=0.86)
-m_stone_light = make_mat("CampusStone", (0.76, 0.74, 0.70), roughness=0.78)
-m_paving = make_mat("CourtyardPaving", (0.68, 0.66, 0.62), roughness=0.76)
-m_lawn = make_mat("CampusLawn", (0.14, 0.36, 0.12), roughness=0.88)
-m_water = make_mat("CampusWater", (0.12, 0.38, 0.48), roughness=0.08, metallic=0.15, alpha=0.82)
-m_roof_tile = make_mat("LingnanRoofTile", (0.17, 0.19, 0.22), roughness=0.82)
-m_tree_trunk = make_mat("TreeTrunk", (0.24, 0.16, 0.10), roughness=0.90)
-m_tree_leaf = make_mat("TreeLeaf", (0.15, 0.36, 0.14), roughness=0.78)
-m_phoenix_leaf = make_mat("PhoenixBlossom", (0.72, 0.16, 0.08), roughness=0.72)  # 深圳凤凰花树!
+m_stone_light = make_mat("CampusStone", (0.58, 0.56, 0.52), roughness=0.78)
+m_paving = make_mat("CourtyardPaving", (0.48, 0.46, 0.43), roughness=0.72)
+m_lawn = make_mat("CampusLawn", (0.10, 0.28, 0.08), roughness=0.90)
+m_water = make_mat("CampusWater", (0.08, 0.28, 0.36), roughness=0.06, metallic=0.18, alpha=0.86)
+m_roof_tile = make_mat("LingnanRoofTile", (0.14, 0.16, 0.19), roughness=0.80)
+m_tree_trunk = make_mat("TreeTrunk", (0.18, 0.12, 0.07), roughness=0.92)
+m_tree_leaf = make_mat("TreeLeaf", (0.08, 0.24, 0.08), roughness=0.82)
+m_tree_leaf_hi = make_mat("TreeLeafHi", (0.14, 0.34, 0.11), roughness=0.78)
+m_phoenix_leaf = make_mat("PhoenixBlossom", (0.62, 0.11, 0.05), roughness=0.74)  # 深圳深红凤凰花!
+m_phoenix_hi = make_mat("PhoenixBlossomHi", (0.82, 0.22, 0.07), roughness=0.72)
+m_curtain_glass = make_mat("ArchCurtainGlass", (0.06, 0.11, 0.17), roughness=0.12, metallic=0.35)
 m_ac_white = make_mat("ProjectorWhite", (0.84, 0.86, 0.88), roughness=0.34)
 m_poster_mat = make_mat("CampusPosterMat", (0.86, 0.84, 0.80), roughness=0.60)
 m_sign_lib = make_mat("SignLibraryMat", (0.12, 0.16, 0.22), roughness=0.35)
@@ -101,8 +105,9 @@ bottle_mats = [
 # 2. GEOMETRY HELPERS (Three.js Y-up -> Blender Z-up)
 # =========================================================
 shell_objects = []
+courtyard_shell_objects = []
 
-def add_box(name, size, loc_three, mat, rot_three=(0, 0, 0), bevel=0.0, is_shell=False):
+def add_box(name, size, loc_three, mat, rot_three=(0, 0, 0), bevel=0.0, is_shell=False, is_courtyard_shell=False):
     sx, sy_h, sz = size
     tx, ty_h, tz = loc_three
     bx, by, bz = tx, -tz, ty_h
@@ -121,6 +126,8 @@ def add_box(name, size, loc_three, mat, rot_three=(0, 0, 0), bevel=0.0, is_shell
     obj.data.materials.append(mat)
     if is_shell:
         shell_objects.append(obj)
+    if is_courtyard_shell:
+        courtyard_shell_objects.append(obj)
     return obj
 
 def add_cyl(name, r, h, loc_three, mat, rot_three=(0, 0, 0), verts=16):
@@ -190,19 +197,50 @@ def add_real_book(name, loc_three, rot_y, cover_mat):
     cov.rotation_euler = Euler((0, 0, rot_y), 'XYZ')
 
 def add_campus_tree(tag, tx, tz, base_y=0.0, scale=1.0, blossom=False):
-    add_cyl(f"TreeTrunk_{tag}", 0.22 * scale, 2.8 * scale, (tx, base_y + 1.4 * scale, tz), m_tree_trunk, verts=10)
-    leaf_m = m_phoenix_leaf if blossom else m_tree_leaf
-    for j, (ox, oy, oz, rad) in enumerate([
-        (0, 3.2, 0, 1.55), (-0.85, 2.75, 0.55, 1.15), (0.85, 2.85, -0.5, 1.2), (0.1, 3.85, 0.2, 1.05)
-    ]):
+    """Build a lush, multi-branch organic subtropical tree (NO low-poly geometric balls!)."""
+    # Tapered organic main trunk + 3 spreading branches
+    add_cyl(f"TreeTrunk_{tag}", 0.20 * scale, 2.5 * scale, (tx, base_y + 1.25 * scale, tz), m_tree_trunk, verts=12)
+    for bi, (dx, dz, ang_x, ang_z) in enumerate([(-0.45, 0.35, 0.45, 0.42), (0.48, -0.30, -0.42, -0.44), (0.05, 0.48, 0.48, -0.15)]):
+        add_cyl(
+            f"TreeBranch_{tag}_{bi}",
+            0.095 * scale,
+            1.45 * scale,
+            (tx + dx * scale, base_y + 2.35 * scale, tz + dz * scale),
+            m_tree_trunk,
+            rot_three=(ang_x, 0, ang_z),
+            verts=8,
+        )
+    leaf_dark = m_phoenix_leaf if blossom else m_tree_leaf
+    leaf_hi = m_phoenix_hi if blossom else m_tree_leaf_hi
+    # 9 organic smooth-shaded foliage clusters with varied sizes & tones!
+    clusters = [
+        ( 0.00, 3.25,  0.00, 1.35, leaf_dark),
+        (-1.05, 2.85,  0.55, 1.05, leaf_hi),
+        ( 1.05, 2.90, -0.50, 1.10, leaf_dark),
+        (-0.55, 2.95, -0.95, 0.98, leaf_hi),
+        ( 0.65, 2.95,  0.90, 1.02, leaf_hi),
+        ( 0.00, 3.95,  0.15, 1.05, leaf_hi),
+        (-0.80, 3.55, -0.25, 0.90, leaf_dark),
+        ( 0.85, 3.55,  0.30, 0.88, leaf_hi),
+        ( 0.15, 2.65,  0.10, 1.08, leaf_dark),
+    ]
+    for j, (ox, oy, oz, rad, mat) in enumerate(clusters):
         bpy.ops.mesh.primitive_ico_sphere_add(
-            subdivisions=2,
+            subdivisions=3,
             radius=rad * scale,
             location=(tx + ox * scale, -(tz + oz * scale), base_y + oy * scale),
         )
         crown = bpy.context.active_object
         crown.name = f"TreeCrown_{tag}_{j}"
-        crown.data.materials.append(leaf_m)
+        # Subtle organic squash & gentle displacement so it feels like lush natural canopy
+        crown.scale = (1.12, 1.08, 0.72)
+        bpy.ops.object.transform_apply(scale=True)
+        for v in crown.data.vertices:
+            n = math.sin(v.co.x * 5.3 + j) * math.cos(v.co.y * 5.7 - j) * math.sin(v.co.z * 6.1)
+            v.co *= (1.0 + 0.12 * n)
+        for p in crown.data.polygons:
+            p.use_smooth = True
+        crown.data.materials.append(mat)
 
 def add_campus_bench(tag, tx, tz, rot_y=0.0, base_y=0.0):
     add_box(f"BenchSeat_{tag}", (1.55, 0.06, 0.44), (tx, base_y + 0.45, tz), m_bench_wood, rot_three=(0, rot_y, 0), bevel=0.008)
@@ -443,33 +481,24 @@ for rz in (-1.45, 0.75, 2.95):
 
 # =========================================================
 # 5. ZONE 2: OPEN COVERED RED-BRICK CORRIDOR (立心楼风雨连廊, x=5.3..9.0)
-#    Now completely OPEN to the Grand Shenzhen Middle School Courtyard!
 # =========================================================
-add_box("CorridorFloor", (4.0, 0.16, 26.0), (7.3, -0.08, 0.5), m_paving)
+add_box("CorridorFloor", (4.0, 0.16, 26.0), (7.3, -0.08, 0.5), m_paving, is_courtyard_shell=True)
 add_box("CorridorCeiling", (4.1, 0.24, 24.5), (7.3, 3.74, 0.5), m_walnut_slat)
 add_box("CorridorFascia", (0.24, 0.48, 24.6), (9.22, 3.82, 0.5), m_red_brick)
-# Colonnade red-brick pillars along corridor edge (wide open arches into courtyard!)
 for pz in (-10.8, -6.4, -2.0, 2.4, 6.8, 11.2):
     add_box(f"CorridorPillar_{pz}", (0.62, 3.72, 0.62), (9.0, 1.86, pz), m_red_brick, bevel=0.015)
     add_box(f"CorridorPillarBase_{pz}", (0.72, 0.22, 0.72), (9.0, 0.11, pz), m_stone_light)
-# Corridor bench
 add_campus_bench("Corridor1", 6.2, 0.8, rot_y=math.pi / 2)
 
 # =========================================================
 # 6. ZONE 3: GRAND SHENZHEN MIDDLE SCHOOL "LITTLE STANFORD" COURTYARD!
-#    Walkable plaza (x: 9.0..24.0, z: -14.0..+16.0) surrounded by:
-#    - 成德楼 (East 3-story Red-Brick Wing)
-#    - 图书馆 · 资源中心 (North Glass & Red-Brick Wing)
-#    - 斯善楼 & 泥岗食堂连廊 (South Skybridge Archway)
-#    - 凤凰木广场纪念碑台、笔架山河景观水池小桥、草坪花坛与凤凰花树!
 # =========================================================
-# Grand courtyard stone paving
-add_box("GrandCourtyardFloor", (20.0, 0.16, 36.0), (17.5, -0.08, 0.5), m_paving)
+add_box("GrandCourtyardFloor", (20.0, 0.16, 36.0), (17.5, -0.08, 0.5), m_paving, is_courtyard_shell=True)
 
-# Central Raised Landmark Plaza (凤凰木广场开放阶梯, x: 13.5..18.5, z: -3.2..+3.2)
-add_box("PlazaStep1", (5.8, 0.22, 7.2), (16.2, 0.11, 0.0), m_stone_light, bevel=0.01)
-add_box("PlazaStep2", (4.8, 0.22, 6.2), (16.2, 0.33, 0.0), m_stone_light, bevel=0.01)
-add_box("PlazaTopDeck", (3.8, 0.22, 5.2), (16.2, 0.55, 0.0), m_stone_light, bevel=0.01)
+# Central Raised Landmark Plaza (凤凰木广场开放阶梯) — baked into CourtyardShell for crisp step shadows!
+add_box("PlazaStep1", (5.8, 0.22, 7.2), (16.2, 0.11, 0.0), m_stone_light, bevel=0.01, is_courtyard_shell=True)
+add_box("PlazaStep2", (4.8, 0.22, 6.2), (16.2, 0.33, 0.0), m_stone_light, bevel=0.01, is_courtyard_shell=True)
+add_box("PlazaTopDeck", (3.8, 0.22, 5.2), (16.2, 0.55, 0.0), m_stone_light, bevel=0.01, is_courtyard_shell=True)
 
 # Shenzhen Middle School Landmark Monument Stele on the raised plaza!
 add_box("MonumentBase", (2.4, 0.28, 0.72), (16.2, 0.80, -1.6), m_stone_light, bevel=0.012)
@@ -508,20 +537,27 @@ for idx, (lx, lz) in enumerate([(11.2, -4.5), (21.2, -4.5), (11.2, 4.2), (21.2, 
 
 # --- EAST WING: 成德楼 (3-Story Red-Brick "Little Stanford" Building, x = 25.0) ---
 add_box("EastWingMain", (6.5, 13.8, 30.0), (26.8, 6.9, 0.5), m_red_brick)
-# White stone cornice bands & ground-floor grey-space colonnade
 for fy in (4.2, 8.4, 12.6):
     add_box(f"EastWingTrim_{fy}", (6.9, 0.34, 30.4), (26.7, fy, 0.5), m_stone_light)
 for pz in (-11.0, -6.5, -2.0, 2.5, 7.0, 11.5):
     add_box(f"EastCol_{pz}", (0.72, 4.2, 0.72), (23.2, 2.1, pz), m_red_brick)
     for fl in (1, 2):
-        add_box(f"EastWin_{fl}_{pz}", (0.25, 2.1, 2.8), (23.48, 2.1 + fl * 4.2, pz), m_classboard_mat)
-# Lingnan grey-tile pitched roof on East Wing
+        # Deep recessed dark architectural glass window with aluminum frame & mullions!
+        wy = 2.1 + fl * 4.2
+        add_box(f"EastWinFrame_{fl}_{pz}", (0.34, 2.24, 2.94), (23.48, wy, pz), m_metal_dark)
+        add_box(f"EastWin_{fl}_{pz}", (0.24, 2.08, 2.78), (23.52, wy, pz), m_curtain_glass)
+        add_box(f"EastWinMul_{fl}_{pz}", (0.36, 2.12, 0.07), (23.46, wy, pz), m_metal_dark)
 add_sloped_plank("EastRoofL", 22.8, 13.8, 26.8, 16.4, 0.3, -15.0, 16.0, m_roof_tile)
 add_sloped_plank("EastRoofR", 26.8, 16.4, 30.8, 13.8, 0.3, -15.0, 16.0, m_roof_tile)
 
-# --- NORTH WING: 深圳中学图书馆 · 资源中心 (Glass & Red-Brick Facade, z = -15.8) ---
+# --- NORTH WING: 深圳中学图书馆 · 资源中心 (Deep Architectural Glass Curtain Wall!) ---
 add_box("NorthLibMain", (32.0, 13.2, 6.8), (11.0, 6.6, -16.8), m_red_brick)
-add_box("NorthLibGlass", (16.5, 8.8, 0.35), (15.5, 5.2, -13.35), m_classboard_mat)
+add_box("NorthLibGlass", (16.5, 8.8, 0.35), (15.5, 5.2, -13.35), m_curtain_glass)
+# Crisp dark aluminum curtain-wall mullion grid across Library facade!
+for mx in range(-6, 7):
+    add_box(f"LibMulV_{mx}", (0.09, 8.9, 0.42), (15.5 + mx * 1.32, 5.2, -13.32), m_metal_dark)
+for my in (2.2, 4.6, 7.0, 9.4):
+    add_box(f"LibMulH_{my}", (16.6, 0.11, 0.42), (15.5, my, -13.32), m_metal_dark)
 add_box("NorthLibCanopy", (12.0, 0.45, 3.2), (16.2, 4.2, -12.4), m_stone_light, bevel=0.02)
 for lx in (11.0, 21.4):
     add_box(f"NorthLibCol_{lx}", (0.65, 4.1, 0.65), (lx, 2.05, -11.2), m_red_brick)
@@ -531,9 +567,8 @@ add_sloped_plank("NorthLibRoof", -5.5, 13.2, 27.5, 13.2, 0.4, -20.5, -13.0, m_ro
 # --- SOUTH WING: 斯善楼 & 泥岗食堂连廊拱门 (z = +16.2) ---
 add_box("SouthWingL", (11.5, 12.6, 5.8), (10.5, 6.3, 17.5), m_red_brick)
 add_box("SouthWingR", (11.5, 12.6, 5.8), (22.5, 6.3, 17.5), m_red_brick)
-# Elevated skybridge connecting South wings over the Canteen archway!
 add_box("SouthSkybridge", (10.5, 4.2, 4.6), (16.5, 6.8, 17.2), m_red_brick)
-add_box("SouthSkybridgeGlass", (8.4, 2.4, 4.8), (16.5, 6.8, 17.2), m_classboard_mat)
+add_box("SouthSkybridgeGlass", (8.4, 2.4, 4.8), (16.5, 6.8, 17.2), m_curtain_glass)
 add_plane_uv("CanteenSign", 4.6, 0.88, (16.5, 4.4, 14.8), m_sign_canteen, facing="-Z")
 
 # =========================================================
@@ -555,44 +590,79 @@ for idx, (tx, tz, bl) in enumerate([(-11.8, -5.2, True), (-13.2, 1.0, False), (-
 # =========================================================
 # 8. JOIN STATIC CLASSROOM SHELL & BAKE 2K CYCLES GI + AO LIGHTMAP ON UV2!
 # =========================================================
-bpy.ops.object.select_all(action='DESELECT')
-for obj in shell_objects:
-    obj.select_set(True)
-bpy.context.view_layer.objects.active = shell_objects[0]
-bpy.ops.object.join()
-shell = bpy.context.active_object
-shell.name = "ClassroomShell"
+def join_and_bake_shell(objs, name, out_path, res=2048):
+    bpy.ops.object.select_all(action='DESELECT')
+    for obj in objs:
+        obj.select_set(True)
+    bpy.context.view_layer.objects.active = objs[0]
+    bpy.ops.object.join()
+    sh = bpy.context.active_object
+    sh.name = name
 
-while len(shell.data.uv_layers) > 0:
-    shell.data.uv_layers.remove(shell.data.uv_layers[0])
-shell.data.uv_layers.new(name="UVMap")
-shell.data.uv_layers.active_index = 0
-bpy.ops.object.mode_set(mode='EDIT')
-bpy.ops.mesh.select_all(action='SELECT')
-bpy.ops.uv.cube_project(cube_size=2.0)
-bpy.ops.object.mode_set(mode='OBJECT')
+    while len(sh.data.uv_layers) > 0:
+        sh.data.uv_layers.remove(sh.data.uv_layers[0])
+    sh.data.uv_layers.new(name="UVMap")
+    sh.data.uv_layers.active_index = 0
+    bpy.ops.object.mode_set(mode='EDIT')
+    bpy.ops.mesh.select_all(action='SELECT')
+    bpy.ops.uv.cube_project(cube_size=2.0)
+    bpy.ops.object.mode_set(mode='OBJECT')
 
-shell.data.uv_layers.new(name="LightmapUV")
-shell.data.uv_layers.active_index = 1
-bpy.ops.object.mode_set(mode='EDIT')
-bpy.ops.mesh.select_all(action='SELECT')
-bpy.ops.uv.smart_project(angle_limit=math.radians(66), island_margin=0.015)
-bpy.ops.object.mode_set(mode='OBJECT')
+    sh.data.uv_layers.new(name="LightmapUV")
+    sh.data.uv_layers.active_index = 1
+    bpy.ops.object.mode_set(mode='EDIT')
+    bpy.ops.mesh.select_all(action='SELECT')
+    bpy.ops.uv.smart_project(angle_limit=math.radians(66), island_margin=0.015)
+    bpy.ops.object.mode_set(mode='OBJECT')
 
-# Setup realistic sunlit lighting for Cycles GI bake
+    lm_img = bpy.data.images.new(name + "_LM", width=res, height=res, alpha=False)
+    temp_nodes = []
+    for slot in sh.material_slots:
+        mat = slot.material
+        if not mat or not mat.use_nodes:
+            continue
+        nt = mat.node_tree
+        img_node = nt.nodes.new("ShaderNodeTexImage")
+        img_node.image = lm_img
+        nt.nodes.active = img_node
+        temp_nodes.append((nt, img_node))
+
+    bpy.ops.object.select_all(action='DESELECT')
+    sh.select_set(True)
+    bpy.context.view_layer.objects.active = sh
+    sh.data.uv_layers.active_index = 1
+    sh.data.uv_layers[1].active = True
+    sh.data.uv_layers[1].active_render = True
+    bpy.context.view_layer.update()
+
+    print(f"Baking {res}px Cycles GI + AO Lightmap for {name}...")
+    bpy.ops.object.bake(type='DIFFUSE')
+
+    lm_img.filepath_raw = out_path
+    lm_img.file_format = 'PNG'
+    lm_img.save()
+
+    for nt, node in temp_nodes:
+        nt.nodes.remove(node)
+    sh.data.uv_layers.active_index = 0
+    sh.data.uv_layers[0].active = True
+    sh.data.uv_layers[0].active_render = True
+    return sh
+
+# Setup warm golden-hour Shenzhen sunlight for Cycles GI bake
 sun_data = bpy.data.lights.new("BakeSun", type='SUN')
-sun_data.energy = 3.8
-sun_data.angle = math.radians(3.5)
-sun_data.color = (1.0, 0.94, 0.84)
+sun_data.energy = 3.4
+sun_data.angle = math.radians(4.0)
+sun_data.color = (1.0, 0.91, 0.78)
 sun_obj = bpy.data.objects.new("BakeSun", sun_data)
-sun_obj.rotation_euler = Euler((math.radians(48), math.radians(38), math.radians(-52)), 'XYZ')
+sun_obj.rotation_euler = Euler((math.radians(44), math.radians(36), math.radians(-48)), 'XYZ')
 scene.collection.objects.link(sun_obj)
 
 win_data = bpy.data.lights.new("WindowSkyPortal", type='AREA')
 win_data.shape = 'RECTANGLE'
 win_data.size = 10.2
 win_data.size_y = 2.2
-win_data.energy = 320
+win_data.energy = 280
 win_data.color = (0.86, 0.93, 1.0)
 win_obj = bpy.data.objects.new("WindowSkyPortal", win_data)
 win_obj.location = (-5.05, -0.3, 2.1)
@@ -603,24 +673,12 @@ world = bpy.data.worlds.new("BakeWorld")
 scene.world = world
 world.use_nodes = True
 bg = world.node_tree.nodes.get("Background")
-bg.inputs["Color"].default_value = (0.72, 0.84, 0.96, 1.0)
-bg.inputs["Strength"].default_value = 0.65
-
-lm_img = bpy.data.images.new("ClassroomLightmap", width=2048, height=2048, alpha=False)
-temp_nodes = []
-for slot in shell.material_slots:
-    mat = slot.material
-    if not mat or not mat.use_nodes:
-        continue
-    nt = mat.node_tree
-    img_node = nt.nodes.new("ShaderNodeTexImage")
-    img_node.image = lm_img
-    nt.nodes.active = img_node
-    temp_nodes.append((nt, img_node))
+bg.inputs["Color"].default_value = (0.62, 0.78, 0.95, 1.0)
+bg.inputs["Strength"].default_value = 0.55
 
 scene.render.engine = 'CYCLES'
 scene.cycles.device = 'CPU'
-scene.cycles.samples = 36
+scene.cycles.samples = 32
 scene.cycles.use_denoising = True
 scene.cycles.max_bounces = 4
 scene.cycles.diffuse_bounces = 3
@@ -629,26 +687,8 @@ scene.render.bake.use_pass_indirect = True
 scene.render.bake.use_pass_color = False
 scene.render.bake.margin = 8
 
-bpy.ops.object.select_all(action='DESELECT')
-shell.select_set(True)
-bpy.context.view_layer.objects.active = shell
-shell.data.uv_layers.active_index = 1
-shell.data.uv_layers[1].active = True
-shell.data.uv_layers[1].active_render = True
-bpy.context.view_layer.update()
-
-print("Baking 2K Cycles GI + AO Lightmap for Grand SZMS Nigang Campus...")
-bpy.ops.object.bake(type='DIFFUSE')
-
-lm_img.filepath_raw = LIGHTMAP_PATH
-lm_img.file_format = 'PNG'
-lm_img.save()
-
-for nt, node in temp_nodes:
-    nt.nodes.remove(node)
-shell.data.uv_layers.active_index = 0
-shell.data.uv_layers[0].active = True
-shell.data.uv_layers[0].active_render = True
+join_and_bake_shell(shell_objects, "ClassroomShell", LIGHTMAP_PATH, res=2048)
+join_and_bake_shell(courtyard_shell_objects, "CourtyardShell", COURTYARD_LM_PATH, res=1024)
 
 glb_path = os.path.join(OUT_DIR, "szms_classroom.glb")
 bpy.ops.export_scene.gltf(
@@ -660,4 +700,4 @@ bpy.ops.export_scene.gltf(
     export_lights=False,
     export_cameras=False,
 )
-print(f"Exported GRAND Shenzhen Middle School Nigang Campus GLB: {glb_path}")
+print(f"Exported GOLDEN-HOUR ArchViz Shenzhen Middle School Nigang Campus GLB: {glb_path}")

@@ -115,20 +115,112 @@
     c.width = 512;
     c.height = 512;
     const ctx = c.getContext("2d");
-    ctx.fillStyle = "#c4bfb6";
+    ctx.fillStyle = "#5c5953"; // crisp dark stone grout
     ctx.fillRect(0, 0, 512, 512);
     const step = 128;
     for (let y = 0; y < 512; y += step) {
       for (let x = 0; x < 512; x += step) {
-        const s = (((x + y) / step) % 2) * 8 - 4;
-        ctx.fillStyle = `rgb(${194 + s}, ${189 + s}, ${181 + s})`;
-        ctx.fillRect(x + 2, y + 2, step - 4, step - 4);
+        const s = (((x * 3 + y * 5) / step) % 5) * 4 - 8;
+        ctx.fillStyle = `rgb(${132 + s}, ${128 + s}, ${121 + s})`;
+        ctx.fillRect(x + 3, y + 3, step - 6, step - 6);
       }
+    }
+    // Fine granite grain
+    for (let i = 0; i < 1600; i++) {
+      ctx.fillStyle = i % 2 === 0 ? "rgba(0,0,0,0.05)" : "rgba(255,255,255,0.05)";
+      ctx.fillRect((i * 113 + 7) % 512, (i * 67 + 19) % 512, 2, 2);
     }
     const tex = new THREE.CanvasTexture(c);
     tex.wrapS = THREE.RepeatWrapping;
     tex.wrapT = THREE.RepeatWrapping;
-    tex.repeat.set(12, 18);
+    tex.repeat.set(14, 20);
+    tex.encoding = THREE.sRGBEncoding;
+    return tex;
+  }
+
+  function createArchGlassTexture() {
+    const c = document.createElement("canvas");
+    c.width = 512;
+    c.height = 512;
+    const ctx = c.getContext("2d");
+    // Deep architectural glass gradient reflecting blue sky + warm horizon
+    const grad = ctx.createLinearGradient(0, 0, 0, 512);
+    grad.addColorStop(0, "#132338");
+    grad.addColorStop(0.55, "#1f3854");
+    grad.addColorStop(1, "#2f4e6d");
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, 512, 512);
+
+    // Subtle diagonal glass reflection sheen
+    ctx.fillStyle = "rgba(219, 234, 254, 0.08)";
+    ctx.beginPath();
+    ctx.moveTo(0, 120);
+    ctx.lineTo(260, 0);
+    ctx.lineTo(390, 0);
+    ctx.lineTo(0, 260);
+    ctx.closePath();
+    ctx.fill();
+
+    // Subtle interior warm classroom hints behind panes
+    ctx.fillStyle = "rgba(254, 240, 199, 0.09)";
+    ctx.fillRect(24, 260, 200, 180);
+    ctx.fillRect(280, 120, 200, 160);
+
+    // Dark aluminum mullions
+    ctx.strokeStyle = "#18202c";
+    ctx.lineWidth = 10;
+    ctx.strokeRect(5, 5, 502, 502);
+    ctx.beginPath();
+    ctx.moveTo(256, 0); ctx.lineTo(256, 512);
+    ctx.moveTo(0, 256); ctx.lineTo(512, 256);
+    ctx.stroke();
+
+    const tex = new THREE.CanvasTexture(c);
+    tex.encoding = THREE.sRGBEncoding;
+    return tex;
+  }
+
+  function createSkyDomeTexture(isNight) {
+    const c = document.createElement("canvas");
+    c.width = 1024;
+    c.height = 512;
+    const ctx = c.getContext("2d");
+    const grad = ctx.createLinearGradient(0, 0, 0, 512);
+    if (isNight) {
+      grad.addColorStop(0, "#070d1c");
+      grad.addColorStop(0.55, "#12213d");
+      grad.addColorStop(1, "#1e2e4f");
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 1024, 512);
+      // Soft stars
+      for (let i = 0; i < 240; i++) {
+        ctx.fillStyle = `rgba(255,255,255,${0.25 + (i % 5) * 0.14})`;
+        ctx.fillRect((i * 197 + 13) % 1024, (i * 73 + 11) % 280, i % 4 === 0 ? 2 : 1, i % 4 === 0 ? 2 : 1);
+      }
+    } else {
+      grad.addColorStop(0, "#3b82c4");
+      grad.addColorStop(0.38, "#7ab8e8");
+      grad.addColorStop(0.68, "#cbe4f7");
+      grad.addColorStop(0.88, "#f7e6cf");
+      grad.addColorStop(1, "#e8d5bc");
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 1024, 512);
+      // Soft sunlit cumulus clouds
+      for (let i = 0; i < 22; i++) {
+        const cx = (i * 149 + 60) % 1024;
+        const cy = 110 + (i * 37) % 140;
+        const rx = 55 + (i % 4) * 28;
+        const ry = 18 + (i % 3) * 10;
+        const cg = ctx.createRadialGradient(cx, cy, 4, cx, cy, rx);
+        cg.addColorStop(0, "rgba(255, 253, 248, 0.55)");
+        cg.addColorStop(1, "rgba(255, 253, 248, 0)");
+        ctx.fillStyle = cg;
+        ctx.beginPath();
+        ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+    const tex = new THREE.CanvasTexture(c);
     tex.encoding = THREE.sRGBEncoding;
     return tex;
   }
@@ -536,12 +628,25 @@
     const monumentTex = createCampusSignTexture("深圳中学 · 泥岗校区", "凤凰木广场 · 深圳小斯坦福", "#8b1e1a", "#fde047");
     const libraryTex = createCampusSignTexture("深圳中学图书馆 · 资源中心", "SHENZHEN MIDDLE SCHOOL LIBRARY", "#162032", "#f8fafc");
     const canteenTex = createCampusSignTexture("泥岗食堂 · 斯善楼连廊 →", "下课铃响，全速冲锋干饭！", "#1b3b30", "#fde68a");
+    const archGlassTex = createArchGlassTexture();
+    const daySkyTex = createSkyDomeTexture(false);
+    const nightSkyTex = createSkyDomeTexture(true);
 
-    // Load 2K Blender Cycles Raytraced GI + AO Lightmap (UV2)!
+    // Panoramic Sky Dome (warm Shenzhen sunlight + clouds by day, starry indigo by night!)
+    const skyDomeMat = new THREE.MeshBasicMaterial({ map: daySkyTex, side: THREE.BackSide, fog: false });
+    const skyDome = new THREE.Mesh(new THREE.SphereGeometry(95, 32, 20), skyDomeMat);
+    skyDome.position.set(10, 0, 0);
+    root.add(skyDome);
+
+    // Load 2K Indoor + 1K Outdoor Cycles Raytraced GI + AO Lightmaps (UV2)!
     const texLoader = new THREE.TextureLoader();
     const lightmapTex = texLoader.load("assets/models/szms_lightmap.webp");
     lightmapTex.flipY = false;
     lightmapTex.encoding = THREE.sRGBEncoding;
+
+    const courtyardLmTex = texLoader.load("assets/models/szms_courtyard_lm.webp");
+    courtyardLmTex.flipY = false;
+    courtyardLmTex.encoding = THREE.sRGBEncoding;
 
     const shellMats = [];
     const campusLampMats = [];
@@ -595,13 +700,23 @@
               obj.material = new THREE.MeshStandardMaterial({ map: libraryTex, roughness: 0.35, emissive: new THREE.Color(0x1e293b), emissiveIntensity: 0.18 });
             } else if (n === "CanteenSign") {
               obj.material = new THREE.MeshStandardMaterial({ map: canteenTex, roughness: 0.42 });
-            } else if (n === "GrandCourtyardFloor" || n === "CorridorFloor") {
+            } else if (matName === "CourtyardPaving" || n === "GrandCourtyardFloor" || n === "CorridorFloor") {
               obj.material = new THREE.MeshStandardMaterial({
                 map: pavingTex,
                 bumpMap: pavingTex,
-                bumpScale: 0.012,
-                roughness: 0.72,
-                metalness: 0.04
+                bumpScale: 0.014,
+                lightMap: hasUv2 ? courtyardLmTex : null,
+                lightMapIntensity: 1.15,
+                roughness: 0.68,
+                metalness: 0.05
+              });
+            } else if (matName === "CampusStone" && hasUv2) {
+              obj.material = new THREE.MeshStandardMaterial({
+                map: pavingTex,
+                color: 0xc8c2b8,
+                lightMap: courtyardLmTex,
+                lightMapIntensity: 1.15,
+                roughness: 0.65
               });
             } else if (matName === "TerrazzoFloor") {
               const m = new THREE.MeshStandardMaterial({
@@ -669,13 +784,14 @@
               });
               obj.material = m;
               campusLampMats.push(m);
-            } else if (n.startsWith("OppWin") || n.startsWith("EastWin") || n === "NorthLibGlass" || n === "SouthSkybridgeGlass") {
+            } else if (matName === "ArchCurtainGlass" || n.startsWith("OppWin") || n.startsWith("EastWin") || n === "NorthLibGlass" || n === "SouthSkybridgeGlass") {
               const m = new THREE.MeshStandardMaterial({
-                color: 0x4b5f78,
-                emissive: 0xfef3c7,
-                emissiveIntensity: 0.14,
-                roughness: 0.22,
-                metalness: 0.25
+                map: archGlassTex,
+                color: 0xffffff,
+                emissive: 0xffe4b5,
+                emissiveIntensity: 0.06,
+                roughness: 0.14,
+                metalness: 0.35
               });
               obj.material = m;
               oppWinMats.push(m);
@@ -799,8 +915,10 @@
 
     function setNightMode(isNight) {
       if (isNight) {
-        scene.background = new THREE.Color(0x0f172a);
-        scene.fog = new THREE.Fog(0x0f172a, 24, 72);
+        skyDomeMat.map = nightSkyTex;
+        skyDomeMat.needsUpdate = true;
+        scene.background = new THREE.Color(0x0b1324);
+        scene.fog = new THREE.Fog(0x0f192e, 28, 86);
         hemiLight.color.setHex(0x88a4d8);
         hemiLight.groundColor.setHex(0x362e28);
         hemiLight.intensity = 0.36;
@@ -810,24 +928,26 @@
         roomLight2.intensity = 0.88;
         corridorLight.intensity = 0.85;
         courtyardLight.intensity = 1.25;
-        oppWinMats.forEach((m) => { m.emissiveIntensity = 0.78; });
+        oppWinMats.forEach((m) => { m.emissiveIntensity = 0.55; });
         ledLampMats.forEach((m) => { m.emissiveIntensity = 1.45; });
         campusLampMats.forEach((m) => { m.emissiveIntensity = 2.0; });
       } else {
-        scene.background = new THREE.Color(0x9fd0f5);
-        scene.fog = new THREE.Fog(0xd4eafc, 34, 95);
-        hemiLight.color.setHex(0xf6f9fc);
-        hemiLight.groundColor.setHex(0x8f7e6c);
-        hemiLight.intensity = 0.65;
-        sunLight.color.setHex(0xfff1d6);
-        sunLight.intensity = 1.25;
-        roomLight1.intensity = 0.22;
-        roomLight2.intensity = 0.20;
-        corridorLight.intensity = 0.24;
-        courtyardLight.intensity = 0.15;
-        oppWinMats.forEach((m) => { m.emissiveIntensity = 0.08; });
+        skyDomeMat.map = daySkyTex;
+        skyDomeMat.needsUpdate = true;
+        scene.background = new THREE.Color(0x8bc2ec);
+        scene.fog = new THREE.Fog(0xd8e8f5, 38, 105);
+        hemiLight.color.setHex(0xedf4fc);
+        hemiLight.groundColor.setHex(0x7a6b5c);
+        hemiLight.intensity = 0.52;
+        sunLight.color.setHex(0xffe9c7);
+        sunLight.intensity = 1.05;
+        roomLight1.intensity = 0.20;
+        roomLight2.intensity = 0.18;
+        corridorLight.intensity = 0.20;
+        courtyardLight.intensity = 0.10;
+        oppWinMats.forEach((m) => { m.emissiveIntensity = 0.05; });
         ledLampMats.forEach((m) => { m.emissiveIntensity = 0.55; });
-        campusLampMats.forEach((m) => { m.emissiveIntensity = 0.25; });
+        campusLampMats.forEach((m) => { m.emissiveIntensity = 0.20; });
       }
     }
 
