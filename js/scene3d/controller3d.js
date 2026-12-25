@@ -1,0 +1,751 @@
+(function () {
+  window.Bobby = window.Bobby || {};
+
+  Bobby.scene3d = (function () {
+    let active = false;
+    let initialized = false;
+    let renderer = null;
+    let scene = null;
+    let camera = null;
+    let classroom = null;
+    let naiwa = null;
+    let rafId = null;
+    let lastTime = 0;
+
+    // DOM refs
+    let hostEl = null;
+    let hudEl = null;
+    let bubbleEl = null;
+    let bubbleTextEl = null;
+    let promptEl = null;
+    let modeToggleBtn = null;
+    let locationBadgeEl = null;
+    let bubbleHideTimer = null;
+
+    // Movement & physics state
+    const player = {
+      x: 0.2,
+      z: -2.85,
+      y: 0,
+      vy: 0,
+      yaw: 0, // 0 faces +Z (towards classroom desks)
+      radius: 0.38,
+      walkSpeed: 3.1,
+      sprintSpeed: 5.0,
+      target: null // { x, z } for click-to-walk
+    };
+
+    const keys = {
+      w: false, a: false, s: false, d: false,
+      shift: false
+    };
+
+    // Mobile joystick vector (-1..1)
+    const joy = { x: 0, y: 0, active: false };
+
+    // Camera orbit & presets
+    let camMode = "follow"; // "follow" | "overview" | "podium"
+    const orbit = {
+      yaw: 0.16,
+      pitch: 0.34,
+      dist: 4.9,
+      dragging: false,
+      lastX: 0,
+      lastY: 0,
+      moved: false
+    };
+    const camPosCurrent = new THREE.Vector3(0.5, 3.2, 2.2);
+    const camLookCurrent = new THREE.Vector3(0.2, 1.1, -2.8);
+
+    // Click-to-walk ring marker
+    let targetRing = null;
+    let nearestInteractable = null;
+
+    // Shared raycaster & vectors
+    const raycaster = new THREE.Raycaster();
+    const pointerNdc = new THREE.Vector2();
+    const headProjVec = new THREE.Vector3();
+    let laughAudio = null;
+
+    function playNaiwaLaughAudio() {
+      const enabled = window.BobbyStorage ? window.BobbyStorage.getSoundEnabled() : true;
+      if (!enabled) return;
+      try {
+        if (!laughAudio) {
+          laughAudio = new Audio("assets/audio/baby-laugh.mp3");
+          laughAudio.volume = 0.72;
+        }
+        laughAudio.currentTime = 0;
+        laughAudio.play().catch(() => {});
+      } catch (_) {}
+    }
+
+    function show3DBubble(text, durationMs = 5200) {
+      if (!bubbleEl || !bubbleTextEl || !text) return;
+      bubbleTextEl.textContent = text;
+      bubbleEl.classList.add("visible");
+      if (bubbleHideTimer) clearTimeout(bubbleHideTimer);
+      bubbleHideTimer = setTimeout(() => {
+        bubbleEl.classList.remove("visible");
+      }, durationMs);
+    }
+
+    function isInputFocused() {
+      const el = document.activeElement;
+      if (!el) return false;
+      const tag = el.tagName;
+      return tag === "INPUT" || tag === "TEXTAREA" || el.isContentEditable;
+    }
+
+    function isAnyModalOpen() {
+      const chatView = document.getElementById("chat-view");
+      if (chatView && chatView.classList.contains("view--active")) return true;
+      const modals = document.querySelectorAll(".modal-backdrop:not(.hidden), .w2048-backdrop:not(.hidden), dialog[open]");
+      return modals.length > 0;
+    }
+
+    function resolveCollisions(nx, nz) {
+      if (!classroom) return { x: nx, z: nz };
+      const r = player.radius;
+      let rx = nx;
+      let rz = nz;
+
+      for (let pass = 0; pass < 2; pass++) {
+        for (const box of classroom.colliders) {
+          const minX = box.minX - r;
+          const maxX = box.maxX + r;
+          const minZ = box.minZ - r;
+          const maxZ = box.maxZ + r;
+
+          if (rx > minX && rx < maxX && rz > minZ && rz < maxZ) {
+            const dLeft = rx - minX;
+            const dRight = maxX - rx;
+            const dTop = rz - minZ;
+            const dBottom = maxZ - rz;
+            const m = Math.min(dLeft, dRight, dTop, dBottom);
+            if (m === dLeft) rx = minX;
+            else if (m === dRight) rx = maxX;
+            else if (m === dTop) rz = minZ;
+            else rz = maxZ;
+          }
+        }
+      }
+      return { x: rx, z: rz };
+    }
+
+    function triggerJump() {
+      if (player.y <= 0.001) {
+        player.vy = 5.4;
+        if (window.BobbySound && window.BobbySound.pop) {
+          window.BobbySound.pop();
+        }
+      }
+    }
+
+    function triggerLaugh() {
+      if (!naiwa) return;
+      naiwa.triggerEmote("laugh", 2.4);
+      playNaiwaLaughAudio();
+      const lines = [
+        "哈哈哈哈！奶娃 Bobby 拍肚子大笑！这题你们全军覆没了吧！",
+        "桀桀桀——这波数学题谁来谁破防，我先笑为敬！",
+        "哈哈哈！深中泥岗第一奶娃讲师上线，今天不拖堂算我输！"
+      ];
+      show3DBubble(lines[Math.floor(Math.random() * lines.length)], 3800);
+    }
+
+    function triggerInteraction() {
+      if (!nearestInteractable) {
+        naiwa.triggerEmote("wave", 1.5);
+        show3DBubble("附近没啥可互动的，走去黑板、讲台、后门或红砖连廊按 E 试试！", 3200);
+        return;
+      }
+
+      const id = nearestInteractable.id;
+      if (id === "blackboard") {
+        const title = classroom.boardCtrl.nextSlide();
+        naiwa.triggerEmote("wave", 1.6);
+        if (window.BobbySound && window.BobbySound.toggle) window.BobbySound.toggle();
+        show3DBubble(`黑板已切换：「${title}」——都记笔记啊！`, 4200);
+      } else if (id === "podium") {
+        naiwa.triggerEmote("react", 1.6);
+        show3DBubble("站回泥岗讲台！点顶部「课堂整活」看看今天整啥活？", 4000);
+        const prankBtn = document.getElementById("prank-toggle-btn");
+        if (prankBtn) prankBtn.click();
+      } else if (id === "classboard") {
+        naiwa.triggerEmote("wave", 1.5);
+        show3DBubble("高二(1)班电子班牌：今天数学竞赛连堂，谁也别想早溜！", 4000);
+        if (Bobby.classboard && typeof Bobby.classboard.open === "function") {
+          Bobby.classboard.open();
+        }
+      } else if (id === "backdoor") {
+        naiwa.triggerEmote("laugh", 1.8);
+        show3DBubble("哟呵，还想从后门溜去泥岗食堂？先把「逃拖堂」通关再说！", 4200);
+        if (Bobby.escape && typeof Bobby.escape.start === "function") {
+          set3DMode(false);
+          Bobby.escape.start();
+        }
+      } else if (id === "corridor") {
+        naiwa.triggerEmote("wave", 1.8);
+        show3DBubble("深中泥岗红砖连廊风挺凉快啊！……等等，你作业写完了吗就出来吹风？", 4600);
+      } else if (id === "frontdesk") {
+        naiwa.triggerEmote("react", 1.6);
+        show3DBubble("前排这位同学，桌上堆这么多《伟伟道来》，来一把 2048 醒醒脑！", 4200);
+        const btn2048 = document.getElementById("open-w2048-btn");
+        if (btn2048) btn2048.click();
+      }
+    }
+
+    function updateLocationBadge() {
+      if (!locationBadgeEl) return;
+      if (player.x > 5.3) {
+        locationBadgeEl.textContent = "📍 深中泥岗 · 红砖连廊";
+      } else if (player.z < -3.1) {
+        locationBadgeEl.textContent = "📍 讲台黑板区";
+      } else if (player.z > 3.6) {
+        locationBadgeEl.textContent = "📍 教室后门";
+      } else {
+        locationBadgeEl.textContent = "📍 高二(1)班 · 课桌过道";
+      }
+    }
+
+    function syncNightTheme() {
+      if (!classroom) return;
+      const sceneEl = document.getElementById("classroom-scene");
+      const sid = sceneEl ? sceneEl.dataset.sceneId : "";
+      const isNight = sid === "nigang-night" || (sceneEl && sceneEl.dataset.sceneTheme === "night");
+      classroom.setNightMode(isNight);
+    }
+
+    function handleResize() {
+      if (!renderer || !camera || !hostEl) return;
+      const w = hostEl.clientWidth || window.innerWidth;
+      const h = hostEl.clientHeight || window.innerHeight;
+      camera.aspect = w / Math.max(1, h);
+      camera.updateProjectionMatrix();
+      renderer.setSize(w, h, false);
+    }
+
+    function buildHudAndControls() {
+      const homeView = document.getElementById("home-view");
+      const sceneEl = document.getElementById("classroom-scene");
+      if (!homeView || !sceneEl) return;
+
+      // 1. 3D Canvas Host inside #classroom-scene
+      hostEl = document.createElement("div");
+      hostEl.id = "scene3d-host";
+      hostEl.className = "scene3d-host";
+      sceneEl.appendChild(hostEl);
+
+      // 2. Floating 3D Speech Bubble anchored over 奶娃 Bobby
+      bubbleEl = document.createElement("div");
+      bubbleEl.id = "scene3d-bubble";
+      bubbleEl.className = "scene3d-bubble";
+      bubbleEl.innerHTML = `<div class="scene3d-bubble-text"></div><div class="scene3d-bubble-tail"></div>`;
+      bubbleTextEl = bubbleEl.querySelector(".scene3d-bubble-text");
+      hostEl.appendChild(bubbleEl);
+
+      // 3. Proximity Interaction Prompt
+      promptEl = document.createElement("button");
+      promptEl.id = "scene3d-prompt";
+      promptEl.type = "button";
+      promptEl.className = "scene3d-prompt hidden";
+      promptEl.addEventListener("click", triggerInteraction);
+      hostEl.appendChild(promptEl);
+
+      // 4. Bottom Sunlit Porcelain-White 3D Control Dock
+      hudEl = document.createElement("div");
+      hudEl.id = "scene3d-hud";
+      hudEl.className = "scene3d-hud";
+      hudEl.innerHTML = `
+        <div class="scene3d-hud-row">
+          <span id="scene3d-loc-badge" class="scene3d-loc-badge">📍 讲台黑板区</span>
+          <div class="scene3d-cam-group" role="group" aria-label="3D 相机视角">
+            <button type="button" class="scene3d-pill active" data-cam="follow">跟随奶娃</button>
+            <button type="button" class="scene3d-pill" data-cam="overview">泥岗全景</button>
+            <button type="button" class="scene3d-pill" data-cam="podium">讲台特写</button>
+          </div>
+          <div class="scene3d-action-group">
+            <button type="button" class="scene3d-act-btn" id="s3d-laugh-btn" title="奶娃爆笑 (F)">😂 奶娃笑</button>
+            <button type="button" class="scene3d-act-btn" id="s3d-jump-btn" title="跳跃 (Space)">⬆️ 跳</button>
+            <button type="button" class="scene3d-act-btn" id="s3d-interact-btn" title="互动 (E)">✋ 互动</button>
+          </div>
+        </div>
+        <div class="scene3d-hud-hint">
+          <span><kbd>WASD</kbd> / 方向键移动 · <kbd>Shift</kbd> 加速 · <kbd>Space</kbd> 跳跃 · <kbd>E</kbd> 互动 · 拖拽转视角 · 点击地面行走</span>
+        </div>
+      `;
+      homeView.appendChild(hudEl);
+      locationBadgeEl = hudEl.querySelector("#scene3d-loc-badge");
+
+      hudEl.querySelectorAll("[data-cam]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          camMode = btn.dataset.cam;
+          hudEl.querySelectorAll("[data-cam]").forEach((b) => b.classList.toggle("active", b === btn));
+        });
+      });
+      hudEl.querySelector("#s3d-laugh-btn").addEventListener("click", triggerLaugh);
+      hudEl.querySelector("#s3d-jump-btn").addEventListener("click", triggerJump);
+      hudEl.querySelector("#s3d-interact-btn").addEventListener("click", triggerInteraction);
+
+      // 5. Mobile Virtual Joystick
+      const joyWrap = document.createElement("div");
+      joyWrap.id = "scene3d-joystick";
+      joyWrap.className = "scene3d-joystick";
+      joyWrap.innerHTML = `<div class="scene3d-joy-base"><div class="scene3d-joy-knob"></div></div>`;
+      homeView.appendChild(joyWrap);
+
+      const joyBase = joyWrap.querySelector(".scene3d-joy-base");
+      const joyKnob = joyWrap.querySelector(".scene3d-joy-knob");
+      let joyTouchId = null;
+
+      function updateJoyFromPoint(clientX, clientY) {
+        const rect = joyBase.getBoundingClientRect();
+        const cx = rect.left + rect.width / 2;
+        const cy = rect.top + rect.height / 2;
+        const maxR = rect.width * 0.36;
+        let dx = clientX - cx;
+        let dy = clientY - cy;
+        const dist = Math.hypot(dx, dy);
+        if (dist > maxR) {
+          dx = (dx / dist) * maxR;
+          dy = (dy / dist) * maxR;
+        }
+        joyKnob.style.transform = `translate(${dx}px, ${dy}px)`;
+        joy.x = dx / maxR;
+        joy.y = dy / maxR;
+        joy.active = true;
+        player.target = null;
+      }
+
+      joyBase.addEventListener("pointerdown", (e) => {
+        joyTouchId = e.pointerId;
+        joyBase.setPointerCapture(e.pointerId);
+        updateJoyFromPoint(e.clientX, e.clientY);
+      });
+      joyBase.addEventListener("pointermove", (e) => {
+        if (e.pointerId !== joyTouchId) return;
+        updateJoyFromPoint(e.clientX, e.clientY);
+      });
+      function resetJoy(e) {
+        if (joyTouchId !== null && e.pointerId !== joyTouchId) return;
+        joyTouchId = null;
+        joy.x = 0;
+        joy.y = 0;
+        joy.active = false;
+        joyKnob.style.transform = "translate(0px, 0px)";
+      }
+      joyBase.addEventListener("pointerup", resetJoy);
+      joyBase.addEventListener("pointercancel", resetJoy);
+
+      // 6. Topbar 3D/2D Toggle + Low-key AI Q&A link
+      const leftBar = document.querySelector(".home-topbar-left");
+      if (leftBar) {
+        modeToggleBtn = document.createElement("button");
+        modeToggleBtn.id = "toggle-3d-btn";
+        modeToggleBtn.type = "button";
+        modeToggleBtn.className = "glass-btn scene3d-mode-btn";
+        modeToggleBtn.title = "在 3D 泥岗自由漫游教室 与 2D 经典黑板视图 间切换";
+        modeToggleBtn.innerHTML = `<span class="s3d-dot"></span><span id="toggle-3d-label">3D 教室</span>`;
+        modeToggleBtn.addEventListener("click", () => set3DMode(!active));
+        leftBar.appendChild(modeToggleBtn);
+      }
+
+      const rightBar = document.querySelector(".home-topbar-actions");
+      if (rightBar) {
+        const aiMiniBtn = document.createElement("button");
+        aiMiniBtn.id = "topbar-ai-mini-btn";
+        aiMiniBtn.type = "button";
+        aiMiniBtn.className = "glass-btn scene3d-ai-mini-btn";
+        aiMiniBtn.title = "打开《伟伟道来》AI 答疑（可选）";
+        aiMiniBtn.textContent = "💬 答疑";
+        aiMiniBtn.addEventListener("click", () => {
+          const entryBtn = document.getElementById("weiwei-entry-btn");
+          if (entryBtn) entryBtn.click();
+        });
+        const settingsBtn = document.getElementById("home-open-settings-btn");
+        if (settingsBtn) rightBar.insertBefore(aiMiniBtn, settingsBtn);
+        else rightBar.appendChild(aiMiniBtn);
+      }
+    }
+
+    function bindInputEvents() {
+      window.addEventListener("keydown", (e) => {
+        if (!active || isInputFocused() || isAnyModalOpen()) return;
+        const k = e.key.toLowerCase();
+        if (k === "w" || e.key === "ArrowUp") { keys.w = true; player.target = null; }
+        else if (k === "s" || e.key === "ArrowDown") { keys.s = true; player.target = null; }
+        else if (k === "a" || e.key === "ArrowLeft") { keys.a = true; player.target = null; }
+        else if (k === "d" || e.key === "ArrowRight") { keys.d = true; player.target = null; }
+        else if (k === "shift") { keys.shift = true; }
+        else if (e.code === "Space") {
+          e.preventDefault();
+          triggerJump();
+        } else if (k === "e") {
+          triggerInteraction();
+        } else if (k === "f") {
+          triggerLaugh();
+        }
+      });
+
+      window.addEventListener("keyup", (e) => {
+        const k = e.key.toLowerCase();
+        if (k === "w" || e.key === "ArrowUp") keys.w = false;
+        else if (k === "s" || e.key === "ArrowDown") keys.s = false;
+        else if (k === "a" || e.key === "ArrowLeft") keys.a = false;
+        else if (k === "d" || e.key === "ArrowRight") keys.d = false;
+        else if (k === "shift") keys.shift = false;
+      });
+
+      window.addEventListener("blur", () => {
+        keys.w = keys.a = keys.s = keys.d = keys.shift = false;
+      });
+
+      // Mouse / Touch drag to orbit camera + click floor to walk
+      renderer.domElement.addEventListener("pointerdown", (e) => {
+        if (!active) return;
+        orbit.dragging = true;
+        orbit.moved = false;
+        orbit.lastX = e.clientX;
+        orbit.lastY = e.clientY;
+        renderer.domElement.setPointerCapture(e.pointerId);
+      });
+
+      renderer.domElement.addEventListener("pointermove", (e) => {
+        if (!orbit.dragging || !active) return;
+        const dx = e.clientX - orbit.lastX;
+        const dy = e.clientY - orbit.lastY;
+        if (Math.abs(dx) + Math.abs(dy) > 3) orbit.moved = true;
+        orbit.lastX = e.clientX;
+        orbit.lastY = e.clientY;
+        orbit.yaw -= dx * 0.0065;
+        orbit.pitch = Math.max(0.12, Math.min(1.05, orbit.pitch + dy * 0.0055));
+      });
+
+      renderer.domElement.addEventListener("pointerup", (e) => {
+        if (!orbit.dragging) return;
+        orbit.dragging = false;
+        if (!orbit.moved && active) {
+          handleCanvasClick(e);
+        }
+      });
+
+      renderer.domElement.addEventListener("wheel", (e) => {
+        if (!active) return;
+        e.preventDefault();
+        orbit.dist = Math.max(2.6, Math.min(8.5, orbit.dist + e.deltaY * 0.004));
+      }, { passive: false });
+
+      window.addEventListener("resize", handleResize);
+    }
+
+    function handleCanvasClick(e) {
+      if (!renderer || !camera || !classroom) return;
+      const rect = renderer.domElement.getBoundingClientRect();
+      pointerNdc.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+      pointerNdc.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+      raycaster.setFromCamera(pointerNdc, camera);
+
+      // Did user click on 奶娃 Bobby himself? Trigger laugh / poke!
+      const bobbyHits = raycaster.intersectObject(naiwa.root, true);
+      if (bobbyHits.length > 0) {
+        triggerLaugh();
+        return;
+      }
+
+      // Otherwise click walkable floor to move there!
+      const floorHits = raycaster.intersectObject(classroom.floorMesh, false);
+      if (floorHits.length > 0) {
+        const pt = floorHits[0].point;
+        const clamped = resolveCollisions(
+          Math.max(-4.7, Math.min(8.0, pt.x)),
+          Math.max(-4.6, Math.min(5.2, pt.z))
+        );
+        player.target = { x: clamped.x, z: clamped.z };
+        if (targetRing) {
+          targetRing.position.set(clamped.x, 0.03, clamped.z);
+          targetRing.visible = true;
+        }
+      }
+    }
+
+    function hookExistingApp() {
+      // Sync 3D lighting whenever scene theme changes
+      if (Bobby.scene && Bobby.scene.applyScene) {
+        const origApply = Bobby.scene.applyScene;
+        Bobby.scene.applyScene = function (...args) {
+          const res = origApply.apply(this, args);
+          syncNightTheme();
+          return res;
+        };
+      }
+
+      // Mirror speech bubbles & feeding reactions onto 3D 奶娃 Bobby!
+      if (Bobby.interaction && Bobby.interaction.showSpeechBubble) {
+        const origShow = Bobby.interaction.showSpeechBubble;
+        Bobby.interaction.showSpeechBubble = function (text, ...rest) {
+          const res = origShow.apply(this, [text, ...rest]);
+          if (active && text) {
+            show3DBubble(text, 5200);
+            if (naiwa) naiwa.triggerEmote("react", 1.2);
+          }
+          return res;
+        };
+      }
+    }
+
+    function stepSimulation(dt) {
+      // 1. Determine movement input vector relative to camera yaw
+      let inX = 0;
+      let inZ = 0;
+      if (keys.w) inZ -= 1;
+      if (keys.s) inZ += 1;
+      if (keys.a) inX -= 1;
+      if (keys.d) inX += 1;
+      if (joy.active) {
+        inX += joy.x;
+        inZ += joy.y;
+      }
+
+      let moveX = 0;
+      let moveZ = 0;
+      let speed = 0;
+      const isSprinting = keys.shift;
+
+      if (Math.hypot(inX, inZ) > 0.05) {
+        const len = Math.hypot(inX, inZ);
+        inX /= len;
+        inZ /= len;
+
+        // Rotate input by camera horizontal facing
+        const camYaw = camMode === "follow" ? orbit.yaw : 0;
+        const sinY = Math.sin(camYaw);
+        const cosY = Math.cos(camYaw);
+        const worldX = inX * cosY + inZ * sinY;
+        const worldZ = -inX * sinY + inZ * cosY;
+
+        const maxSpd = isSprinting ? player.sprintSpeed : player.walkSpeed;
+        moveX = worldX * maxSpd * dt;
+        moveZ = worldZ * maxSpd * dt;
+        speed = maxSpd;
+        if (targetRing) targetRing.visible = false;
+      } else if (player.target) {
+        const dx = player.target.x - player.x;
+        const dz = player.target.z - player.z;
+        const dist = Math.hypot(dx, dz);
+        if (dist < 0.16) {
+          player.target = null;
+          if (targetRing) targetRing.visible = false;
+        } else {
+          const spd = player.walkSpeed;
+          moveX = (dx / dist) * Math.min(dist, spd * dt);
+          moveZ = (dz / dist) * Math.min(dist, spd * dt);
+          speed = spd;
+        }
+      }
+
+      if (speed > 0.05) {
+        const nextPos = resolveCollisions(player.x + moveX, player.z + moveZ);
+        player.x = nextPos.x;
+        player.z = nextPos.z;
+
+        const desiredYaw = Math.atan2(moveX, moveZ);
+        let diff = desiredYaw - player.yaw;
+        while (diff > Math.PI) diff -= Math.PI * 2;
+        while (diff < -Math.PI) diff += Math.PI * 2;
+        player.yaw += diff * Math.min(1, dt * 12);
+      }
+
+      // 2. Vertical jump physics
+      if (player.y > 0 || player.vy > 0) {
+        player.vy -= 14.8 * dt;
+        player.y += player.vy * dt;
+        if (player.y <= 0) {
+          player.y = 0;
+          player.vy = 0;
+        }
+      }
+
+      // 3. Apply position & animate 奶娃 Bobby
+      naiwa.root.position.set(player.x, 0, player.z);
+      naiwa.root.rotation.y = player.yaw;
+      naiwa.update(dt, {
+        speed,
+        isSprinting,
+        jumpY: player.y,
+        isAirborne: player.y > 0.02
+      });
+
+      // Animate target ring pulse
+      if (targetRing && targetRing.visible) {
+        const s = 1 + Math.sin(performance.now() * 0.008) * 0.14;
+        targetRing.scale.set(s, s, 1);
+      }
+
+      // 4. Update real-time wall clock hands
+      if (classroom && Bobby.clock && Bobby.clock.now) {
+        classroom.updateClockHands(Bobby.clock.now());
+      }
+
+      // 5. Proximity interactables check
+      nearestInteractable = null;
+      let bestDist = Infinity;
+      for (const item of classroom.interactables) {
+        const d = Math.hypot(player.x - item.x, player.z - item.z);
+        if (d < item.radius && d < bestDist) {
+          bestDist = d;
+          nearestInteractable = item;
+        }
+      }
+      if (promptEl) {
+        if (nearestInteractable) {
+          promptEl.textContent = nearestInteractable.label;
+          promptEl.classList.remove("hidden");
+        } else {
+          promptEl.classList.add("hidden");
+        }
+      }
+
+      updateLocationBadge();
+
+      // 6. Camera follow / presets
+      const desiredPos = new THREE.Vector3();
+      const desiredLook = new THREE.Vector3();
+
+      if (camMode === "overview") {
+        desiredPos.set(-2.6, 2.95, 4.35);
+        desiredLook.set(0.45, 1.35, -3.6);
+      } else if (camMode === "podium") {
+        desiredPos.set(player.x + 1.4, 2.05, player.z + 2.8);
+        desiredLook.set(player.x, 1.15, player.z - 0.8);
+      } else {
+        const horiz = Math.cos(orbit.pitch) * orbit.dist;
+        const vert = Math.sin(orbit.pitch) * orbit.dist + 1.25;
+        desiredPos.set(
+          player.x + Math.sin(orbit.yaw) * horiz,
+          Math.min(4.65, Math.max(1.0, vert)),
+          player.z + Math.cos(orbit.yaw) * horiz
+        );
+        // Keep camera inside room bounds gently when inside classroom
+        if (player.x < 5.0) {
+          desiredPos.x = Math.max(-4.85, Math.min(4.95, desiredPos.x));
+        } else {
+          desiredPos.x = Math.max(5.55, Math.min(8.2, desiredPos.x));
+        }
+        desiredPos.z = Math.max(-4.85, Math.min(5.45, desiredPos.z));
+        desiredLook.set(player.x, 1.05 + player.y * 0.4, player.z);
+      }
+
+      const lerpAlpha = Math.min(1, dt * 7.5);
+      camPosCurrent.lerp(desiredPos, lerpAlpha);
+      camLookCurrent.lerp(desiredLook, lerpAlpha);
+      camera.position.copy(camPosCurrent);
+      camera.lookAt(camLookCurrent);
+
+      // 7. Project 3D speech bubble over 奶娃 Bobby's head
+      if (bubbleEl && bubbleEl.classList.contains("visible")) {
+        naiwa.getHeadWorldPosition(headProjVec);
+        headProjVec.project(camera);
+        if (headProjVec.z < 1) {
+          const w = hostEl.clientWidth || window.innerWidth;
+          const h = hostEl.clientHeight || window.innerHeight;
+          const sx = (headProjVec.x * 0.5 + 0.5) * w;
+          const sy = (-headProjVec.y * 0.5 + 0.5) * h;
+          bubbleEl.style.left = `${Math.max(140, Math.min(w - 140, sx))}px`;
+          bubbleEl.style.top = `${Math.max(88, Math.min(h - 140, sy - 18))}px`;
+          bubbleEl.style.opacity = "1";
+        } else {
+          bubbleEl.style.opacity = "0";
+        }
+      }
+    }
+
+    function animate(now) {
+      if (!active) return;
+      rafId = requestAnimationFrame(animate);
+      if (isAnyModalOpen()) {
+        lastTime = now;
+        return;
+      }
+      const dt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000));
+      lastTime = now;
+      stepSimulation(dt);
+      renderer.render(scene, camera);
+    }
+
+    function set3DMode(enable) {
+      if (!initialized) return;
+      active = Boolean(enable);
+      document.body.classList.toggle("view-3d", active);
+      const label = document.getElementById("toggle-3d-label");
+      if (label) label.textContent = active ? "3D 教室" : "2D 经典";
+      if (modeToggleBtn) modeToggleBtn.classList.toggle("is-3d-active", active);
+
+      if (active) {
+        syncNightTheme();
+        handleResize();
+        lastTime = performance.now();
+        if (!rafId) rafId = requestAnimationFrame(animate);
+      } else if (rafId) {
+        cancelAnimationFrame(rafId);
+        rafId = null;
+      }
+    }
+
+    function init() {
+      if (initialized || typeof window.THREE === "undefined") return;
+      buildHudAndControls();
+      if (!hostEl) return;
+
+      try {
+        renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
+      } catch (err) {
+        console.warn("WebGL unavailable, falling back to 2D classroom:", err);
+        return;
+      }
+
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      renderer.outputEncoding = THREE.sRGBEncoding || undefined;
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 0.94;
+      hostEl.insertBefore(renderer.domElement, hostEl.firstChild);
+
+      scene = new THREE.Scene();
+      camera = new THREE.PerspectiveCamera(52, 16 / 9, 0.1, 80);
+
+      classroom = Bobby.buildClassroom3D(scene);
+      naiwa = Bobby.createNaiwaBobby3D();
+      naiwa.root.position.set(player.x, 0, player.z);
+      scene.add(naiwa.root);
+
+      // Glowing floor click-to-walk indicator ring
+      targetRing = new THREE.Mesh(
+        new THREE.RingGeometry(0.18, 0.27, 24),
+        new THREE.MeshBasicMaterial({ color: 0xf59e0b, side: THREE.DoubleSide, transparent: true, opacity: 0.85 })
+      );
+      targetRing.rotation.x = -Math.PI / 2;
+      targetRing.visible = false;
+      scene.add(targetRing);
+
+      bindInputEvents();
+      hookExistingApp();
+      initialized = true;
+
+      // Default to 3D Shenzhen Middle School Classroom on this branch!
+      set3DMode(true);
+      setTimeout(() => {
+        show3DBubble("欢迎回到深中泥岗 3D 教室！用 WASD 或点击地面，带奶娃 Bobby 满教室逛逛（还能走出红砖连廊哦）！", 6000);
+      }, 450);
+    }
+
+    return {
+      init,
+      set3DMode,
+      isActive: () => active,
+      triggerLaugh,
+      show3DBubble
+    };
+  })();
+})();

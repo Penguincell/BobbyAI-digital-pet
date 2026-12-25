@@ -42,6 +42,9 @@
     Bobby.mobile.bindEvents();
     Bobby.collection.bindEvents();
     Bobby.moments.init();
+    if (Bobby.scene3d && typeof Bobby.scene3d.init === "function") {
+      Bobby.scene3d.init();
+    }
 
     // 连续未访问 >= 2 天判断
     const visitInfo = Storage.checkAndUpdateLastVisit();
