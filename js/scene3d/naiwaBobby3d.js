@@ -71,12 +71,13 @@
       emote = { type, timer: 0, duration };
     }
 
-    function update(dt, { speed = 0, isSprinting = false, jumpY = 0, isAirborne = false } = {}) {
+    function update(dt, { speed = 0, isSprinting = false, jumpY = 0, groundY = 0, isAirborne = false } = {}) {
       time += dt;
 
       let bounceY = 0;
       let rollZ = 0;
       let pitchX = 0;
+      let spinePitch = 0;
       let headPitch = 0;
       let headYaw = 0;
       let legLRot = 0;
@@ -85,23 +86,23 @@
 
       if (speed > 0.08 && !isAirborne) {
         const freq = isSprinting ? 14 : 9.5;
-        const amp = isSprinting ? 0.52 : 0.34;
+        const amp = isSprinting ? 0.56 : 0.38;
         const phase = time * freq;
         legLRot = Math.sin(phase) * amp;
         legRRot = -Math.sin(phase) * amp;
         bounceY = Math.abs(Math.sin(phase)) * (isSprinting ? 0.085 : 0.05);
-        rollZ = Math.sin(phase) * (isSprinting ? 0.09 : 0.065);
-        pitchX = isSprinting ? 0.11 : 0.05;
-        squashY = 1 + Math.sin(phase * 2) * 0.03;
+        rollZ = Math.sin(phase) * (isSprinting ? 0.085 : 0.06);
+        pitchX = isSprinting ? 0.10 : 0.045;
+        squashY = 1 + Math.sin(phase * 2) * 0.028;
       } else if (isAirborne) {
-        legLRot = 0.28;
-        legRRot = -0.22;
+        legLRot = 0.34;
+        legRRot = -0.26;
         pitchX = -0.06;
         squashY = 1.07;
       } else {
         const breathe = Math.sin(time * 2.4);
         bounceY = breathe * 0.01;
-        squashY = 1 + breathe * 0.016;
+        squashY = 1 + breathe * 0.015;
         headYaw = Math.sin(time * 0.85) * 0.06;
       }
 
@@ -111,11 +112,55 @@
         if (p >= 1) {
           emote = null;
         } else if (emote.type === "laugh") {
-          const shake = Math.sin(emote.timer * 24);
-          pitchX = -0.14 + shake * 0.06;
-          headPitch = -0.18 + shake * 0.07;
-          bounceY += Math.abs(shake) * 0.06;
-          squashY = 1 + shake * 0.055;
+          // 16-Frame Authentic 奶娃大笑 Choreography:
+          // 0.00-0.14: anticipation squat giggle
+          // 0.14-0.44: head & spine thrown WAY back laughing + belly jiggle
+          // 0.44-0.64: doubled over forward clutching belly shaking
+          // 0.64-0.76: second huge throw-back laugh + joyful hop
+          // 0.76-0.92: ROFL flat on back kicking both legs in the air!
+          // 0.92-1.00: spring cheerfully back upright!
+          const shake = Math.sin(emote.timer * 28);
+          if (p < 0.14) {
+            const k = p / 0.14;
+            squashY = 1 - 0.12 * Math.sin(k * Math.PI);
+            spinePitch = 0.18 * k;
+            headPitch = -0.10 * k;
+          } else if (p < 0.44) {
+            spinePitch = -0.32 + shake * 0.07;
+            headPitch = -0.34 + shake * 0.08;
+            rollZ = Math.sin(emote.timer * 8) * 0.10;
+            bounceY += Math.abs(shake) * 0.055;
+            squashY = 1 + shake * 0.045;
+            legLRot = 0.14;
+            legRRot = -0.14;
+          } else if (p < 0.64) {
+            spinePitch = 0.42 + shake * 0.09;
+            headPitch = 0.24 + shake * 0.06;
+            rollZ = Math.sin(emote.timer * 12) * 0.08;
+            bounceY += Math.abs(shake) * 0.04;
+            squashY = 0.92 + shake * 0.04;
+          } else if (p < 0.76) {
+            const hk = (p - 0.64) / 0.12;
+            spinePitch = -0.36;
+            headPitch = -0.36;
+            bounceY += Math.sin(hk * Math.PI) * 0.22;
+            legLRot = 0.35;
+            legRRot = -0.35;
+          } else if (p < 0.92) {
+            // Iconic frames 15-16: flat on back kicking legs in the air!
+            const rk = Math.min(1, (p - 0.76) / 0.05);
+            pitchX = -1.46 * rk;
+            bounceY += 0.38 * rk + Math.abs(shake) * 0.035;
+            rollZ = Math.sin(emote.timer * 14) * 0.16;
+            const kick = Math.sin(emote.timer * 24);
+            legLRot = 0.45 + kick * 0.42;
+            legRRot = 0.45 - kick * 0.42;
+            headPitch = 0.22;
+          } else {
+            const up = (p - 0.92) / 0.08;
+            pitchX = -1.46 * (1 - up);
+            bounceY += 0.38 * (1 - up) + Math.sin(up * Math.PI) * 0.12;
+          }
         } else if (emote.type === "wave") {
           rollZ = Math.sin(emote.timer * 10) * 0.09;
           headPitch = -0.06;
@@ -132,11 +177,11 @@
       modelWrap.rotation.x = pitchX;
       modelWrap.scale.set(1 / Math.sqrt(squashY), squashY, 1 / Math.sqrt(squashY));
 
-      // Drive real Blender SkinnedMesh bones if auto-rigged!
+      // Drive real Blender SkinnedMesh bones!
       if (rig.loaded) {
         if (rig.spine && rig.baseRot.spine) {
-          rig.spine.rotation.x = rig.baseRot.spine.x + pitchX * 0.6;
-          rig.spine.rotation.z = rig.baseRot.spine.z + rollZ * 0.5;
+          rig.spine.rotation.x = rig.baseRot.spine.x + spinePitch;
+          rig.spine.rotation.z = rig.baseRot.spine.z + rollZ * 0.45;
         }
         if (rig.head && rig.baseRot.head) {
           rig.head.rotation.x = rig.baseRot.head.x + headPitch;
@@ -150,7 +195,10 @@
         }
       }
 
-      const shadowScale = Math.max(0.55, 1 - jumpY * 0.35);
+      // Shadow sits directly on the surface beneath Bobby (floor, desk, or podium!)
+      shadowDisc.position.y = groundY + 0.015;
+      const heightAboveGround = Math.max(0, jumpY - groundY);
+      const shadowScale = Math.max(0.48, 1 - heightAboveGround * 0.35);
       shadowDisc.scale.set(shadowScale, shadowScale, 1);
     }
 

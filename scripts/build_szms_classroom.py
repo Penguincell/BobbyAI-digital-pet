@@ -196,9 +196,9 @@ add_box("FrontPlatform", (10.3, 0.06, 1.9), (0.0, 0.03, -4.25), m_wall_trim, bev
 add_box("FrontBaseboard", (10.4, 0.12, 0.04), (0.0, 0.12, -5.18), m_wall_trim, is_shell=True)
 add_box("BackBaseboard", (10.4, 0.12, 0.04), (0.0, 0.06, 5.78), m_wall_trim, is_shell=True)
 
-# Front & Back Walls + Gables
-add_box("FrontWall", (10.6, 3.65, 0.24), (0.0, 1.825, -5.32), m_wall, is_shell=True)
-add_box("BackWall", (10.6, 3.65, 0.24), (0.0, 1.825, 5.92), m_wall, is_shell=True)
+# Front & Back Walls + Gables (extended slightly into side walls so zero corner gaps!)
+add_box("FrontWall", (10.90, 3.68, 0.28), (0.0, 1.84, -5.32), m_wall, is_shell=True)
+add_box("BackWall", (10.90, 3.68, 0.28), (0.0, 1.84, 5.92), m_wall, is_shell=True)
 
 def add_gable(name, tz):
     mesh = bpy.data.meshes.new(name + "_mesh")
@@ -265,12 +265,18 @@ led_positions = [
     (-0.92, 4.35, -1.6), (0.92, 4.35, -1.6),
     (-0.92, 4.35, 1.8), (0.92, 4.35, 1.8),
 ]
+def roof_underside_y(x):
+    return 5.30 - abs(x) * (1.74 / 5.35)
+
 for idx, (lx, ly, lz) in enumerate(led_positions):
     add_box(f"LedHousing_{idx}", (0.14, 0.06, 1.68), (lx, ly + 0.025, lz), m_led_housing, bevel=0.008)
     add_box(f"LedGlow_{idx}", (0.11, 0.025, 1.62), (lx, ly - 0.01, lz), m_led_glow)
+    top_y = roof_underside_y(lx)
+    rod_h = max(0.18, top_y - (ly + 0.04))
+    rod_mid = (ly + 0.04) + rod_h * 0.5
     for dz in (-0.62, 0.62):
-        add_cyl(f"LedRod_{idx}_{dz}", 0.009, 0.85, (lx, ly + 0.44, lz + dz), m_metal_dark, verts=8)
-        add_cyl(f"LedCanopy_{idx}_{dz}", 0.032, 0.02, (lx, ly + 0.82, lz + dz), m_ac_white, verts=10)
+        add_cyl(f"LedRod_{idx}_{dz}", 0.009, rod_h, (lx, rod_mid, lz + dz), m_metal_dark, verts=8)
+        add_cyl(f"LedCanopy_{idx}_{dz}", 0.036, 0.028, (lx, top_y - 0.01, lz + dz), m_ac_white, verts=10)
 
 # =========================================================
 # 5. FRONT BLACKBOARD WALL, PROJECTOR, FLAG, CLOCK, POSTER & OUTLETS
@@ -380,9 +386,11 @@ for dz, tag in [(-3.6, "FrontDoor"), (4.25, "BackDoor")]:
     add_box(f"{tag}SideL", (0.30, 2.94, 0.10), (5.32, 1.47, dz - 0.80), m_oak, bevel=0.008)
     add_box(f"{tag}SideR", (0.30, 2.94, 0.10), (5.32, 1.47, dz + 0.80), m_oak, bevel=0.008)
 
-# Open oak door leaf tucked cleanly outward into corridor + metallic handle
-add_box("FrontDoorLeaf", (0.05, 2.34, 1.05), (5.82, 1.18, -2.75), m_oak, rot_three=(0, 1.35, 0), bevel=0.008)
-add_box("FrontDoorHandle", (0.08, 0.03, 0.14), (6.15, 1.04, -2.68), m_metal_light)
+# Open oak door leaf connected via hinges cleanly to right door jamb (z = -2.80)
+add_box("FrontDoorLeaf", (0.055, 2.36, 1.04), (5.84, 1.18, -2.68), m_oak, rot_three=(0, 1.38, 0), bevel=0.008)
+add_box("FrontDoorHandle", (0.08, 0.03, 0.14), (6.24, 1.04, -2.59), m_metal_light)
+for hy in (0.42, 1.95):
+    add_cyl(f"FrontDoorHinge_{hy}", 0.016, 0.09, (5.42, hy, -2.79), m_metal_light, verts=10)
 
 # Electronic classboard outside front door
 add_box("ClassboardFrame", (0.07, 0.74, 0.50), (5.48, 1.58, -2.25), m_metal_dark, bevel=0.012)
@@ -417,13 +425,18 @@ for rz in row_zs:
     for cx in col_xs:
         seed += 1
         add_box(f"DeskTop_{seed}", (1.22, 0.045, 0.58), (cx, 0.74, rz), m_desk_top, bevel=0.008)
-        add_box(f"DeskCubbyBot_{seed}", (1.08, 0.025, 0.44), (cx, 0.55, rz), m_metal_light)
-        add_box(f"DeskCubbyBack_{seed}", (1.08, 0.18, 0.025), (cx, 0.64, rz - 0.22), m_metal_light)
+        add_box(f"DeskCubbyBot_{seed}", (1.10, 0.025, 0.44), (cx, 0.55, rz), m_metal_light)
+        add_box(f"DeskCubbyBack_{seed}", (1.10, 0.19, 0.025), (cx, 0.645, rz - 0.21), m_metal_light)
         for side in (-0.54, 0.54):
-            add_box(f"DeskLeg_{seed}_{side}", (0.042, 0.72, 0.045), (cx + side, 0.36, rz - 0.04), m_metal_dark, bevel=0.005)
+            # Full connected C-frame: vertical leg + bottom foot + top under-desk rail + side cubby panel
+            add_box(f"DeskLeg_{seed}_{side}", (0.042, 0.72, 0.045), (cx + side, 0.37, rz - 0.04), m_metal_dark, bevel=0.005)
+            add_box(f"DeskTopRail_{seed}_{side}", (0.042, 0.032, 0.50), (cx + side, 0.708, rz), m_metal_dark, bevel=0.004)
+            add_box(f"DeskCubbySide_{seed}_{side}", (0.024, 0.19, 0.44), (cx + side, 0.645, rz), m_metal_light)
             add_box(f"DeskFoot_{seed}_{side}", (0.048, 0.036, 0.52), (cx + side, 0.018, rz), m_metal_dark, bevel=0.005)
             add_box(f"DeskCapF_{seed}_{side}", (0.052, 0.024, 0.06), (cx + side, 0.012, rz + 0.24), m_rubber_black)
             add_box(f"DeskCapB_{seed}_{side}", (0.052, 0.024, 0.06), (cx + side, 0.012, rz - 0.24), m_rubber_black)
+        # Cross modesty bar connecting left & right legs
+        add_box(f"DeskCrossBar_{seed}", (1.08, 0.032, 0.032), (cx, 0.24, rz - 0.04), m_metal_dark)
 
         # Real 《伟伟道来》 book stacks on every desk!
         stack_n = 2 + (seed % 3)
@@ -444,13 +457,17 @@ for rz in row_zs:
             add_cyl(f"Bottle_{seed}", 0.034, 0.18, (cx + bx_off, 0.85, rz + 0.14), bottle_mats[seed % 3], verts=12)
             add_cyl(f"BottleCap_{seed}", 0.018, 0.025, (cx + bx_off, 0.955, rz + 0.14), m_chalk_white, verts=10)
 
-        # Ergonomic student chair
+        # Ergonomic student chair (100% structurally connected rails & stretchers!)
         add_box(f"ChairSeat_{seed}", (0.44, 0.035, 0.41), (cx, 0.44, rz + 0.52), m_chair_dark, bevel=0.01)
-        add_box(f"ChairBack_{seed}", (0.44, 0.32, 0.035), (cx, 0.70, rz + 0.72), m_chair_dark, rot_three=(-0.08, 0, 0), bevel=0.01)
+        add_box(f"ChairBack_{seed}", (0.44, 0.32, 0.035), (cx, 0.70, rz + 0.715), m_chair_dark, rot_three=(-0.05, 0, 0), bevel=0.01)
         for lx in (-0.19, 0.19):
-            add_box(f"ChairPost_{seed}_{lx}", (0.028, 0.56, 0.028), (cx + lx, 0.42, rz + 0.70), m_metal_dark)
+            add_box(f"ChairPost_{seed}_{lx}", (0.028, 0.36, 0.028), (cx + lx, 0.58, rz + 0.70), m_metal_dark)
             add_box(f"ChairLegF_{seed}_{lx}", (0.028, 0.44, 0.028), (cx + lx, 0.22, rz + 0.34), m_metal_dark)
             add_box(f"ChairLegB_{seed}_{lx}", (0.028, 0.44, 0.028), (cx + lx, 0.22, rz + 0.70), m_metal_dark)
+            add_box(f"ChairSeatRail_{seed}_{lx}", (0.026, 0.026, 0.38), (cx + lx, 0.42, rz + 0.52), m_metal_dark)
+            add_box(f"ChairLowRail_{seed}_{lx}", (0.022, 0.022, 0.36), (cx + lx, 0.16, rz + 0.52), m_metal_dark)
+        add_box(f"ChairCrossF_{seed}", (0.38, 0.024, 0.024), (cx, 0.42, rz + 0.34), m_metal_dark)
+        add_box(f"ChairCrossB_{seed}", (0.38, 0.024, 0.024), (cx, 0.16, rz + 0.70), m_metal_dark)
 
 # =========================================================
 # 9. JOIN STATIC SHELL & BAKE 2K CYCLES GI + AO LIGHTMAP ON UV2!

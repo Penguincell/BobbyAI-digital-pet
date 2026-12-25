@@ -462,8 +462,8 @@
     let minPivot = null;
     let secPivot = null;
 
-    function addCollider(minX, maxX, minZ, maxZ) {
-      colliders.push({ minX, maxX, minZ, maxZ });
+    function addCollider(minX, maxX, minZ, maxZ, topY = 5.0, tag = "wall") {
+      colliders.push({ minX, maxX, minZ, maxZ, topY, tag });
     }
 
     // Invisible walkable floor raycast plane (works immediately for click-to-walk)
@@ -617,26 +617,30 @@
     }
 
     // =====================================================
-    // COLLIDERS (matching Blender classroom exact layout!)
+    // 3D PLATFORM COLLIDERS (Jumpable podium, desks & chairs + solid walls!)
     // =====================================================
-    // Podium
-    addCollider(1.22, 2.58, -4.08, -3.22);
+    // Front low podium platform step (auto step-up!)
+    addCollider(-5.05, 5.05, -5.05, -3.30, 0.06, "platform");
 
-    // 4x3 Student Desks + Chairs (generous walkable aisles)
+    // Teacher's Podium (jumpable! topY = 1.06m)
+    addCollider(1.28, 2.52, -4.02, -3.28, 1.06, "podium");
+
+    // 4x3 Student Desks (topY = 0.765m) & Chairs (topY = 0.46m) — all jumpable!
     [-1.45, 0.75, 2.95].forEach((rz) => {
       [-3.4, -1.2, 1.2, 3.4].forEach((cx) => {
-        addCollider(cx - 0.66, cx + 0.66, rz - 0.34, rz + 0.76);
+        addCollider(cx - 0.61, cx + 0.61, rz - 0.29, rz + 0.29, 0.765, "desk");
+        addCollider(cx - 0.23, cx + 0.23, rz + 0.31, rz + 0.72, 0.46, "chair");
       });
     });
 
-    // Room & Corridor boundaries (leaving front & back right doorways open!)
-    addCollider(-5.8, -5.05, -5.6, 6.2); // Left window wall
-    addCollider(-5.6, 9.0, -5.8, -5.05); // Front wall
-    addCollider(-5.6, 9.0, 5.65, 6.4);   // Back wall
-    addCollider(8.3, 9.2, -5.6, 6.2);    // Corridor outer parapet
-    addCollider(5.08, 5.52, -5.2, -4.38);
-    addCollider(5.08, 5.52, -2.82, 3.52);
-    addCollider(5.08, 5.52, 4.98, 5.8);
+    // Room & Corridor solid walls (topY = 5.0, leaving front & back right doorways open!)
+    addCollider(-5.8, -5.05, -5.6, 6.2, 5.0, "wall"); // Left window wall
+    addCollider(-5.6, 9.0, -5.8, -5.05, 5.0, "wall"); // Front wall
+    addCollider(-5.6, 9.0, 5.65, 6.4, 5.0, "wall");   // Back wall
+    addCollider(8.3, 9.2, -5.6, 6.2, 5.0, "wall");    // Corridor outer parapet
+    addCollider(5.08, 5.52, -5.2, -4.38, 5.0, "wall");
+    addCollider(5.08, 5.52, -2.82, 3.52, 5.0, "wall");
+    addCollider(5.08, 5.52, 4.98, 5.8, 5.0, "wall");
 
     // =====================================================
     // INTERACTIVE HOTSPOTS

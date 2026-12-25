@@ -22,18 +22,22 @@
     let locationBadgeEl = null;
     let bubbleHideTimer = null;
 
-    // Movement & physics state
+    // Movement & 3D platforming physics state
     const player = {
       x: 0.2,
       z: -2.85,
       y: 0,
       vy: 0,
+      groundY: 0,
+      surfaceTag: "floor",
       yaw: 0, // 0 faces +Z (towards classroom desks)
-      radius: 0.38,
+      radius: 0.34,
       walkSpeed: 3.1,
       sprintSpeed: 5.0,
       target: null // { x, z } for click-to-walk
     };
+    let celebratedDesk = false;
+    let celebratedPodium = false;
 
     const keys = {
       w: false, a: false, s: false, d: false,
@@ -104,7 +108,25 @@
       return modals.length > 0;
     }
 
-    function resolveCollisions(nx, nz) {
+    function getGroundSupport(px, pz, curY) {
+      let bestY = 0;
+      let bestTag = "floor";
+      if (!classroom) return { y: 0, tag: "floor" };
+      const footR = 0.24;
+      for (const box of classroom.colliders) {
+        if (box.tag === "wall") continue;
+        if (px + footR > box.minX && px - footR < box.maxX && pz + footR > box.minZ && pz - footR < box.maxZ) {
+          // Can land on or step up onto this platform if we're at/above its top (within step-up margin)
+          if (curY >= box.topY - 0.16 && box.topY > bestY) {
+            bestY = box.topY;
+            bestTag = box.tag || "platform";
+          }
+        }
+      }
+      return { y: bestY, tag: bestTag };
+    }
+
+    function resolveCollisions(nx, nz, curY = 0) {
       if (!classroom) return { x: nx, z: nz };
       const r = player.radius;
       let rx = nx;
@@ -112,6 +134,9 @@
 
       for (let pass = 0; pass < 2; pass++) {
         for (const box of classroom.colliders) {
+          // If Bobby jumped high enough to clear a desk/chair/podium (or low platform step), don't block horizontally!
+          if (box.tag !== "wall" && curY >= box.topY - 0.14) continue;
+
           const minX = box.minX - r;
           const maxX = box.maxX + r;
           const minZ = box.minZ - r;
@@ -134,8 +159,8 @@
     }
 
     function triggerJump() {
-      if (player.y <= 0.001) {
-        player.vy = 5.4;
+      if (player.y <= player.groundY + 0.03) {
+        player.vy = 6.5; // High enough (~1.36m) to effortlessly hop onto desks (0.765m) and podium (1.06m)!
         if (window.BobbySound && window.BobbySound.pop) {
           window.BobbySound.pop();
         }
@@ -144,14 +169,14 @@
 
     function triggerLaugh() {
       if (!naiwa) return;
-      naiwa.triggerEmote("laugh", 2.4);
+      naiwa.triggerEmote("laugh", 3.6);
       playNaiwaLaughAudio();
       const lines = [
-        "哈哈哈哈！奶娃 Bobby 拍肚子大笑！这题你们全军覆没了吧！",
-        "桀桀桀——这波数学题谁来谁破防，我先笑为敬！",
-        "哈哈哈！深中泥岗第一奶娃讲师上线，今天不拖堂算我输！"
+        "哈哈哈哈！奶娃 Bobby 笑到满地打滚踢腿！这题你们全军覆没了吧！",
+        "桀桀桀——笑死我了！肚子疼！这波数学题谁来谁破防！",
+        "哈哈哈！深中泥岗第一奶娃讲师笑翻全场，今天不拖堂算我输！"
       ];
-      show3DBubble(lines[Math.floor(Math.random() * lines.length)], 3800);
+      show3DBubble(lines[Math.floor(Math.random() * lines.length)], 4200);
     }
 
     function triggerInteraction() {
@@ -198,7 +223,13 @@
 
     function updateLocationBadge() {
       if (!locationBadgeEl) return;
-      if (player.x > 5.3) {
+      if (player.surfaceTag === "podium" && player.y >= 0.95) {
+        locationBadgeEl.textContent = "📍 站在讲台上！";
+      } else if (player.surfaceTag === "desk" && player.y >= 0.65) {
+        locationBadgeEl.textContent = "📍 踩在课桌上！";
+      } else if (player.surfaceTag === "chair" && player.y >= 0.35) {
+        locationBadgeEl.textContent = "📍 站在椅子上！";
+      } else if (player.x > 5.3) {
         locationBadgeEl.textContent = "📍 深中泥岗 · 红砖连廊";
       } else if (player.z < -3.1) {
         locationBadgeEl.textContent = "📍 讲台黑板区";
@@ -545,7 +576,7 @@
       }
 
       if (speed > 0.05) {
-        const nextPos = resolveCollisions(player.x + moveX, player.z + moveZ);
+        const nextPos = resolveCollisions(player.x + moveX, player.z + moveZ, player.y);
         player.x = nextPos.x;
         player.z = nextPos.z;
 
@@ -556,14 +587,29 @@
         player.yaw += diff * Math.min(1, dt * 12);
       }
 
-      // 2. Vertical jump physics
-      if (player.y > 0 || player.vy > 0) {
-        player.vy -= 14.8 * dt;
+      // 2. 3D Platforming & Jump Physics (can hop onto chairs, desks, and teacher's podium!)
+      const support = getGroundSupport(player.x, player.z, player.y);
+      const prevSurface = player.surfaceTag;
+      player.groundY = support.y;
+
+      if (player.y > player.groundY || player.vy > 0) {
+        player.vy -= 15.5 * dt;
         player.y += player.vy * dt;
-        if (player.y <= 0) {
-          player.y = 0;
+        if (player.y <= player.groundY) {
+          player.y = player.groundY;
           player.vy = 0;
+          player.surfaceTag = support.tag;
+          if (support.tag === "podium" && prevSurface !== "podium" && !celebratedPodium) {
+            celebratedPodium = true;
+            show3DBubble("哈哈！直接跳上泥岗讲台了！全班同学都给我抬起头来！", 4200);
+          } else if (support.tag === "desk" && prevSurface !== "desk" && !celebratedDesk) {
+            celebratedDesk = true;
+            show3DBubble("踩在课桌上讲《伟伟道来》，这视野果然不一样！", 3800);
+          }
         }
+      } else {
+        player.y = player.groundY;
+        player.surfaceTag = support.tag;
       }
 
       // 3. Apply position & animate 奶娃 Bobby
@@ -573,7 +619,8 @@
         speed,
         isSprinting,
         jumpY: player.y,
-        isAirborne: player.y > 0.02
+        groundY: player.groundY,
+        isAirborne: player.y > player.groundY + 0.03
       });
 
       // Animate target ring pulse
