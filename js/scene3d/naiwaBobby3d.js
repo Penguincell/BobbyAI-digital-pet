@@ -42,7 +42,9 @@
               obj.frustumCulled = false;
               if (obj.material) {
                 if (obj.material.map) obj.material.map.encoding = THREE.sRGBEncoding;
-                obj.material.envMapIntensity = 0.85;
+                obj.material.envMapIntensity = 0.22;
+                obj.material.roughness = Math.max(obj.material.roughness || 0.75, 0.78);
+                obj.material.metalness = Math.min(obj.material.metalness || 0, 0.05);
               }
             }
             if (obj.isBone) {
