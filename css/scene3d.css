@@ -26,7 +26,14 @@
   cursor: grabbing;
 }
 
-/* 激活 3D 模式时：隐藏 2D 背景与 2D 立绘，弱化底部巨型 AI 答疑区 */
+/* 激活 3D 模式时：隐藏 2D 背景与 2D 立绘，锁定全屏无滚动条 */
+html:has(body.view-3d),
+body.view-3d {
+  overflow: hidden !important;
+  width: 100% !important;
+  height: 100dvh !important;
+}
+
 body.view-3d .scene3d-host {
   display: block;
 }
@@ -292,6 +299,8 @@ body.view-3d .scene3d-hud {
   font-weight: 600;
   padding: 4px 10px;
   border-radius: 999px;
+  white-space: nowrap;
+  flex-shrink: 0;
   cursor: pointer;
   transition: all 0.15s ease;
 }
@@ -315,6 +324,8 @@ body.view-3d .scene3d-hud {
   font-weight: 600;
   padding: 5px 11px;
   border-radius: 10px;
+  white-space: nowrap;
+  flex-shrink: 0;
   cursor: pointer;
   transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease;
 }
@@ -490,6 +501,8 @@ body.view-3d .scene3d-hud {
   font-weight: 600;
   padding: 3px 8px;
   border-radius: 999px;
+  white-space: nowrap;
+  flex-shrink: 0;
   cursor: pointer;
   transition: all 0.15s ease;
 }
@@ -811,27 +824,30 @@ body.in-3d-game .scene3d-hud {
     display: none !important;
   }
 
-  /* 手机端折叠状态将「展开控制」放到右上角（顶栏下方），彻底远离左下摇杆和右下动作键 */
+  /* 手机端折叠状态将「展开控制」放到右上角（顶栏下方），与左上胶囊等高齐平 */
   body.view-3d.s3d-hud-collapsed .scene3d-hud {
     top: 64px;
     right: 10px;
     left: auto;
     bottom: auto;
     transform: none;
-    padding: 4px 8px;
+    padding: 0;
+    border-radius: 999px;
   }
 
   body.view-3d.s3d-hud-collapsed #s3d-hud-expand-btn {
-    padding: 4px 9px;
+    padding: 5px 10px;
     font-size: 11.5px;
+    line-height: 1.35;
     border: none;
     background: transparent;
   }
 
   body.view-3d:not(.s3d-hud-collapsed) .scene3d-hud {
-    top: 106px;
+    top: 100px;
     bottom: auto;
-    max-width: calc(100vw - 20px);
+    width: calc(100vw - 20px);
+    max-width: 680px;
     padding: 8px 10px;
   }
 
@@ -911,39 +927,149 @@ body.in-3d-game .scene3d-hud {
   }
 }
 
-/* 横屏手机进一步收紧高度，保留最大 3D 视野 */
+/* 横屏手机（如 844×390）专项精简：超薄顶栏、单行 4 列选项栏、全屏无遮挡视野 */
 @media (max-height: 480px) and (max-width: 960px) {
+  body.view-3d .home-topbar {
+    min-height: 40px !important;
+    padding: 4px max(10px, env(safe-area-inset-right)) 4px max(10px, env(safe-area-inset-left)) !important;
+  }
+
+  body.view-3d .home-topbar .glass-btn,
+  body.view-3d .home-topbar .brand-pill {
+    padding: 4px 8px !important;
+    font-size: 11.5px !important;
+    min-height: 28px !important;
+  }
+
+  body.view-3d .s3d-rail-toggle,
+  body.view-3d.s3d-hud-collapsed .scene3d-hud {
+    top: 46px !important;
+  }
+
+  body.view-3d:not(.s3d-hud-collapsed) .scene3d-hud {
+    top: 46px !important;
+    width: min(calc(100vw - 24px), 680px);
+    padding: 6px 10px;
+  }
+
+  body.view-3d .scene3d-games-drawer {
+    top: 44px;
+    max-height: calc(100dvh - 54px);
+    padding: 8px 10px;
+    width: min(calc(100vw - 24px), 760px);
+  }
+
+  body.view-3d .s3d-gd-head {
+    margin-bottom: 6px;
+    font-size: 12px;
+  }
+
+  body.view-3d .s3d-gd-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  body.view-3d .s3d-gd-card {
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 6px 7px;
+    gap: 5px;
+  }
+
+  body.view-3d .s3d-gd-title {
+    font-size: 11.5px;
+  }
+
+  body.view-3d .s3d-gd-place {
+    display: none;
+  }
+
+  body.view-3d .s3d-gd-btns {
+    width: 100%;
+    justify-content: flex-end;
+  }
+
+  /* 横屏小游戏底部栏极致压缩：4 选项排成 1 行，把 75%+ 高度留给 3D 舞台 */
+  body.view-3d .scene3d-game-overlay {
+    bottom: max(6px, env(safe-area-inset-bottom));
+    width: min(calc(100vw - 20px), 780px);
+  }
+
+  body.view-3d.in-3d-redpacket .scene3d-game-overlay {
+    top: 44px;
+    bottom: auto;
+  }
+
+  body.view-3d .g3d-bar {
+    padding: 6px 10px;
+    gap: 4px;
+    border-radius: 12px;
+  }
+
+  body.view-3d .g3d-quiz-q {
+    font-size: 12px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  body.view-3d .g3d-quiz-opts {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 5px;
+  }
+
+  body.view-3d .g3d-opt-btn {
+    padding: 5px 6px;
+    font-size: 11.5px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  body.view-3d .scene3d-joystick {
+    left: max(14px, env(safe-area-inset-left));
+    bottom: max(12px, env(safe-area-inset-bottom));
+  }
+
   body.view-3d .scene3d-joy-base {
-    width: 92px;
-    height: 92px;
+    width: 88px;
+    height: 88px;
   }
 
   body.view-3d .scene3d-joy-knob {
-    width: 38px;
-    height: 38px;
+    width: 36px;
+    height: 36px;
   }
 
   body.view-3d .scene3d-mobile-pad {
-    width: 138px;
-    height: 132px;
+    right: max(12px, env(safe-area-inset-right));
+    bottom: max(12px, env(safe-area-inset-bottom));
+    width: 132px;
+    height: 126px;
   }
 
   body.view-3d .s3d-mp-btn--jump {
-    width: 54px;
-    height: 54px;
+    width: 52px;
+    height: 52px;
   }
 
   body.view-3d .s3d-mp-btn--laugh,
   body.view-3d .s3d-mp-btn--interact {
-    width: 44px;
-    height: 44px;
+    width: 42px;
+    height: 42px;
     font-size: 14px;
   }
 
   body.view-3d .s3d-mp-btn--games {
-    width: 42px;
-    height: 42px;
-    font-size: 14px;
+    width: 40px;
+    height: 40px;
+    font-size: 13px;
+  }
+
+  body.view-3d .scene3d-prompt {
+    bottom: 16px;
+    font-size: 11.5px;
+    padding: 5px 12px;
   }
 }
 

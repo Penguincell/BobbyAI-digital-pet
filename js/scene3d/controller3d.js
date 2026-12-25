@@ -1161,8 +1161,10 @@
           const railOpen = document.body.classList.contains("s3d-rail-open");
           const minX = (w > 920 && railOpen) ? 395 : 165;
           const maxX = Math.max(minX, w - 175);
+          const minY = h <= 480 ? 84 : 108;
+          const maxY = h <= 480 ? Math.max(minY, h - 108) : Math.max(minY, h - 175);
           bubbleEl.style.left = `${Math.max(minX, Math.min(maxX, sx))}px`;
-          bubbleEl.style.top = `${Math.max(108, Math.min(h - 175, sy - 18))}px`;
+          bubbleEl.style.top = `${Math.max(minY, Math.min(maxY, sy - 16))}px`;
           bubbleEl.style.opacity = "1";
         } else {
           bubbleEl.style.opacity = "0";
