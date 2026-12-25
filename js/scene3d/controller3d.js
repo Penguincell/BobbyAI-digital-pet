@@ -329,6 +329,26 @@
       }
     }
 
+    const BOBBY_ACTIONS = {
+      lecture: { dur: 3.4, line: "🎤 同学们看黑板！这道特征值与线性变换我讲三遍了！" },
+      dance: { dur: 3.6, line: "💃 下课了！全班起立跟着奶娃跳一段《伟伟道来》摇摆舞！" },
+      backflip: { dur: 1.45, line: "🤸 嘿！看奶娃原地 360° 后空翻落地！" },
+      bow: { dur: 2.2, line: "🙇 感谢各位深中同学捧场！数学竞赛必拿金牌！" },
+      nap: { dur: 3.4, line: "😴 让我课间眯五分钟……（惊醒！）诶！下节还是数学课！" }
+    };
+
+    function triggerBobbyAction(actKey) {
+      const cfg = BOBBY_ACTIONS[actKey];
+      if (!cfg || !naiwa) return;
+      if (actKey === "backflip" && player.y <= player.groundY + 0.05) {
+        player.vy = 6.4;
+        player.jumpsUsed = 1;
+      }
+      naiwa.triggerEmote(actKey, cfg.dur);
+      show3DBubble(cfg.line, 3400);
+      if (window.BobbySound && window.BobbySound.pop) window.BobbySound.pop();
+    }
+
     function triggerLaugh() {
       if (!naiwa) return;
       const inAir = player.y > player.groundY + 0.08;
@@ -498,7 +518,14 @@
               <button type="button" class="scene3d-w-btn" data-weather="petals">🌸 凤凰花雨</button>
               <button type="button" class="scene3d-w-btn" data-weather="snow">❄️ 飘雪</button>
             </div>
-            <span class="scene3d-hud-hint"><kbd>WASD</kbd> 移动 · <kbd>Q/R</kbd> 转视角 · <kbd>H</kbd> 收起控制栏 · <kbd>B</kbd> 投喂栏</span>
+            <div class="scene3d-weather-group" role="group" aria-label="奶娃动作库">
+              <button type="button" class="scene3d-w-btn" data-emote="lecture" title="快捷键 1">🎤 讲课</button>
+              <button type="button" class="scene3d-w-btn" data-emote="dance" title="快捷键 2">💃 跳舞</button>
+              <button type="button" class="scene3d-w-btn" data-emote="backflip" title="快捷键 3">🤸 后空翻</button>
+              <button type="button" class="scene3d-w-btn" data-emote="bow" title="快捷键 4">🙇 鞠躬</button>
+              <button type="button" class="scene3d-w-btn" data-emote="nap" title="快捷键 5">😴 打盹</button>
+            </div>
+            <span class="scene3d-hud-hint"><kbd>WASD</kbd> 移动 · <kbd>1-5</kbd> 动作 · <kbd>F</kbd> 奶娃笑 · <kbd>H</kbd> 收起</span>
           </div>
         </div>
       `;
@@ -521,6 +548,10 @@
       hudEl.querySelector("#s3d-laugh-btn").addEventListener("click", triggerLaugh);
       hudEl.querySelector("#s3d-jump-btn").addEventListener("click", triggerJump);
       hudEl.querySelector("#s3d-interact-btn").addEventListener("click", triggerInteraction);
+
+      hudEl.querySelectorAll("[data-emote]").forEach((btn) => {
+        btn.addEventListener("click", () => triggerBobbyAction(btn.dataset.emote));
+      });
 
       hudEl.querySelectorAll("[data-weather]").forEach((btn) => {
         btn.addEventListener("click", () => {
@@ -716,6 +747,16 @@
             const btn = document.getElementById("s3d-rail-toggle");
             if (btn) btn.click();
           }
+        } else if (k === "1" && !e.repeat) {
+          triggerBobbyAction("lecture");
+        } else if (k === "2" && !e.repeat) {
+          triggerBobbyAction("dance");
+        } else if (k === "3" && !e.repeat) {
+          triggerBobbyAction("backflip");
+        } else if (k === "4" && !e.repeat) {
+          triggerBobbyAction("bow");
+        } else if (k === "5" && !e.repeat) {
+          triggerBobbyAction("nap");
         }
       });
 
@@ -1228,33 +1269,36 @@
 
       scene = new THREE.Scene();
 
-      // Build procedural PMREM Studio/Classroom Environment Map for crisp PBR reflections!
+      // Build realistic sunlit Sky-to-Horizon-to-Ground PMREM Environment Map for genuine PBR reflections!
       try {
         const pmrem = new THREE.PMREMGenerator(renderer);
         const envScene = new THREE.Scene();
-        envScene.background = new THREE.Color(0xdce6f2);
-        const topPanel = new THREE.Mesh(
-          new THREE.PlaneGeometry(14, 14),
-          new THREE.MeshBasicMaterial({ color: 0xfff8eb, side: THREE.DoubleSide })
+        const envC = document.createElement("canvas");
+        envC.width = 512;
+        envC.height = 256;
+        const ectx = envC.getContext("2d");
+        const eg = ectx.createLinearGradient(0, 0, 0, 256);
+        eg.addColorStop(0.0, "#6fa8dc");
+        eg.addColorStop(0.45, "#d9eaf7");
+        eg.addColorStop(0.52, "#fff2d8");
+        eg.addColorStop(0.65, "#9c8d7a");
+        eg.addColorStop(1.0, "#5c5145");
+        ectx.fillStyle = eg;
+        ectx.fillRect(0, 0, 512, 256);
+        // Bright sunlit window/sun hotspot in HDRI
+        const sunG = ectx.createRadialGradient(140, 82, 4, 140, 82, 46);
+        sunG.addColorStop(0, "rgba(255, 252, 235, 1)");
+        sunG.addColorStop(1, "rgba(255, 240, 200, 0)");
+        ectx.fillStyle = sunG;
+        ectx.fillRect(80, 20, 120, 120);
+        const envTex = new THREE.CanvasTexture(envC);
+        envTex.encoding = THREE.sRGBEncoding;
+        const envDome = new THREE.Mesh(
+          new THREE.SphereGeometry(20, 24, 16),
+          new THREE.MeshBasicMaterial({ map: envTex, side: THREE.BackSide })
         );
-        topPanel.position.set(0, 6, 0);
-        topPanel.rotation.x = Math.PI / 2;
-        envScene.add(topPanel);
-        const winPanel = new THREE.Mesh(
-          new THREE.PlaneGeometry(12, 8),
-          new THREE.MeshBasicMaterial({ color: 0xfff2dc, side: THREE.DoubleSide })
-        );
-        winPanel.position.set(-8, 2, 0);
-        winPanel.rotation.y = Math.PI / 2;
-        envScene.add(winPanel);
-        const floorPanel = new THREE.Mesh(
-          new THREE.PlaneGeometry(16, 16),
-          new THREE.MeshBasicMaterial({ color: 0x9c8e7c, side: THREE.DoubleSide })
-        );
-        floorPanel.position.set(0, -4, 0);
-        floorPanel.rotation.x = Math.PI / 2;
-        envScene.add(floorPanel);
-        scene.environment = pmrem.fromScene(envScene, 0.04).texture;
+        envScene.add(envDome);
+        scene.environment = pmrem.fromScene(envScene, 0.03).texture;
         pmrem.dispose();
       } catch (_) {}
 

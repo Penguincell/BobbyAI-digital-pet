@@ -5,13 +5,24 @@
     const root = new THREE.Group();
     root.name = "NaiwaBobby3D";
 
-    // Soft grounded contact shadow
+    // Soft radial-gradient grounded contact shadow (realistic AO under feet!)
+    const shCanvas = document.createElement("canvas");
+    shCanvas.width = 128;
+    shCanvas.height = 128;
+    const shCtx = shCanvas.getContext("2d");
+    const shGrad = shCtx.createRadialGradient(64, 64, 10, 64, 64, 60);
+    shGrad.addColorStop(0, "rgba(15, 23, 42, 0.42)");
+    shGrad.addColorStop(0.55, "rgba(15, 23, 42, 0.18)");
+    shGrad.addColorStop(1, "rgba(15, 23, 42, 0)");
+    shCtx.fillStyle = shGrad;
+    shCtx.fillRect(0, 0, 128, 128);
+    const shTex = new THREE.CanvasTexture(shCanvas);
     const shadowDisc = new THREE.Mesh(
-      new THREE.CircleGeometry(0.46, 28),
-      new THREE.MeshBasicMaterial({ color: 0x0f172a, transparent: true, opacity: 0.24, depthWrite: false })
+      new THREE.PlaneGeometry(1.12, 1.12),
+      new THREE.MeshBasicMaterial({ map: shTex, transparent: true, depthWrite: false })
     );
     shadowDisc.rotation.x = -Math.PI / 2;
-    shadowDisc.position.y = 0.015;
+    shadowDisc.position.y = 0.014;
     root.add(shadowDisc);
 
     // Wrapper that receives jump, bounce, squash-stretch, inflation scale, and waddle roll
@@ -191,6 +202,73 @@
           const hop = Math.sin(p * Math.PI * 3);
           bounceY += Math.max(0, hop) * 0.14;
           squashY = 1 + Math.sin(p * Math.PI * 6) * 0.06;
+        } else if (emote.type === "lecture") {
+          // 🎤 讲课挥麦：激情点题、左右扫视全班、打拍子讲《伟伟道来》
+          const beat = Math.sin(emote.timer * 7.5);
+          spinePitch = 0.12 + beat * 0.11;
+          headPitch = -0.06 + Math.sin(emote.timer * 15) * 0.09;
+          headYaw = Math.sin(emote.timer * 2.4) * 0.36;
+          rollZ = Math.sin(emote.timer * 3.8) * 0.075;
+          bounceY += Math.abs(beat) * 0.045;
+          squashY = 1 + beat * 0.03;
+        } else if (emote.type === "dance") {
+          // 💃 开心摇摆舞：节奏摇摆、交替踢腿、收尾转圈蹦跳
+          const beat = emote.timer * 9.0;
+          rollZ = Math.sin(beat) * 0.19;
+          spinePitch = Math.sin(beat * 2) * 0.10;
+          headYaw = Math.cos(beat) * 0.24;
+          legLRot = Math.sin(beat) * 0.52;
+          legRRot = -Math.sin(beat) * 0.52;
+          bounceY += Math.abs(Math.sin(beat)) * 0.11;
+          squashY = 1 + Math.sin(beat * 2) * 0.055;
+          if (p > 0.72) {
+            const sp = (p - 0.72) / 0.28;
+            spinY = sp * Math.PI * 2;
+            bounceY += Math.sin(sp * Math.PI) * 0.18;
+          }
+        } else if (emote.type === "backflip") {
+          // 🤸 原地后空翻：蓄力下蹲 -> 腾空 360° 后空翻 -> 帅气落地缓冲
+          if (p < 0.18) {
+            const k = p / 0.18;
+            squashY = 1 - 0.18 * Math.sin(k * Math.PI * 0.5);
+            spinePitch = 0.28 * k;
+          } else if (p < 0.84) {
+            const fp = (p - 0.18) / 0.66;
+            pitchX = -fp * Math.PI * 2;
+            bounceY += Math.sin(fp * Math.PI) * 1.15;
+            legLRot = 0.55;
+            legRRot = 0.45;
+            squashY = 1.06;
+          } else {
+            const lp = (p - 0.84) / 0.16;
+            squashY = 1 - 0.15 * Math.sin(lp * Math.PI);
+            spinePitch = 0.16 * (1 - lp);
+          }
+        } else if (emote.type === "bow") {
+          // 🙇 鞠躬致谢：恭敬深鞠躬后弹跳起身
+          let bend = 0;
+          if (p < 0.30) bend = p / 0.30;
+          else if (p < 0.70) bend = 1;
+          else bend = (1 - p) / 0.30;
+          const ease = bend * bend * (3 - 2 * bend);
+          spinePitch = 0.62 * ease;
+          headPitch = 0.26 * ease;
+          pitchX = 0.22 * ease;
+          squashY = 1 - 0.05 * ease;
+        } else if (emote.type === "nap") {
+          // 😴 课间打盹：慢慢垂头晃脑，最后猛然惊醒小跳一下
+          if (p < 0.82) {
+            const droop = Math.min(1, p / 0.45);
+            spinePitch = 0.22 * droop + Math.sin(emote.timer * 2.2) * 0.04;
+            headPitch = 0.38 * droop + Math.sin(emote.timer * 2.2) * 0.06;
+            rollZ = Math.sin(emote.timer * 1.5) * 0.08 * droop;
+            squashY = 0.96 + Math.sin(emote.timer * 2.2) * 0.025;
+          } else {
+            const wake = (p - 0.82) / 0.18;
+            bounceY += Math.sin(wake * Math.PI) * 0.20;
+            headPitch = -0.18 * Math.sin(wake * Math.PI);
+            squashY = 1 + Math.sin(wake * Math.PI) * 0.09;
+          }
         }
       }
 

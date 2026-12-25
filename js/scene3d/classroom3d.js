@@ -112,28 +112,64 @@
 
   function createPavingTexture() {
     const c = document.createElement("canvas");
-    c.width = 512;
-    c.height = 512;
+    c.width = 1024;
+    c.height = 1024;
     const ctx = c.getContext("2d");
-    ctx.fillStyle = "#5c5953"; // crisp dark stone grout
-    ctx.fillRect(0, 0, 512, 512);
-    const step = 128;
-    for (let y = 0; y < 512; y += step) {
-      for (let x = 0; x < 512; x += step) {
-        const s = (((x * 3 + y * 5) / step) % 5) * 4 - 8;
-        ctx.fillStyle = `rgb(${132 + s}, ${128 + s}, ${121 + s})`;
-        ctx.fillRect(x + 3, y + 3, step - 6, step - 6);
+    ctx.fillStyle = "#4d4944"; // deep realistic stone grout
+    ctx.fillRect(0, 0, 1024, 1024);
+    const step = 256;
+    for (let y = 0; y < 1024; y += step) {
+      for (let x = 0; x < 1024; x += step) {
+        const s = (((x * 3 + y * 5) / step) % 7) * 3 - 10;
+        const grad = ctx.createLinearGradient(x, y, x + step, y + step);
+        grad.addColorStop(0, `rgb(${136 + s}, ${131 + s}, ${123 + s})`);
+        grad.addColorStop(1, `rgb(${124 + s}, ${119 + s}, ${112 + s})`);
+        ctx.fillStyle = grad;
+        ctx.fillRect(x + 4, y + 4, step - 8, step - 8);
       }
     }
-    // Fine granite grain
-    for (let i = 0; i < 1600; i++) {
-      ctx.fillStyle = i % 2 === 0 ? "rgba(0,0,0,0.05)" : "rgba(255,255,255,0.05)";
-      ctx.fillRect((i * 113 + 7) % 512, (i * 67 + 19) % 512, 2, 2);
+    // Multi-scale realistic granite & weathering mineral speckles
+    for (let i = 0; i < 6500; i++) {
+      const px = (i * 197 + 13) % 1024;
+      const py = (i * 131 + 37) % 1024;
+      const sz = i % 7 === 0 ? 3 : 2;
+      ctx.fillStyle = i % 3 === 0 ? "rgba(30,26,22,0.08)" : (i % 3 === 1 ? "rgba(255,250,242,0.07)" : "rgba(85,78,70,0.06)");
+      ctx.fillRect(px, py, sz, sz);
     }
     const tex = new THREE.CanvasTexture(c);
     tex.wrapS = THREE.RepeatWrapping;
     tex.wrapT = THREE.RepeatWrapping;
-    tex.repeat.set(14, 20);
+    tex.repeat.set(12, 18);
+    tex.anisotropy = 8;
+    tex.encoding = THREE.sRGBEncoding;
+    return tex;
+  }
+
+  function createFoliageTexture(isBlossom) {
+    const c = document.createElement("canvas");
+    c.width = 512;
+    c.height = 512;
+    const ctx = c.getContext("2d");
+    ctx.fillStyle = isBlossom ? "#7a1d13" : "#24401d";
+    ctx.fillRect(0, 0, 512, 512);
+    const palette = isBlossom
+      ? ["#8f2216", "#a82d1a", "#c4421f", "#6b1810", "#d95b2b", "#3a4f22"]
+      : ["#233d1c", "#2d4f24", "#3b662d", "#1c3316", "#4b7a38", "#335927"];
+    for (let i = 0; i < 1600; i++) {
+      const x = (i * 163 + 19) % 512;
+      const y = (i * 97 + 41) % 512;
+      const rx = 5 + (i % 7) * 2.2;
+      const ry = 3 + (i % 4) * 1.4;
+      const ang = ((i * 37) % 314) / 100;
+      ctx.fillStyle = palette[i % palette.length];
+      ctx.beginPath();
+      ctx.ellipse(x, y, rx, ry, ang, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    const tex = new THREE.CanvasTexture(c);
+    tex.wrapS = THREE.RepeatWrapping;
+    tex.wrapT = THREE.RepeatWrapping;
+    tex.repeat.set(3, 3);
     tex.encoding = THREE.sRGBEncoding;
     return tex;
   }
@@ -307,28 +343,45 @@
 
   function createRedBrickTexture() {
     const c = document.createElement("canvas");
-    c.width = 512;
-    c.height = 512;
+    c.width = 1024;
+    c.height = 1024;
     const ctx = c.getContext("2d");
-    ctx.fillStyle = "#c9bab0";
-    ctx.fillRect(0, 0, 512, 512);
+    // Realistic recessed warm-grey cement mortar (NO stark white cartoon lines!)
+    ctx.fillStyle = "#6c635b";
+    ctx.fillRect(0, 0, 1024, 1024);
 
-    const rows = 16;
-    const cols = 6;
-    const rh = 512 / rows;
-    const cw = 512 / cols;
-    const palette = ["#a64634", "#983e2e", "#b2503d", "#8d3829", "#a94b38"];
+    const rows = 20;
+    const cols = 8;
+    const rh = 1024 / rows;
+    const cw = 1024 / cols;
+    // Authentic Shenzhen Middle School Nigang deep terracotta / burnt-umber masonry palette
+    const palette = ["#8a3829", "#7d3124", "#96402f", "#732d21", "#853628", "#913d2c", "#6b281d"];
     for (let r = 0; r < rows; r++) {
       const off = (r % 2) * (cw * 0.5);
       for (let col = -1; col <= cols; col++) {
-        ctx.fillStyle = palette[(r * 7 + col * 3 + 12) % palette.length];
-        ctx.fillRect(col * cw + off + 2, r * rh + 2, cw - 4, rh - 4);
+        const bx = col * cw + off + 3;
+        const by = r * rh + 3;
+        const bw = cw - 6;
+        const bh = rh - 6;
+        ctx.fillStyle = palette[(r * 7 + col * 5 + 21) % palette.length];
+        ctx.fillRect(bx, by, bw, bh);
+        // Subtle top-edge highlight & bottom-edge shadow per brick for tactile depth
+        ctx.fillStyle = "rgba(255,220,190,0.06)";
+        ctx.fillRect(bx, by, bw, 4);
+        ctx.fillStyle = "rgba(25,10,6,0.14)";
+        ctx.fillRect(bx, by + bh - 4, bw, 4);
       }
+    }
+    // Fine terracotta clay grain & subtle weathering
+    for (let i = 0; i < 8000; i++) {
+      ctx.fillStyle = i % 2 === 0 ? "rgba(20,8,5,0.09)" : "rgba(235,195,165,0.06)";
+      ctx.fillRect((i * 211 + 17) % 1024, (i * 139 + 29) % 1024, 3, 2);
     }
     const tex = new THREE.CanvasTexture(c);
     tex.wrapS = THREE.RepeatWrapping;
     tex.wrapT = THREE.RepeatWrapping;
-    tex.repeat.set(10, 6);
+    tex.repeat.set(8, 5);
+    tex.anisotropy = 8;
     tex.encoding = THREE.sRGBEncoding;
     return tex;
   }
@@ -730,6 +783,8 @@
     const backCultureTex = createCampusSignTexture("高二(1)班 · 深圳中学数学竞赛光荣榜", "天上天下，唯我独尊  ·  《伟伟道来》每日一题  ·  CMO 冲金班", "#1a3529", "#fde68a");
     const escapeCorridorTex = createCampusSignTexture("🏃 12:15 逃拖堂冲刺通道 →", "趁 Bobby 写板书，全速冲向泥岗食堂！", "#0f3d2e", "#6ee7b7");
     const archGlassTex = createArchGlassTexture();
+    const foliageGreenTex = createFoliageTexture(false);
+    const foliageBlossomTex = createFoliageTexture(true);
     const daySkyTex = createSkyDomeTexture("day");
     const sunsetSkyTex = createSkyDomeTexture("sunset");
     const rainSkyTex = createSkyDomeTexture("rain");
@@ -895,9 +950,21 @@
               obj.material = new THREE.MeshStandardMaterial({
                 map: brickTex,
                 bumpMap: brickTex,
-                bumpScale: 0.025,
-                color: 0xd8a898,
-                roughness: 0.86
+                bumpScale: 0.036,
+                color: 0xe6d2c8,
+                roughness: 0.88,
+                metalness: 0.02
+              });
+            } else if (n.startsWith("TreeCrown") || n.startsWith("SillPlant")) {
+              const isBlossom = matName.includes("Phoenix");
+              const fTex = isBlossom ? foliageBlossomTex : foliageGreenTex;
+              obj.material = new THREE.MeshStandardMaterial({
+                map: fTex,
+                bumpMap: fTex,
+                bumpScale: 0.045,
+                color: isBlossom ? 0xebcfc2 : 0xdbe6d5,
+                roughness: 0.86,
+                metalness: 0.0
               });
             } else if (n.startsWith("CeilingSlat") || n.startsWith("RoofBack") || n.startsWith("Rafter") || n === "CentralRidgeBeam" || n === "CorridorCeiling") {
               obj.material = new THREE.MeshStandardMaterial({
