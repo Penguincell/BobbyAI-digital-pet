@@ -720,23 +720,23 @@
         };
       }
 
-      // Auto-return to 3D mode whenever a 2D-stage mini-game launched from 3D closes!
-      function wrapGameClose(obj, fnName) {
-        if (!obj || typeof obj[fnName] !== "function") return;
-        const orig = obj[fnName];
-        obj[fnName] = function (...args) {
-          const res = orig.apply(this, args);
-          if (returnTo3DAfterGame) {
+      // Auto-return to 3D mode whenever ANY 2D-stage mini-game exits (via button, Escape, or game end)!
+      const sceneEl = document.getElementById("classroom-scene");
+      const STAGE_GAME_CLASSES = ["is-escape-mode", "is-fanpai-mode", "is-complex-mode", "is-chalktoss-mode"];
+      let hadStageGame = false;
+      if (sceneEl && typeof MutationObserver !== "undefined") {
+        const obs = new MutationObserver(() => {
+          const hasAny = STAGE_GAME_CLASSES.some((cls) => sceneEl.classList.contains(cls));
+          if (hasAny) {
+            hadStageGame = true;
+          } else if (hadStageGame && returnTo3DAfterGame) {
+            hadStageGame = false;
             returnTo3DAfterGame = false;
-            setTimeout(() => set3DMode(true), 60);
+            setTimeout(() => set3DMode(true), 80);
           }
-          return res;
-        };
+        });
+        obs.observe(sceneEl, { attributes: true, attributeFilter: ["class"] });
       }
-      wrapGameClose(Bobby.escape, "closeEscapeModal");
-      wrapGameClose(Bobby.fanpai, "closeFanpai");
-      wrapGameClose(Bobby.complex, "closeComplex");
-      wrapGameClose(Bobby.chalktoss, "closeChalkToss");
 
       // Also auto-switch to 2D if user clicks a 2D-stage game from the topbar/pranks menu while in 3D!
       function wrapGameOpen(obj, fnName) {
