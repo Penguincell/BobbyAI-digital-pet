@@ -471,34 +471,65 @@ hood_pts = [
 add_tube("HoodieHood", hood_pts, m_hoodie, parent=torso_pivot)
 
 # =========================================================
-# 8. HOODIE SLEEVES + OLIVE-YELLOW 4-FINGER HANDS + WHITE MIC!
+# 8. SMOOTH ROUNDED HOODIE SLEEVES + OLIVE-YELLOW 4-FINGER HANDS + WHITE MIC
+#    (Smooth organic curve with Catmull-Rom NURBS spline — zero blocky elbow bends!)
 # =========================================================
-# Right arm (-X) curving inward holding white microphone!
+def add_smooth_nurbs_tube(name, points_radii, mat, parent=None):
+    curve_data = bpy.data.curves.new(name + "_curve", type='CURVE')
+    curve_data.dimensions = '3D'
+    curve_data.resolution_u = 20
+    curve_data.bevel_depth = 1.0
+    curve_data.bevel_resolution = 10
+    curve_data.use_fill_caps = True
+
+    spline = curve_data.splines.new('NURBS')
+    spline.points.add(len(points_radii) - 1)
+    for i, (x, y, z, r) in enumerate(points_radii):
+        spline.points[i].co = (x, y, z, 1.0)
+        spline.points[i].radius = r
+    spline.use_endpoint_u = True
+    spline.order_u = min(4, len(points_radii))
+
+    obj = bpy.data.objects.new(name, curve_data)
+    scene.collection.objects.link(obj)
+    obj.data.materials.append(mat)
+    bpy.context.view_layer.objects.active = obj
+    obj.select_set(True)
+    bpy.ops.object.convert(target='MESH')
+    obj = bpy.context.active_object
+    set_smooth(obj)
+    if parent:
+        attach_to_pivot(obj, parent)
+    obj.select_set(False)
+    return obj
+
+# Right arm (-X) curving smoothly inward holding white microphone!
 slv_r_pts = [
-    (-0.33,  0.00, 0.94, 0.122),
-    (-0.45, -0.06, 0.78, 0.110),
-    (-0.39, -0.26, 0.67, 0.092),
+    (-0.30,  0.02, 0.96, 0.125),
+    (-0.44, -0.02, 0.85, 0.118),
+    (-0.46, -0.14, 0.72, 0.106),
+    (-0.37, -0.28, 0.67, 0.088),
 ]
-add_tube("Sleeve_R", slv_r_pts, m_hoodie, parent=arm_l_pivot)
-add_sphere("Hand_R", 0.072, (-0.31, -0.34, 0.65), scale=(1.05, 0.95, 0.85), mat=m_hand_olive, parent=arm_l_pivot)
-# Cute fingers wrapping mic
+add_smooth_nurbs_tube("Sleeve_R", slv_r_pts, m_hoodie, parent=arm_l_pivot)
+add_sphere("Hand_R", 0.068, (-0.31, -0.335, 0.665), scale=(1.05, 0.95, 0.86), mat=m_hand_olive, parent=arm_l_pivot)
 for fi in range(3):
-    add_sphere(f"FingerR_{fi}", 0.022, (-0.25, -0.365, 0.625 + fi * 0.026), scale=(1.4, 0.85, 0.72), mat=m_hand_olive, parent=arm_l_pivot)
+    add_sphere(f"FingerR_{fi}", 0.021, (-0.255, -0.365, 0.640 + fi * 0.025), scale=(1.45, 0.85, 0.72), mat=m_hand_olive, parent=arm_l_pivot)
 
-# White handheld microphone tilted slightly inward (matching turnaround!)
-add_tube("MicHandle", [(-0.28, -0.37, 0.56, 0.026), (-0.25, -0.385, 0.72, 0.030)], m_mic_body, parent=arm_l_pivot)
-add_sphere("MicHead", 0.048, (-0.242, -0.390, 0.762), scale=(0.95, 0.95, 1.06), mat=m_mic_head, parent=arm_l_pivot)
+# White handheld microphone held naturally in right hand
+add_smooth_nurbs_tube("MicHandle", [(-0.28, -0.375, 0.56, 0.024), (-0.265, -0.382, 0.65, 0.027), (-0.25, -0.390, 0.74, 0.030)], m_mic_body, parent=arm_l_pivot)
+add_sphere("MicHead", 0.048, (-0.244, -0.394, 0.782), scale=(0.95, 0.95, 1.06), mat=m_mic_head, parent=arm_l_pivot)
 
-# Left arm (+X) curving inward resting gently on tummy
+# Left arm (+X) curving smoothly inward resting gently on tummy
 slv_l_pts = [
-    (0.33,  0.00, 0.94, 0.122),
-    (0.45, -0.06, 0.78, 0.110),
-    (0.39, -0.26, 0.67, 0.092),
+    (0.30,  0.02, 0.96, 0.125),
+    (0.44, -0.02, 0.85, 0.118),
+    (0.46, -0.14, 0.72, 0.106),
+    (0.37, -0.28, 0.67, 0.088),
 ]
-add_tube("Sleeve_L", slv_l_pts, m_hoodie, parent=arm_r_pivot)
-add_sphere("Hand_L", 0.072, (0.30, -0.35, 0.64), scale=(1.05, 0.95, 0.85), mat=m_hand_olive, parent=arm_r_pivot)
+add_smooth_nurbs_tube("Sleeve_L", slv_l_pts, m_hoodie, parent=arm_r_pivot)
+add_sphere("Hand_L", 0.068, (0.305, -0.34, 0.66), scale=(1.05, 0.95, 0.86), mat=m_hand_olive, parent=arm_r_pivot)
 for fi in range(3):
-    add_sphere(f"FingerL_{fi}", 0.022, (0.23, -0.38, 0.615 + fi * 0.026), scale=(1.4, 0.85, 0.72), mat=m_hand_olive, parent=arm_r_pivot)
+    add_sphere(f"FingerL_{fi}", 0.021, (0.24, -0.375, 0.635 + fi * 0.025), scale=(1.45, 0.85, 0.72), mat=m_hand_olive, parent=arm_r_pivot)
 
 # =========================================================
 # 9. TAPERED GOLDEN-YELLOW LEGS & FLAT OLIVE-BROWN 3-TOED FEET

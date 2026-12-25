@@ -1,6 +1,92 @@
 (function () {
   window.Bobby = window.Bobby || {};
 
+  function createWallPlasterTexture() {
+    const c = document.createElement("canvas");
+    c.width = 512;
+    c.height = 512;
+    const ctx = c.getContext("2d");
+    // Subtle vertical ambient-occlusion gradient (warmer near ceiling/floor like real room!)
+    const grad = ctx.createLinearGradient(0, 0, 0, 512);
+    grad.addColorStop(0, "#e2ddd4");
+    grad.addColorStop(0.15, "#ece8e1");
+    grad.addColorStop(0.85, "#eae5dd");
+    grad.addColorStop(1, "#dad4c9");
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, 512, 512);
+    // Fine plaster micro-grain
+    for (let i = 0; i < 2400; i++) {
+      ctx.fillStyle = i % 2 === 0 ? "rgba(0,0,0,0.018)" : "rgba(255,255,255,0.03)";
+      ctx.fillRect((i * 131 + 17) % 512, (i * 83 + 29) % 512, 2, 2);
+    }
+    const tex = new THREE.CanvasTexture(c);
+    tex.wrapS = THREE.RepeatWrapping;
+    tex.wrapT = THREE.ClampToEdgeWrapping;
+    tex.encoding = THREE.sRGBEncoding;
+    return tex;
+  }
+
+  function createCampusPosterTexture() {
+    const c = document.createElement("canvas");
+    c.width = 256;
+    c.height = 384;
+    const ctx = c.getContext("2d");
+    ctx.fillStyle = "#fdf8f2";
+    ctx.fillRect(0, 0, 256, 384);
+    ctx.fillStyle = "#c8232c";
+    ctx.fillRect(0, 0, 256, 76);
+    ctx.fillStyle = "#fde047";
+    ctx.font = "bold 20px sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText("社会主义核心价值观", 128, 48);
+
+    const rows = [
+      ["国家", "富强 民主 文明 和谐"],
+      ["社会", "自由 平等 公正 法治"],
+      ["公民", "爱国 敬业 诚信 友善"]
+    ];
+    rows.forEach(([tag, words], i) => {
+      const y = 128 + i * 74;
+      ctx.strokeStyle = "#b91c1c";
+      ctx.lineWidth = 2;
+      ctx.strokeRect(20, y - 24, 52, 34);
+      ctx.fillStyle = "#b91c1c";
+      ctx.font = "bold 16px sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(tag, 46, y - 2);
+      ctx.fillStyle = "#1e293b";
+      ctx.font = "bold 15px sans-serif";
+      ctx.textAlign = "left";
+      ctx.fillText(words, 84, y - 2);
+    });
+    ctx.fillStyle = "#c8232c";
+    ctx.fillRect(0, 354, 256, 30);
+    const tex = new THREE.CanvasTexture(c);
+    tex.encoding = THREE.sRGBEncoding;
+    tex.flipY = false;
+    return tex;
+  }
+
+  function createOakWoodTexture() {
+    const c = document.createElement("canvas");
+    c.width = 512;
+    c.height = 512;
+    const ctx = c.getContext("2d");
+    ctx.fillStyle = "#c29b6c";
+    ctx.fillRect(0, 0, 512, 512);
+    for (let i = 0; i < 90; i++) {
+      const shade = ((i * 23) % 20) - 10;
+      ctx.fillStyle = `rgb(${190 + shade}, ${152 + Math.round(shade * 0.8)}, ${105 + Math.round(shade * 0.6)})`;
+      ctx.fillRect(0, i * 6, 512, 5);
+    }
+    const tex = new THREE.CanvasTexture(c);
+    tex.wrapS = THREE.RepeatWrapping;
+    tex.wrapT = THREE.RepeatWrapping;
+    tex.repeat.set(2, 2);
+    tex.encoding = THREE.sRGBEncoding;
+    return tex;
+  }
+
   function createTerrazzoFloorTexture() {
     const c = document.createElement("canvas");
     c.width = 512;
@@ -397,6 +483,9 @@
     const floorTex = createTerrazzoFloorTexture();
     const brickTex = createRedBrickTexture();
     const woodTex = createWoodGrainTexture();
+    const wallTex = createWallPlasterTexture();
+    const oakTex = createOakWoodTexture();
+    const posterTex = createCampusPosterTexture();
 
     // Load high-detail Blender 5.3.0 Shenzhen Middle School Nigang Classroom GLB!
     if (THREE.GLTFLoader) {
@@ -438,11 +527,45 @@
             } else if (n === "ClassboardScreen") {
               obj.material = new THREE.MeshBasicMaterial({ map: classboardTex });
             } else if (n === "ClassroomFloor") {
-              obj.material = new THREE.MeshStandardMaterial({ map: floorTex, roughness: 0.58, metalness: 0.06 });
+              obj.material = new THREE.MeshStandardMaterial({
+                map: floorTex,
+                bumpMap: floorTex,
+                bumpScale: 0.008,
+                roughness: 0.38,
+                metalness: 0.06
+              });
+            } else if (n === "FrontWall" || n === "BackWall" || n === "FrontGable" || n === "BackGable" || n.startsWith("LeftWall") || n.startsWith("RightWall") || n.endsWith("Header")) {
+              obj.material = new THREE.MeshStandardMaterial({
+                map: wallTex,
+                bumpMap: wallTex,
+                bumpScale: 0.005,
+                roughness: 0.88,
+                metalness: 0.0
+              });
+            } else if (n === "WallPoster") {
+              obj.material = new THREE.MeshStandardMaterial({ map: posterTex, roughness: 0.55 });
+            } else if (n === "PodiumBody" || n.includes("Jamb") || n.includes("SideL") || n.includes("SideR")) {
+              obj.material = new THREE.MeshStandardMaterial({
+                map: oakTex,
+                bumpMap: oakTex,
+                bumpScale: 0.01,
+                roughness: 0.52
+              });
             } else if (n === "NigangOppBuilding" || n === "CorridorParapet" || n.startsWith("CorridorPillar") || n.startsWith("CorridorEnd")) {
-              obj.material = new THREE.MeshStandardMaterial({ map: brickTex, roughness: 0.85 });
+              obj.material = new THREE.MeshStandardMaterial({
+                map: brickTex,
+                bumpMap: brickTex,
+                bumpScale: 0.032,
+                roughness: 0.86
+              });
             } else if (n.startsWith("CeilingSlat") || n.startsWith("RoofBack") || n.startsWith("Rafter") || n === "CentralRidgeBeam" || n === "CorridorCeiling") {
-              obj.material = new THREE.MeshStandardMaterial({ map: woodTex, color: n.startsWith("CeilingSlat") ? 0xd9c2a8 : 0x9c7b5c, roughness: 0.68 });
+              obj.material = new THREE.MeshStandardMaterial({
+                map: woodTex,
+                bumpMap: woodTex,
+                bumpScale: 0.014,
+                color: n.startsWith("CeilingSlat") ? 0xd9c2a8 : 0x9c7b5c,
+                roughness: 0.62
+              });
             } else if (n.startsWith("LedGlow")) {
               const m = new THREE.MeshStandardMaterial({
                 color: 0xffffff,
