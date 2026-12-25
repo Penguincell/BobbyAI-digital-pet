@@ -180,23 +180,50 @@
     return tex;
   }
 
-  function createSkyDomeTexture(isNight) {
+  function createSkyDomeTexture(mode) {
     const c = document.createElement("canvas");
     c.width = 1024;
     c.height = 512;
     const ctx = c.getContext("2d");
     const grad = ctx.createLinearGradient(0, 0, 0, 512);
-    if (isNight) {
+    if (mode === "night") {
       grad.addColorStop(0, "#070d1c");
       grad.addColorStop(0.55, "#12213d");
       grad.addColorStop(1, "#1e2e4f");
       ctx.fillStyle = grad;
       ctx.fillRect(0, 0, 1024, 512);
-      // Soft stars
-      for (let i = 0; i < 240; i++) {
+      for (let i = 0; i < 260; i++) {
         ctx.fillStyle = `rgba(255,255,255,${0.25 + (i % 5) * 0.14})`;
         ctx.fillRect((i * 197 + 13) % 1024, (i * 73 + 11) % 280, i % 4 === 0 ? 2 : 1, i % 4 === 0 ? 2 : 1);
       }
+    } else if (mode === "sunset") {
+      grad.addColorStop(0, "#2c4c82");
+      grad.addColorStop(0.38, "#8c5b7c");
+      grad.addColorStop(0.68, "#e68a65");
+      grad.addColorStop(0.88, "#f7c47c");
+      grad.addColorStop(1, "#f2b880");
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 1024, 512);
+      for (let i = 0; i < 18; i++) {
+        const cx = (i * 157 + 40) % 1024;
+        const cy = 120 + (i * 41) % 150;
+        const rx = 68 + (i % 4) * 32;
+        const ry = 18 + (i % 3) * 9;
+        const cg = ctx.createRadialGradient(cx, cy, 4, cx, cy, rx);
+        cg.addColorStop(0, "rgba(255, 214, 165, 0.58)");
+        cg.addColorStop(1, "rgba(255, 214, 165, 0)");
+        ctx.fillStyle = cg;
+        ctx.beginPath();
+        ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    } else if (mode === "rain") {
+      grad.addColorStop(0, "#334155");
+      grad.addColorStop(0.45, "#475569");
+      grad.addColorStop(0.8, "#64748b");
+      grad.addColorStop(1, "#7c8ea3");
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 1024, 512);
     } else {
       grad.addColorStop(0, "#3b82c4");
       grad.addColorStop(0.38, "#7ab8e8");
@@ -205,7 +232,6 @@
       grad.addColorStop(1, "#e8d5bc");
       ctx.fillStyle = grad;
       ctx.fillRect(0, 0, 1024, 512);
-      // Soft sunlit cumulus clouds
       for (let i = 0; i < 22; i++) {
         const cx = (i * 149 + 60) % 1024;
         const cy = 110 + (i * 37) % 140;
@@ -223,6 +249,32 @@
     const tex = new THREE.CanvasTexture(c);
     tex.encoding = THREE.sRGBEncoding;
     return tex;
+  }
+
+  function createFloatingBadgeSprite(label, bgColor, borderColor) {
+    const c = document.createElement("canvas");
+    c.width = 256;
+    c.height = 76;
+    const ctx = c.getContext("2d");
+    ctx.fillStyle = bgColor;
+    ctx.beginPath();
+    if (ctx.roundRect) ctx.roundRect(8, 8, 240, 60, 26);
+    else ctx.rect(8, 8, 240, 60);
+    ctx.fill();
+    ctx.strokeStyle = borderColor;
+    ctx.lineWidth = 4;
+    ctx.stroke();
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "bold 26px sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(label, 128, 39);
+    const tex = new THREE.CanvasTexture(c);
+    tex.encoding = THREE.sRGBEncoding;
+    const mat = new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: true });
+    const sp = new THREE.Sprite(mat);
+    sp.scale.set(1.35, 0.40, 1);
+    return sp;
   }
 
   function createTerrazzoFloorTexture() {
@@ -487,6 +539,33 @@
       tex.needsUpdate = true;
     }
 
+    function drawCustom(title, lines, accent) {
+      const grad = ctx.createLinearGradient(0, 0, 1024, 512);
+      grad.addColorStop(0, "#193328");
+      grad.addColorStop(0.5, "#1d3b2e");
+      grad.addColorStop(1, "#152b22");
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 1024, 512);
+
+      ctx.fillStyle = accent || "#fde047";
+      ctx.font = "bold 36px 'Noto Serif SC', sans-serif";
+      ctx.fillText(title, 48, 72);
+
+      ctx.strokeStyle = "rgba(248, 227, 163, 0.45)";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(48, 92);
+      ctx.lineTo(960, 92);
+      ctx.stroke();
+
+      (lines || []).forEach((line, i) => {
+        ctx.fillStyle = i === lines.length - 1 ? (accent || "#fde68a") : "rgba(248, 250, 245, 0.96)";
+        ctx.font = i === 0 ? "bold 32px sans-serif" : "29px 'JetBrains Mono', sans-serif";
+        ctx.fillText(line, 52, 162 + i * 78);
+      });
+      tex.needsUpdate = true;
+    }
+
     drawSlide(0);
     return {
       texture: tex,
@@ -494,7 +573,8 @@
         drawSlide(slideIndex + 1);
         return BOARD_SLIDES[slideIndex].title;
       },
-      setSlide: drawSlide
+      setSlide: drawSlide,
+      drawCustom
     };
   }
 
@@ -629,10 +709,12 @@
     const libraryTex = createCampusSignTexture("深圳中学图书馆 · 资源中心", "SHENZHEN MIDDLE SCHOOL LIBRARY", "#162032", "#f8fafc");
     const canteenTex = createCampusSignTexture("泥岗食堂 · 斯善楼连廊 →", "下课铃响，全速冲锋干饭！", "#1b3b30", "#fde68a");
     const archGlassTex = createArchGlassTexture();
-    const daySkyTex = createSkyDomeTexture(false);
-    const nightSkyTex = createSkyDomeTexture(true);
+    const daySkyTex = createSkyDomeTexture("day");
+    const sunsetSkyTex = createSkyDomeTexture("sunset");
+    const rainSkyTex = createSkyDomeTexture("rain");
+    const nightSkyTex = createSkyDomeTexture("night");
 
-    // Panoramic Sky Dome (warm Shenzhen sunlight + clouds by day, starry indigo by night!)
+    // Panoramic Sky Dome (day / sunset / rain / starry night!)
     const skyDomeMat = new THREE.MeshBasicMaterial({ map: daySkyTex, side: THREE.BackSide, fog: false });
     const skyDome = new THREE.Mesh(new THREE.SphereGeometry(95, 32, 20), skyDomeMat);
     skyDome.position.set(10, 0, 0);
@@ -649,7 +731,9 @@
     courtyardLmTex.encoding = THREE.sRGBEncoding;
 
     const shellMats = [];
+    const courtyardPavingMats = [];
     const campusLampMats = [];
+    let poolWaterMesh = null;
 
     // Load high-detail Blender 5.3.0 ArchViz Shenzhen Middle School Nigang Classroom GLB!
     if (THREE.GLTFLoader) {
@@ -701,7 +785,7 @@
             } else if (n === "CanteenSign") {
               obj.material = new THREE.MeshStandardMaterial({ map: canteenTex, roughness: 0.42 });
             } else if (matName === "CourtyardPaving" || n === "GrandCourtyardFloor" || n === "CorridorFloor") {
-              obj.material = new THREE.MeshStandardMaterial({
+              const m = new THREE.MeshStandardMaterial({
                 map: pavingTex,
                 bumpMap: pavingTex,
                 bumpScale: 0.014,
@@ -709,6 +793,17 @@
                 lightMapIntensity: 1.15,
                 roughness: 0.68,
                 metalness: 0.05
+              });
+              obj.material = m;
+              courtyardPavingMats.push(m);
+            } else if (n === "PoolWater") {
+              poolWaterMesh = obj;
+              obj.material = new THREE.MeshStandardMaterial({
+                color: 0x1e6b7b,
+                roughness: 0.08,
+                metalness: 0.32,
+                transparent: true,
+                opacity: 0.86
               });
             } else if (matName === "CampusStone" && hasUv2) {
               obj.material = new THREE.MeshStandardMaterial({
@@ -925,7 +1020,10 @@
     animatedProps.push({ type: "spinFloat", obj: rpGroup, baseY: 1.55, speed: 1.8 });
 
     // 3. Subtle Glowing Floor Beacon Rings at all Mini-Game Stations
-    function addStationBeacon(x, y, z, colorHex) {
+    const stationBadgesGroup = new THREE.Group();
+    root.add(stationBadgesGroup);
+
+    function addStationBeacon(x, y, z, colorHex, badgeLabel, badgeYOffset) {
       const ring = new THREE.Mesh(
         new THREE.RingGeometry(0.32, 0.44, 28),
         new THREE.MeshBasicMaterial({ color: colorHex, side: THREE.DoubleSide, transparent: true, opacity: 0.72 })
@@ -934,14 +1032,23 @@
       ring.position.set(x, y + 0.025, z);
       root.add(ring);
       animatedProps.push({ type: "pulse", obj: ring, baseScale: 1.0 });
+
+      if (badgeLabel) {
+        const sp = createFloatingBadgeSprite(badgeLabel, "rgba(15, 23, 42, 0.78)", `#${colorHex.toString(16).padStart(6, "0")}`);
+        sp.scale.set(0.92, 0.26, 1);
+        const by = y + (badgeYOffset || 2.15);
+        sp.position.set(x, by, z);
+        stationBadgesGroup.add(sp);
+        animatedProps.push({ type: "floatOnly", obj: sp, baseY: by });
+      }
     }
-    addStationBeacon(1.9, 0.06, -2.85, 0xf59e0b);   // 抛粉笔头 (讲台)
-    addStationBeacon(2.7, 0.06, -4.35, 0xef4444);   // 复数保命 (右黑板)
-    addStationBeacon(-2.1, 0.06, -4.2, 0x6366f1);   // 翻牌子躲筛选 (左白板)
-    addStationBeacon(4.5, 0.0, 4.25, 0x10b981);     // 后门逃拖堂
-    addStationBeacon(11.4, 0.0, 0.0, 0x16a34a);     // 期望值麻将桌
-    addStationBeacon(16.2, 0.66, 0.6, 0xef4444);    // 抢红包广场
-    addStationBeacon(16.2, 0.0, -10.5, 0x3b82f6);   // 图书馆 2048
+    addStationBeacon(1.9, 0.06, -2.85, 0xf59e0b, "🎯 3D 抛粉笔", 2.75);
+    addStationBeacon(2.7, 0.06, -4.35, 0xef4444, "⚡ 复数保命", 2.75);
+    addStationBeacon(-2.1, 0.06, -4.2, 0x6366f1, "🎴 翻牌子", 2.75);
+    addStationBeacon(4.5, 0.0, 4.25, 0x10b981, "🏃 3D 逃拖堂", 2.25);
+    addStationBeacon(11.4, 0.0, 0.0, 0x16a34a, "🀄 庭院麻将", 2.15);
+    addStationBeacon(16.2, 0.66, 0.6, 0xef4444, "🧧 红包雨", 2.15);
+    addStationBeacon(16.2, 0.0, -10.5, 0x3b82f6, "🧩 图书馆 2048", 2.35);
 
     // =====================================================
     // INTERACTIVE HOTSPOTS (All 7 Mini-Games + Classboard + Landmarks!)
@@ -1000,17 +1107,31 @@
     courtyardLight.position.set(16.2, 6.5, 0.0);
     scene.add(courtyardLight);
 
-    function setNightMode(isNight) {
-      if (isNight) {
+    let lastWeather = "sunny";
+    let lastNight = false;
+    let baseSunIntensity = 1.05;
+
+    function applyWeatherLighting(weather, isNight) {
+      lastWeather = weather || "sunny";
+      lastNight = Boolean(isNight);
+
+      const isWet = lastWeather === "rain";
+      courtyardPavingMats.forEach((m) => {
+        m.roughness = isWet ? 0.16 : 0.68;
+        m.metalness = isWet ? 0.25 : 0.05;
+      });
+
+      if (lastNight) {
         skyDomeMat.map = nightSkyTex;
         skyDomeMat.needsUpdate = true;
         scene.background = new THREE.Color(0x0b1324);
-        scene.fog = new THREE.Fog(0x0f192e, 28, 86);
+        scene.fog = new THREE.Fog(0x0f192e, isWet ? 20 : 28, isWet ? 62 : 86);
         hemiLight.color.setHex(0x88a4d8);
         hemiLight.groundColor.setHex(0x362e28);
         hemiLight.intensity = 0.36;
         sunLight.color.setHex(0x7aa2f7);
-        sunLight.intensity = 0.28;
+        baseSunIntensity = 0.28;
+        sunLight.intensity = baseSunIntensity;
         roomLight1.intensity = 0.95;
         roomLight2.intensity = 0.88;
         corridorLight.intensity = 0.85;
@@ -1018,6 +1139,43 @@
         oppWinMats.forEach((m) => { m.emissiveIntensity = 0.55; });
         ledLampMats.forEach((m) => { m.emissiveIntensity = 1.45; });
         campusLampMats.forEach((m) => { m.emissiveIntensity = 2.0; });
+      } else if (lastWeather === "sunset") {
+        skyDomeMat.map = sunsetSkyTex;
+        skyDomeMat.needsUpdate = true;
+        scene.background = new THREE.Color(0xd98462);
+        scene.fog = new THREE.Fog(0xe8a47c, 32, 92);
+        hemiLight.color.setHex(0xffd2a8);
+        hemiLight.groundColor.setHex(0x6e4e3a);
+        hemiLight.intensity = 0.54;
+        sunLight.color.setHex(0xffa95e);
+        sunLight.position.set(-22, 9.5, 8);
+        baseSunIntensity = 1.22;
+        sunLight.intensity = baseSunIntensity;
+        roomLight1.intensity = 0.32;
+        roomLight2.intensity = 0.28;
+        corridorLight.intensity = 0.42;
+        courtyardLight.intensity = 0.45;
+        oppWinMats.forEach((m) => { m.emissiveIntensity = 0.22; });
+        ledLampMats.forEach((m) => { m.emissiveIntensity = 0.85; });
+        campusLampMats.forEach((m) => { m.emissiveIntensity = 1.1; });
+      } else if (lastWeather === "rain") {
+        skyDomeMat.map = rainSkyTex;
+        skyDomeMat.needsUpdate = true;
+        scene.background = new THREE.Color(0x4b5c70);
+        scene.fog = new THREE.Fog(0x5b6d82, 20, 66);
+        hemiLight.color.setHex(0x9fb4cc);
+        hemiLight.groundColor.setHex(0x4b5159);
+        hemiLight.intensity = 0.48;
+        sunLight.color.setHex(0xb8cbe0);
+        baseSunIntensity = 0.45;
+        sunLight.intensity = baseSunIntensity;
+        roomLight1.intensity = 0.72;
+        roomLight2.intensity = 0.68;
+        corridorLight.intensity = 0.65;
+        courtyardLight.intensity = 0.65;
+        oppWinMats.forEach((m) => { m.emissiveIntensity = 0.38; });
+        ledLampMats.forEach((m) => { m.emissiveIntensity = 1.2; });
+        campusLampMats.forEach((m) => { m.emissiveIntensity = 1.3; });
       } else {
         skyDomeMat.map = daySkyTex;
         skyDomeMat.needsUpdate = true;
@@ -1027,7 +1185,9 @@
         hemiLight.groundColor.setHex(0x7a6b5c);
         hemiLight.intensity = 0.52;
         sunLight.color.setHex(0xffe9c7);
-        sunLight.intensity = 1.05;
+        sunLight.position.set(-14, 18, 6);
+        baseSunIntensity = 1.05;
+        sunLight.intensity = baseSunIntensity;
         roomLight1.intensity = 0.20;
         roomLight2.intensity = 0.18;
         corridorLight.intensity = 0.20;
@@ -1036,6 +1196,14 @@
         ledLampMats.forEach((m) => { m.emissiveIntensity = 0.55; });
         campusLampMats.forEach((m) => { m.emissiveIntensity = 0.20; });
       }
+    }
+
+    function setNightMode(isNight) {
+      applyWeatherLighting(lastWeather, isNight);
+    }
+
+    function setLightningBoost(val) {
+      sunLight.intensity = baseSunIntensity + val * 2.4;
     }
 
     function updateClockHands(date) {
@@ -1057,8 +1225,18 @@
         } else if (p.type === "pulse") {
           const s = p.baseScale + Math.sin(timeSec * 3.2) * 0.1;
           p.obj.scale.set(s, s, 1);
+        } else if (p.type === "floatOnly") {
+          p.obj.position.y = p.baseY + Math.sin(timeSec * 2.2) * 0.09;
         }
       }
+      // Subtle animated water shimmer in Bijiashan River reflecting pool
+      if (poolWaterMesh && poolWaterMesh.material) {
+        poolWaterMesh.material.roughness = 0.06 + Math.sin(timeSec * 2.5) * 0.03;
+      }
+    }
+
+    function setBadgesVisible(visible) {
+      stationBadgesGroup.visible = Boolean(visible);
     }
 
     setNightMode(false);
@@ -1070,6 +1248,9 @@
       interactables,
       boardCtrl,
       setNightMode,
+      applyWeatherLighting,
+      setLightningBoost,
+      setBadgesVisible,
       updateClockHands,
       updateProps
     };

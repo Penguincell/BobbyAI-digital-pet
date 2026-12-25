@@ -9,6 +9,8 @@
     let camera = null;
     let classroom = null;
     let naiwa = null;
+    let weather3d = null;
+    let games3d = null;
     let rafId = null;
     let lastTime = 0;
 
@@ -86,23 +88,16 @@
 
     function launchGameById(gameId) {
       if (gameDrawerEl) gameDrawerEl.classList.add("hidden");
-      if (gameId === "chalktoss" && Bobby.chalktoss && Bobby.chalktoss.openChalkToss) {
-        returnTo3DAfterGame = active;
-        if (active) set3DMode(false);
-        Bobby.chalktoss.openChalkToss();
-      } else if (gameId === "complex" && Bobby.complex && Bobby.complex.openComplex) {
-        returnTo3DAfterGame = active;
-        if (active) set3DMode(false);
-        Bobby.complex.openComplex();
-      } else if (gameId === "fanpai" && Bobby.fanpai && Bobby.fanpai.openFanpai) {
-        returnTo3DAfterGame = active;
-        if (active) set3DMode(false);
-        Bobby.fanpai.openFanpai();
-      } else if ((gameId === "escape" || gameId === "backdoor") && Bobby.escape && Bobby.escape.openEscapeModal) {
-        returnTo3DAfterGame = active;
-        if (active) set3DMode(false);
-        Bobby.escape.openEscapeModal();
-      } else if (gameId === "mahjong") {
+      // Launch NATIVE 3D MINI-GAMES directly inside the 3D World (no 2D fallback)!
+      if (active && games3d) {
+        if (gameId === "chalktoss") { games3d.startChalkToss3D(); return; }
+        if (gameId === "redpacket") { games3d.startRedPacket3D(); return; }
+        if (gameId === "escape" || gameId === "backdoor") { games3d.startEscape3D(); return; }
+        if (gameId === "complex") { games3d.startQuiz3D("complex"); return; }
+        if (gameId === "fanpai") { games3d.startQuiz3D("fanpai"); return; }
+      }
+      // Modal board games & classboard open cleanly right over the 3D scene!
+      if (gameId === "mahjong") {
         const mjBtn = document.getElementById("open-mahjong-btn");
         if (mjBtn) mjBtn.click();
       } else if (gameId === "redpacket" && Bobby.redpacket && Bobby.redpacket.openRedPacketModal) {
@@ -406,7 +401,8 @@
       const sceneEl = document.getElementById("classroom-scene");
       const sid = sceneEl ? sceneEl.dataset.sceneId : "";
       const isNight = sid === "nigang-night" || (sceneEl && sceneEl.dataset.sceneTheme === "night");
-      classroom.setNightMode(isNight);
+      if (weather3d) weather3d.setWeather(weather3d.getWeather(), isNight);
+      else classroom.setNightMode(isNight);
     }
 
     function handleResize() {
@@ -465,8 +461,15 @@
             <button type="button" class="scene3d-act-btn scene3d-act-btn--games" id="s3d-games-btn" title="查看全部 7 款 3D 校园小游戏入口并一键传送或开玩">🎮 小游戏导览</button>
           </div>
         </div>
-        <div class="scene3d-hud-hint">
-          <span><kbd>WASD</kbd> 移动 · <kbd>Shift</kbd> 加速 · <kbd>Space</kbd> 跳/二段跳 · <kbd>F</kbd> 奶娃笑(支持空中) · <kbd>E</kbd> 互动</span>
+        <div class="scene3d-hud-row scene3d-weather-row">
+          <div class="scene3d-weather-group" role="group" aria-label="3D 校园天气切换">
+            <button type="button" class="scene3d-w-btn active" data-weather="sunny">☀️ 晴朗</button>
+            <button type="button" class="scene3d-w-btn" data-weather="sunset">🌅 夕阳</button>
+            <button type="button" class="scene3d-w-btn" data-weather="rain">🌧️ 暴雨</button>
+            <button type="button" class="scene3d-w-btn" data-weather="petals">🌸 凤凰花雨</button>
+            <button type="button" class="scene3d-w-btn" data-weather="snow">❄️ 飘雪</button>
+          </div>
+          <span class="scene3d-hud-hint"><kbd>WASD</kbd> 移动 · <kbd>Space</kbd> 二段跳 · <kbd>F</kbd> 奶娃笑 · <kbd>E</kbd> 互动</span>
         </div>
       `;
       homeView.appendChild(hudEl);
@@ -481,6 +484,22 @@
       hudEl.querySelector("#s3d-laugh-btn").addEventListener("click", triggerLaugh);
       hudEl.querySelector("#s3d-jump-btn").addEventListener("click", triggerJump);
       hudEl.querySelector("#s3d-interact-btn").addEventListener("click", triggerInteraction);
+
+      hudEl.querySelectorAll("[data-weather]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const w = btn.dataset.weather;
+          hudEl.querySelectorAll("[data-weather]").forEach((b) => b.classList.toggle("active", b === btn));
+          if (weather3d) weather3d.setWeather(w);
+          const wLines = {
+            sunny: "☀️ 深圳晴朗好天气，阳光照在泥岗红砖墙上太舒服了！",
+            sunset: "🌅 泥岗校区夕阳西下，放学后的红砖连廊最美了！",
+            rain: "🌧️ 深圳暴雨说下就下！快躲回立心楼风雨连廊，还好深中连廊不用打伞！",
+            petals: "🌸 深中毕业季凤凰花雨！满庭院都是飘落的凤凰花瓣！",
+            snow: "❄️ 深圳竟然下雪了？！活久见！今天数学作业减半！"
+          };
+          if (wLines[w]) show3DBubble(wLines[w], 4000);
+        });
+      });
 
       // Mini-game 3D Station Teleport & Instant Launch Popover
       gameDrawerEl = document.createElement("div");
@@ -611,6 +630,7 @@
     function bindInputEvents() {
       window.addEventListener("keydown", (e) => {
         if (!active || isInputFocused() || isAnyModalOpen()) return;
+        if (games3d && games3d.handleKeyDown(e)) return;
         const k = e.key.toLowerCase();
         if (k === "w" || e.key === "ArrowUp") { keys.w = true; player.target = null; }
         else if (k === "s" || e.key === "ArrowDown") { keys.s = true; player.target = null; }
@@ -628,6 +648,7 @@
       });
 
       window.addEventListener("keyup", (e) => {
+        if (games3d && games3d.handleKeyUp(e)) return;
         const k = e.key.toLowerCase();
         if (k === "w" || e.key === "ArrowUp") keys.w = false;
         else if (k === "s" || e.key === "ArrowDown") keys.s = false;
@@ -651,6 +672,7 @@
       });
 
       renderer.domElement.addEventListener("pointermove", (e) => {
+        if (active && games3d) games3d.handlePointerMove(e);
         if (!orbit.dragging || !active) return;
         const dx = e.clientX - orbit.lastX;
         const dy = e.clientY - orbit.lastY;
@@ -684,6 +706,10 @@
       pointerNdc.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
       pointerNdc.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
       raycaster.setFromCamera(pointerNdc, camera);
+
+      if (games3d && games3d.handleCanvasClick(raycaster)) {
+        return;
+      }
 
       // Did user click on 奶娃 Bobby himself? Trigger laugh / poke!
       const bobbyHits = raycaster.intersectObject(naiwa.root, true);
@@ -906,24 +932,30 @@
         targetRing.scale.set(s, s, 1);
       }
 
-      // 4. Update real-time wall clock hands & animated 3D game props
+      // 4. Update real-time wall clock hands, animated props, 3D weather & native 3D mini-games!
       if (classroom) {
         if (Bobby.clock && Bobby.clock.now) classroom.updateClockHands(Bobby.clock.now());
         if (classroom.updateProps) classroom.updateProps(performance.now() * 0.001);
       }
+      if (weather3d) weather3d.update(dt);
+      const gameCamOverride = games3d ? games3d.update(dt) : null;
+      const inGame3D = Boolean(games3d && games3d.isActive());
+      if (classroom.setBadgesVisible) classroom.setBadgesVisible(!inGame3D);
 
       // 5. Proximity interactables check
       nearestInteractable = null;
       let bestDist = Infinity;
-      for (const item of classroom.interactables) {
-        const d = Math.hypot(player.x - item.x, player.z - item.z);
-        if (d < item.radius && d < bestDist) {
-          bestDist = d;
-          nearestInteractable = item;
+      if (!inGame3D) {
+        for (const item of classroom.interactables) {
+          const d = Math.hypot(player.x - item.x, player.z - item.z);
+          if (d < item.radius && d < bestDist) {
+            bestDist = d;
+            nearestInteractable = item;
+          }
         }
       }
       if (promptEl) {
-        if (nearestInteractable) {
+        if (nearestInteractable && !inGame3D) {
           promptEl.textContent = nearestInteractable.label;
           promptEl.classList.remove("hidden");
         } else {
@@ -937,7 +969,10 @@
       const desiredPos = new THREE.Vector3();
       const desiredLook = new THREE.Vector3();
 
-      if (camMode === "overview") {
+      if (gameCamOverride) {
+        desiredPos.copy(gameCamOverride.camPos);
+        desiredLook.copy(gameCamOverride.camLook);
+      } else if (camMode === "overview") {
         desiredPos.set(-2.6, 2.95, 4.35);
         desiredLook.set(0.45, 1.35, -3.6);
       } else if (camMode === "podium") {
@@ -1077,6 +1112,22 @@
       naiwa = Bobby.createNaiwaBobby3D();
       naiwa.root.position.set(player.x, 0, player.z);
       scene.add(naiwa.root);
+
+      if (Bobby.createWeather3D) {
+        weather3d = Bobby.createWeather3D(scene, classroom);
+      }
+      if (Bobby.createGames3D) {
+        games3d = Bobby.createGames3D({
+          scene,
+          camera,
+          renderer,
+          classroom,
+          naiwa,
+          player,
+          show3DBubble,
+          playLaugh: triggerLaugh
+        });
+      }
 
       // Glowing floor click-to-walk indicator ring
       targetRing = new THREE.Mesh(
