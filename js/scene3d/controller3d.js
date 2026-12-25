@@ -449,39 +449,65 @@
       promptEl.addEventListener("click", triggerInteraction);
       hostEl.appendChild(promptEl);
 
-      // 4. Bottom Sunlit Porcelain-White 3D Control Dock
+      // 4. Collapsible Left-Rail Toggle + Bottom Sunlit Porcelain-White 3D Control Dock
+      const railToggleBtn = document.createElement("button");
+      railToggleBtn.id = "s3d-rail-toggle";
+      railToggleBtn.type = "button";
+      railToggleBtn.className = "s3d-rail-toggle";
+      railToggleBtn.title = "展开或收起左侧投喂与情绪状态栏 (B)";
+      railToggleBtn.textContent = "🎒 投喂 / 状态";
+      railToggleBtn.addEventListener("click", () => {
+        const open = document.body.classList.toggle("s3d-rail-open");
+        railToggleBtn.textContent = open ? "✕ 收起侧栏" : "🎒 投喂 / 状态";
+      });
+      homeView.appendChild(railToggleBtn);
+
       hudEl = document.createElement("div");
       hudEl.id = "scene3d-hud";
       hudEl.className = "scene3d-hud";
       hudEl.innerHTML = `
-        <div class="scene3d-hud-row">
-          <span id="scene3d-loc-badge" class="scene3d-loc-badge">📍 讲台黑板区</span>
-          <div class="scene3d-cam-group" role="group" aria-label="3D 相机视角">
-            <button type="button" class="scene3d-pill active" data-cam="chase">跟随</button>
-            <button type="button" class="scene3d-pill" data-cam="overview">教室全景</button>
-            <button type="button" class="scene3d-pill" data-cam="podium">讲台特写</button>
-            <button type="button" class="scene3d-pill" data-cam="drone">校园航拍</button>
-          </div>
-          <div class="scene3d-action-group">
-            <button type="button" class="scene3d-act-btn" id="s3d-laugh-btn" title="奶娃爆笑，支持空中触发 (F / L)">😂 奶娃笑 (F)</button>
-            <button type="button" class="scene3d-act-btn" id="s3d-jump-btn" title="跳跃 / 连按二段跳 (Space)">⬆️ 二段跳</button>
-            <button type="button" class="scene3d-act-btn" id="s3d-interact-btn" title="互动 (E)">✋ 互动</button>
-            <button type="button" class="scene3d-act-btn scene3d-act-btn--games" id="s3d-games-btn" title="查看全部 7 款 3D 校园小游戏入口并一键传送或开玩">🎮 小游戏导览</button>
-          </div>
+        <div class="scene3d-hud-mini">
+          <button type="button" class="scene3d-act-btn" id="s3d-hud-expand-btn" title="展开 3D 控制栏 (H)">🎮 展开控制</button>
+          <button type="button" class="scene3d-act-btn scene3d-act-btn--games" id="s3d-games-mini-btn">🎮 小游戏</button>
         </div>
-        <div class="scene3d-hud-row scene3d-weather-row">
-          <div class="scene3d-weather-group" role="group" aria-label="3D 校园天气切换">
-            <button type="button" class="scene3d-w-btn active" data-weather="sunny">☀️ 晴朗</button>
-            <button type="button" class="scene3d-w-btn" data-weather="sunset">🌅 夕阳</button>
-            <button type="button" class="scene3d-w-btn" data-weather="rain">🌧️ 暴雨</button>
-            <button type="button" class="scene3d-w-btn" data-weather="petals">🌸 凤凰花雨</button>
-            <button type="button" class="scene3d-w-btn" data-weather="snow">❄️ 飘雪</button>
+        <div class="scene3d-hud-full">
+          <div class="scene3d-hud-row">
+            <span id="scene3d-loc-badge" class="scene3d-loc-badge">📍 讲台黑板区</span>
+            <div class="scene3d-cam-group" role="group" aria-label="3D 相机视角">
+              <button type="button" class="scene3d-pill active" data-cam="chase">跟随</button>
+              <button type="button" class="scene3d-pill" data-cam="overview">教室全景</button>
+              <button type="button" class="scene3d-pill" data-cam="podium">讲台特写</button>
+              <button type="button" class="scene3d-pill" data-cam="drone">校园航拍</button>
+            </div>
+            <div class="scene3d-action-group">
+              <button type="button" class="scene3d-act-btn" id="s3d-laugh-btn" title="奶娃爆笑，支持空中触发 (F / L)">😂 奶娃笑 (F)</button>
+              <button type="button" class="scene3d-act-btn" id="s3d-jump-btn" title="跳跃 / 连按二段跳 (Space)">⬆️ 二段跳</button>
+              <button type="button" class="scene3d-act-btn" id="s3d-interact-btn" title="互动 (E)">✋ 互动</button>
+              <button type="button" class="scene3d-act-btn scene3d-act-btn--games" id="s3d-games-btn" title="查看全部 3D 校园小游戏入口并一键传送或开玩">🎮 小游戏</button>
+              <button type="button" class="scene3d-act-btn" id="s3d-hud-collapse-btn" title="收起底部控制栏获得沉浸大视野 (H)">▾ 收起</button>
+            </div>
           </div>
-          <span class="scene3d-hud-hint"><kbd>WASD</kbd> 移动 · <kbd>Q/R</kbd> 或拖拽转视角 · <kbd>滚轮</kbd> 缩放 · <kbd>Space</kbd> 二段跳 · <kbd>F</kbd> 奶娃笑 · <kbd>E</kbd> 互动</span>
+          <div class="scene3d-hud-row scene3d-weather-row">
+            <div class="scene3d-weather-group" role="group" aria-label="3D 校园天气切换">
+              <button type="button" class="scene3d-w-btn active" data-weather="sunny">☀️ 晴朗</button>
+              <button type="button" class="scene3d-w-btn" data-weather="sunset">🌅 夕阳</button>
+              <button type="button" class="scene3d-w-btn" data-weather="rain">🌧️ 暴雨</button>
+              <button type="button" class="scene3d-w-btn" data-weather="petals">🌸 凤凰花雨</button>
+              <button type="button" class="scene3d-w-btn" data-weather="snow">❄️ 飘雪</button>
+            </div>
+            <span class="scene3d-hud-hint"><kbd>WASD</kbd> 移动 · <kbd>Q/R</kbd> 转视角 · <kbd>H</kbd> 收起控制栏 · <kbd>B</kbd> 投喂栏</span>
+          </div>
         </div>
       `;
       homeView.appendChild(hudEl);
       locationBadgeEl = hudEl.querySelector("#scene3d-loc-badge");
+
+      hudEl.querySelector("#s3d-hud-collapse-btn").addEventListener("click", () => {
+        document.body.classList.add("s3d-hud-collapsed");
+      });
+      hudEl.querySelector("#s3d-hud-expand-btn").addEventListener("click", () => {
+        document.body.classList.remove("s3d-hud-collapsed");
+      });
 
       hudEl.querySelectorAll("[data-cam]").forEach((btn) => {
         btn.addEventListener("click", () => {
@@ -539,6 +565,9 @@
       homeView.appendChild(gameDrawerEl);
 
       hudEl.querySelector("#s3d-games-btn").addEventListener("click", () => {
+        gameDrawerEl.classList.toggle("hidden");
+      });
+      hudEl.querySelector("#s3d-games-mini-btn").addEventListener("click", () => {
         gameDrawerEl.classList.toggle("hidden");
       });
       gameDrawerEl.querySelector(".s3d-gd-close").addEventListener("click", () => {
@@ -654,6 +683,13 @@
           if (!e.repeat) triggerInteraction();
         } else if (k === "f" || k === "l") {
           if (!e.repeat) triggerLaugh();
+        } else if (k === "h") {
+          if (!e.repeat) document.body.classList.toggle("s3d-hud-collapsed");
+        } else if (k === "b") {
+          if (!e.repeat) {
+            const btn = document.getElementById("s3d-rail-toggle");
+            if (btn) btn.click();
+          }
         }
       });
 
@@ -1061,7 +1097,8 @@
           const h = hostEl.clientHeight || window.innerHeight;
           const sx = (headProjVec.x * 0.5 + 0.5) * w;
           const sy = (-headProjVec.y * 0.5 + 0.5) * h;
-          const minX = w > 920 ? 395 : 150;
+          const railOpen = document.body.classList.contains("s3d-rail-open");
+          const minX = (w > 920 && railOpen) ? 395 : 165;
           const maxX = Math.max(minX, w - 175);
           bubbleEl.style.left = `${Math.max(minX, Math.min(maxX, sx))}px`;
           bubbleEl.style.top = `${Math.max(108, Math.min(h - 175, sy - 18))}px`;
