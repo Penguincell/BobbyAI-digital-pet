@@ -14,22 +14,18 @@
     shadowDisc.position.y = 0.015;
     root.add(shadowDisc);
 
-    // Wrapper that receives jump & bounce offsets
+    // Wrapper that receives jump, bounce, squash-stretch, and waddle roll
     const modelWrap = new THREE.Group();
     root.add(modelWrap);
 
-    // References to Blender 5.3.0 exported rig pivots
+    // References to skinned bones (from Blender auto-rig) if present
     const rig = {
       loaded: false,
-      bodyRig: null,
-      torso: null,
+      spine: null,
       head: null,
-      jaw: null,
-      armL: null,
-      armR: null,
       legL: null,
       legR: null,
-      eyes: []
+      baseRot: {}
     };
 
     if (THREE.GLTFLoader) {
@@ -38,27 +34,22 @@
         "assets/models/naiwa_bobby.glb",
         (gltf) => {
           const model = gltf.scene;
-          // Scale nicely to classroom proportion (~1.42m tall adorable 奶娃!)
-          model.scale.setScalar(0.88);
+          model.scale.setScalar(1.0);
           model.traverse((obj) => {
             if (obj.isMesh) {
               obj.castShadow = true;
               obj.receiveShadow = true;
-              if (obj.material && obj.material.map) {
-                obj.material.map.encoding = THREE.sRGBEncoding;
+              obj.frustumCulled = false;
+              if (obj.material) {
+                if (obj.material.map) obj.material.map.encoding = THREE.sRGBEncoding;
+                obj.material.envMapIntensity = 0.85;
               }
             }
-            const n = obj.name || "";
-            if (n === "BodyRig") rig.bodyRig = obj;
-            else if (n === "TorsoPivot") rig.torso = obj;
-            else if (n === "HeadPivot") rig.head = obj;
-            else if (n === "JawPivot") rig.jaw = obj;
-            else if (n === "ArmLPivot") rig.armL = obj;
-            else if (n === "ArmRPivot") rig.armR = obj;
-            else if (n === "LegLPivot") rig.legL = obj;
-            else if (n === "LegRPivot") rig.legR = obj;
-            else if (n.startsWith("EyeWhite") || n.startsWith("EyeIris") || n.startsWith("EyePupil") || n.startsWith("EyeSpec")) {
-              rig.eyes.push(obj);
+            if (obj.isBone) {
+              if (obj.name === "Spine") { rig.spine = obj; rig.baseRot.spine = obj.rotation.clone(); }
+              else if (obj.name === "Head") { rig.head = obj; rig.baseRot.head = obj.rotation.clone(); }
+              else if (obj.name === "LegL") { rig.legL = obj; rig.baseRot.legL = obj.rotation.clone(); }
+              else if (obj.name === "LegR") { rig.legR = obj; rig.baseRot.legR = obj.rotation.clone(); }
             }
           });
           modelWrap.add(model);
@@ -72,7 +63,6 @@
     }
 
     let time = 0;
-    let blinkTimer = 2.6;
     let emote = null;
 
     function triggerEmote(type, duration = 2.2) {
@@ -82,49 +72,34 @@
     function update(dt, { speed = 0, isSprinting = false, jumpY = 0, isAirborne = false } = {}) {
       time += dt;
 
-      // Natural blinking on Blender eyes
-      blinkTimer -= dt;
-      let eyeScaleY = 1;
-      if (blinkTimer <= 0) {
-        if (blinkTimer > -0.12) eyeScaleY = 0.12;
-        else blinkTimer = 2.3 + Math.random() * 2.8;
-      }
-
       let bounceY = 0;
-      let torsoRoll = 0;
-      let torsoPitch = 0;
+      let rollZ = 0;
+      let pitchX = 0;
       let headPitch = 0;
       let headYaw = 0;
-      let jawPitch = 0;
-      let leftLegRot = 0;
-      let rightLegRot = 0;
-      let leftArmRotX = 0;
-      let rightArmRotX = 0;
-      let leftArmRotZ = 0;
-      let rightArmRotZ = 0;
+      let legLRot = 0;
+      let legRRot = 0;
       let squashY = 1;
 
       if (speed > 0.08 && !isAirborne) {
         const freq = isSprinting ? 14 : 9.5;
-        const amp = isSprinting ? 0.58 : 0.38;
+        const amp = isSprinting ? 0.52 : 0.34;
         const phase = time * freq;
-        leftLegRot = Math.sin(phase) * amp;
-        rightLegRot = -Math.sin(phase) * amp;
-        leftArmRotX = -Math.sin(phase) * amp * 0.5;
-        rightArmRotX = Math.sin(phase) * amp * 0.5;
-        bounceY = Math.abs(Math.sin(phase)) * (isSprinting ? 0.08 : 0.048);
-        torsoRoll = Math.sin(phase) * 0.075;
-        torsoPitch = isSprinting ? 0.10 : 0.045;
+        legLRot = Math.sin(phase) * amp;
+        legRRot = -Math.sin(phase) * amp;
+        bounceY = Math.abs(Math.sin(phase)) * (isSprinting ? 0.085 : 0.05);
+        rollZ = Math.sin(phase) * (isSprinting ? 0.09 : 0.065);
+        pitchX = isSprinting ? 0.11 : 0.05;
+        squashY = 1 + Math.sin(phase * 2) * 0.03;
       } else if (isAirborne) {
-        leftLegRot = 0.32;
-        rightLegRot = -0.22;
-        leftArmRotZ = 0.35;
-        rightArmRotZ = -0.35;
-        torsoPitch = -0.05;
+        legLRot = 0.28;
+        legRRot = -0.22;
+        pitchX = -0.06;
+        squashY = 1.07;
       } else {
         const breathe = Math.sin(time * 2.4);
-        bounceY = breathe * 0.012;
-        squashY = 1 + breathe * 0.014;
+        bounceY = breathe * 0.01;
+        squashY = 1 + breathe * 0.016;
         headYaw = Math.sin(time * 0.85) * 0.06;
       }
 
@@ -135,54 +110,42 @@
           emote = null;
         } else if (emote.type === "laugh") {
           const shake = Math.sin(emote.timer * 24);
-          headPitch = -0.24 + shake * 0.07;
-          jawPitch = 0.35 + Math.abs(shake) * 0.22;
-          bounceY += Math.abs(shake) * 0.055;
-          torsoPitch = -0.10 + shake * 0.04;
-          leftArmRotX = -0.25 + shake * 0.16;
-          rightArmRotX = -0.25 - shake * 0.16;
-          eyeScaleY = 0.22; // happy laughing squint!
+          pitchX = -0.14 + shake * 0.06;
+          headPitch = -0.18 + shake * 0.07;
+          bounceY += Math.abs(shake) * 0.06;
+          squashY = 1 + shake * 0.055;
         } else if (emote.type === "wave") {
-          leftArmRotX = -0.85;
-          leftArmRotZ = 0.28 + Math.sin(emote.timer * 14) * 0.22;
+          rollZ = Math.sin(emote.timer * 10) * 0.09;
           headPitch = -0.06;
+          bounceY += Math.abs(Math.sin(emote.timer * 6)) * 0.035;
         } else if (emote.type === "react") {
           const hop = Math.sin(p * Math.PI * 3);
-          bounceY += Math.max(0, hop) * 0.12;
-          leftArmRotZ = 0.28;
-          rightArmRotZ = -0.28;
-          jawPitch = 0.20;
+          bounceY += Math.max(0, hop) * 0.14;
+          squashY = 1 + Math.sin(p * Math.PI * 6) * 0.06;
         }
       }
 
       modelWrap.position.y = jumpY + bounceY;
+      modelWrap.rotation.z = rollZ;
+      modelWrap.rotation.x = pitchX;
       modelWrap.scale.set(1 / Math.sqrt(squashY), squashY, 1 / Math.sqrt(squashY));
 
+      // Drive real Blender SkinnedMesh bones if auto-rigged!
       if (rig.loaded) {
-        if (rig.torso) {
-          rig.torso.rotation.z = torsoRoll;
-          rig.torso.rotation.x = torsoPitch;
+        if (rig.spine && rig.baseRot.spine) {
+          rig.spine.rotation.x = rig.baseRot.spine.x + pitchX * 0.6;
+          rig.spine.rotation.z = rig.baseRot.spine.z + rollZ * 0.5;
         }
-        if (rig.head) {
-          rig.head.rotation.x = headPitch;
-          rig.head.rotation.y = headYaw;
+        if (rig.head && rig.baseRot.head) {
+          rig.head.rotation.x = rig.baseRot.head.x + headPitch;
+          rig.head.rotation.y = rig.baseRot.head.y + headYaw;
         }
-        if (rig.jaw) {
-          rig.jaw.rotation.x = jawPitch;
+        if (rig.legL && rig.baseRot.legL) {
+          rig.legL.rotation.x = rig.baseRot.legL.x + legLRot;
         }
-        if (rig.legL) rig.legL.rotation.x = leftLegRot;
-        if (rig.legR) rig.legR.rotation.x = rightLegRot;
-        if (rig.armL) {
-          rig.armL.rotation.x = leftArmRotX;
-          rig.armL.rotation.z = leftArmRotZ;
+        if (rig.legR && rig.baseRot.legR) {
+          rig.legR.rotation.x = rig.baseRot.legR.x + legRRot;
         }
-        if (rig.armR) {
-          rig.armR.rotation.x = rightArmRotX;
-          rig.armR.rotation.z = rightArmRotZ;
-        }
-        rig.eyes.forEach((e) => {
-          e.scale.y = eyeScaleY;
-        });
       }
 
       const shadowScale = Math.max(0.55, 1 - jumpY * 0.35);
@@ -191,7 +154,7 @@
 
     function getHeadWorldPosition(targetVec) {
       const v = targetVec || new THREE.Vector3();
-      v.set(0, 1.54 + modelWrap.position.y, 0);
+      v.set(0, 1.56 + modelWrap.position.y, 0);
       return root.localToWorld(v);
     }
 
