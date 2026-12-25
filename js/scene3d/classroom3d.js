@@ -487,7 +487,15 @@
     const oakTex = createOakWoodTexture();
     const posterTex = createCampusPosterTexture();
 
-    // Load high-detail Blender 5.3.0 Shenzhen Middle School Nigang Classroom GLB!
+    // Load 2K Blender Cycles Raytraced GI + AO Lightmap (UV2)!
+    const texLoader = new THREE.TextureLoader();
+    const lightmapTex = texLoader.load("assets/models/szms_lightmap.webp");
+    lightmapTex.flipY = false;
+    lightmapTex.encoding = THREE.sRGBEncoding;
+
+    const shellMats = [];
+
+    // Load high-detail Blender 5.3.0 ArchViz Shenzhen Middle School Nigang Classroom GLB!
     if (THREE.GLTFLoader) {
       const loader = new THREE.GLTFLoader();
       loader.load(
@@ -501,24 +509,26 @@
 
             if (!obj.isMesh) return;
 
-            // Cast & receive shadows selectively for crisp architectural lighting
             const n = obj.name || "";
-            if (n.startsWith("Desk") || n.startsWith("Chair") || n.startsWith("Podium") || n.startsWith("Book") || n.startsWith("Bottle") || n.startsWith("Rafter") || n.startsWith("CorridorPillar")) {
+            const matName = (obj.material && obj.material.name) || "";
+            const hasUv2 = Boolean(obj.geometry && obj.geometry.attributes && obj.geometry.attributes.uv2);
+
+            if (n.startsWith("Desk") || n.startsWith("Chair") || n.startsWith("Podium") || n.startsWith("Book") || n.startsWith("Bottle") || n.startsWith("Rafter") || n.startsWith("CorridorPillar") || n.startsWith("FrontDoorLeaf")) {
               obj.castShadow = true;
               obj.receiveShadow = true;
-            } else if (n === "ClassroomFloor" || n === "FrontPlatform" || n.includes("Wall")) {
+            } else if (matName === "TerrazzoFloor" || matName === "WallCream" || matName === "WallSkirt" || n.startsWith("ClassroomShell")) {
               obj.receiveShadow = true;
             }
 
-            // Bind crisp dynamic CanvasTextures onto Blender UV-mapped surfaces
+            // Bind crisp dynamic CanvasTextures & Cycles 2K GI Lightmap!
             if (n === "DynamicChalkboard") {
               obj.material = new THREE.MeshStandardMaterial({ map: boardCtrl.texture, roughness: 0.85, metalness: 0.02 });
             } else if (n === "DynamicProjBoard") {
               obj.material = new THREE.MeshStandardMaterial({
                 map: projTex,
-                roughness: 0.35,
+                roughness: 0.32,
                 emissive: new THREE.Color(0xffffff),
-                emissiveIntensity: 0.12
+                emissiveIntensity: 0.10
               });
             } else if (n === "NationalFlag") {
               obj.material = new THREE.MeshStandardMaterial({ map: flagTex, roughness: 0.72 });
@@ -526,30 +536,39 @@
               obj.material = new THREE.MeshBasicMaterial({ map: clockTex, transparent: true, alphaTest: 0.4 });
             } else if (n === "ClassboardScreen") {
               obj.material = new THREE.MeshBasicMaterial({ map: classboardTex });
-            } else if (n === "ClassroomFloor") {
-              obj.material = new THREE.MeshStandardMaterial({
+            } else if (n === "WallPoster") {
+              obj.material = new THREE.MeshStandardMaterial({ map: posterTex, roughness: 0.55 });
+            } else if (matName === "TerrazzoFloor") {
+              const m = new THREE.MeshStandardMaterial({
                 map: floorTex,
                 bumpMap: floorTex,
-                bumpScale: 0.008,
-                roughness: 0.38,
+                bumpScale: 0.006,
+                lightMap: hasUv2 ? lightmapTex : null,
+                lightMapIntensity: 1.05,
+                roughness: 0.34,
                 metalness: 0.06
               });
-            } else if (n === "FrontWall" || n === "BackWall" || n === "FrontGable" || n === "BackGable" || n.startsWith("LeftWall") || n.startsWith("RightWall") || n.endsWith("Header")) {
-              obj.material = new THREE.MeshStandardMaterial({
+              obj.material = m;
+              shellMats.push(m);
+            } else if (matName === "WallCream" || matName === "WallSkirt") {
+              const m = new THREE.MeshStandardMaterial({
                 map: wallTex,
                 bumpMap: wallTex,
-                bumpScale: 0.005,
+                bumpScale: 0.004,
+                color: matName === "WallSkirt" ? 0xd2cdc4 : 0xf4f1eb,
+                lightMap: hasUv2 ? lightmapTex : null,
+                lightMapIntensity: 1.15,
                 roughness: 0.88,
                 metalness: 0.0
               });
-            } else if (n === "WallPoster") {
-              obj.material = new THREE.MeshStandardMaterial({ map: posterTex, roughness: 0.55 });
-            } else if (n === "PodiumBody" || n.includes("Jamb") || n.includes("SideL") || n.includes("SideR")) {
+              obj.material = m;
+              shellMats.push(m);
+            } else if (n === "PodiumBody" || n === "FrontDoorLeaf" || n.includes("Jamb") || n.includes("SideL") || n.includes("SideR")) {
               obj.material = new THREE.MeshStandardMaterial({
                 map: oakTex,
                 bumpMap: oakTex,
                 bumpScale: 0.01,
-                roughness: 0.52
+                roughness: 0.50
               });
             } else if (n === "NigangOppBuilding" || n === "CorridorParapet" || n.startsWith("CorridorPillar") || n.startsWith("CorridorEnd")) {
               obj.material = new THREE.MeshStandardMaterial({
@@ -563,8 +582,8 @@
                 map: woodTex,
                 bumpMap: woodTex,
                 bumpScale: 0.014,
-                color: n.startsWith("CeilingSlat") ? 0xd9c2a8 : 0x9c7b5c,
-                roughness: 0.62
+                color: n.startsWith("CeilingSlat") ? 0xd4ba9c : 0x947354,
+                roughness: 0.60
               });
             } else if (n.startsWith("LedGlow")) {
               const m = new THREE.MeshStandardMaterial({
