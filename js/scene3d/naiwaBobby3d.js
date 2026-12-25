@@ -14,9 +14,22 @@
     shadowDisc.position.y = 0.015;
     root.add(shadowDisc);
 
-    // Wrapper that receives jump, bounce, squash-stretch, and waddle roll
+    // Wrapper that receives jump, bounce, squash-stretch, inflation scale, and waddle roll
     const modelWrap = new THREE.Group();
     root.add(modelWrap);
+
+    // 3D Balloon-Deflation Steam/Fizz Puff Particles
+    const puffGroup = new THREE.Group();
+    root.add(puffGroup);
+    const puffs = [];
+    const puffGeo = new THREE.SphereGeometry(0.11, 10, 8);
+    for (let i = 0; i < 16; i++) {
+      const mat = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0 });
+      const m = new THREE.Mesh(puffGeo, mat);
+      m.visible = false;
+      puffGroup.add(m);
+      puffs.push({ mesh: m, mat, angle: (i / 16) * Math.PI * 2, phase: (i % 4) * 0.25 });
+    }
 
     // References to skinned bones (from Blender auto-rig) if present
     const rig = {
@@ -66,17 +79,20 @@
 
     let time = 0;
     let emote = null;
+    let lastScaleFactor = 1.0;
 
     function triggerEmote(type, duration = 2.2) {
       emote = { type, timer: 0, duration };
     }
 
-    function update(dt, { speed = 0, isSprinting = false, jumpY = 0, groundY = 0, isAirborne = false } = {}) {
+    function update(dt, { speed = 0, isSprinting = false, jumpY = 0, groundY = 0, isAirborne = false, scaleFactor = 1.0, isDeflating = false } = {}) {
       time += dt;
+      lastScaleFactor = scaleFactor;
 
       let bounceY = 0;
       let rollZ = 0;
       let pitchX = 0;
+      let spinY = 0;
       let spinePitch = 0;
       let headPitch = 0;
       let headYaw = 0;
@@ -178,10 +194,40 @@
         }
       }
 
+      if (isDeflating) {
+        // Hilarious balloon-deflation wobble, spin, and fizzing steam puffs!
+        const w = Math.sin(time * 32);
+        rollZ = w * 0.24;
+        pitchX = Math.cos(time * 26) * 0.18;
+        spinY = (time * 11) % (Math.PI * 2);
+        squashY = 1 + Math.sin(time * 38) * 0.12;
+        bounceY += Math.abs(w) * 0.06;
+        puffs.forEach((pf) => {
+          const t = (time * 2.4 + pf.phase) % 1;
+          pf.mesh.visible = true;
+          const rad = (0.35 + t * 0.95) * scaleFactor;
+          pf.mesh.position.set(
+            Math.cos(pf.angle + time * 3) * rad,
+            jumpY + (0.45 + t * 0.85) * scaleFactor,
+            Math.sin(pf.angle + time * 3) * rad
+          );
+          const s = (0.6 + t * 1.4) * Math.min(1.6, scaleFactor);
+          pf.mesh.scale.setScalar(s);
+          pf.mat.opacity = (1 - t) * 0.65;
+        });
+      } else {
+        puffs.forEach((pf) => {
+          if (pf.mesh.visible) pf.mesh.visible = false;
+        });
+      }
+
       modelWrap.position.y = jumpY + bounceY;
       modelWrap.rotation.z = rollZ;
       modelWrap.rotation.x = pitchX;
-      modelWrap.scale.set(1 / Math.sqrt(squashY), squashY, 1 / Math.sqrt(squashY));
+      modelWrap.rotation.y = spinY;
+      const sxz = (1 / Math.sqrt(squashY)) * scaleFactor;
+      const sy = squashY * scaleFactor;
+      modelWrap.scale.set(sxz, sy, sxz);
 
       // Drive real Blender SkinnedMesh bones!
       if (rig.loaded) {
@@ -204,13 +250,13 @@
       // Shadow sits directly on the surface beneath Bobby (floor, desk, or podium!)
       shadowDisc.position.y = groundY + 0.015;
       const heightAboveGround = Math.max(0, jumpY - groundY);
-      const shadowScale = Math.max(0.48, 1 - heightAboveGround * 0.35);
+      const shadowScale = Math.max(0.48, 1 - heightAboveGround * 0.35) * scaleFactor;
       shadowDisc.scale.set(shadowScale, shadowScale, 1);
     }
 
     function getHeadWorldPosition(targetVec) {
       const v = targetVec || new THREE.Vector3();
-      v.set(0, 1.56 + modelWrap.position.y, 0);
+      v.set(0, 1.56 * lastScaleFactor + modelWrap.position.y, 0);
       return root.localToWorld(v);
     }
 

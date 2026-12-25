@@ -50,6 +50,11 @@ Bobby.feeding = (function () {
       runtime.consecutiveFeedTotal > limits.maxConsecutiveTotal ||
       runtime.consecutiveSameCount > limits.maxConsecutiveSame;
 
+    // 联动 3D 模式：投喂煎饼果子 / 元气森林立即触发等比例膨胀与顶棚泄气彩蛋
+    if (Bobby.scene3d && typeof Bobby.scene3d.onFeedItem === "function") {
+      Bobby.scene3d.onFeedItem(item);
+    }
+
     // 投喂后等待 1~2 秒 Bobby 才作出反应
     Bobby.interaction.showSpeechBubble(`正在递给 Bobby【${item.name}】……`, { isThinking: true });
     const delay =

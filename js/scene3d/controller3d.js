@@ -33,6 +33,9 @@
       jumpsUsed: 0,
       maxJumps: 2,
       airLaughUntil: 0,
+      scale: 1.0,
+      targetScale: 1.0,
+      isDeflating: false,
       yaw: 0, // 0 faces +Z (towards classroom desks)
       radius: 0.34,
       walkSpeed: 3.1,
@@ -109,6 +112,89 @@
       if (chatView && chatView.classList.contains("view--active")) return true;
       const modals = document.querySelectorAll(".modal-backdrop:not(.hidden), .w2048-backdrop:not(.hidden), dialog[open]");
       return modals.length > 0;
+    }
+
+    function playDeflateSound() {
+      const enabled = window.BobbyStorage ? window.BobbyStorage.getSoundEnabled() : true;
+      if (!enabled) return;
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const dur = 1.7;
+        // Filtered white noise hiss ("嘶————")
+        const bufSize = Math.floor(ctx.sampleRate * dur);
+        const buf = ctx.createBuffer(1, bufSize, ctx.sampleRate);
+        const data = buf.getChannelData(0);
+        for (let i = 0; i < bufSize; i++) data[i] = (Math.random() * 2 - 1) * 0.55;
+        const noise = ctx.createBufferSource();
+        noise.buffer = buf;
+        const filter = ctx.createBiquadFilter();
+        filter.type = "bandpass";
+        filter.frequency.setValueAtTime(1600, ctx.currentTime);
+        filter.frequency.exponentialRampToValueAtTime(340, ctx.currentTime + dur);
+        filter.Q.value = 3.2;
+        const nGain = ctx.createGain();
+        nGain.gain.setValueAtTime(0.32, ctx.currentTime);
+        nGain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + dur);
+        noise.connect(filter).connect(nGain).connect(ctx.destination);
+        noise.start();
+
+        // Comedic falling balloon whistle
+        const osc = ctx.createOscillator();
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(680, ctx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(140, ctx.currentTime + dur);
+        const oGain = ctx.createGain();
+        oGain.gain.setValueAtTime(0.14, ctx.currentTime);
+        oGain.gain.exponentialRampToValueAtTime(0.005, ctx.currentTime + dur);
+        osc.connect(oGain).connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + dur);
+      } catch (_) {}
+    }
+
+    function getCeilingHeight(px, pz) {
+      // Solid pitched walnut classroom roof (5.12m at ridge x=0, sloping down to ~3.54m at walls)
+      if (px < 5.15 && pz > -5.25 && pz < 5.85) {
+        return 5.12 - Math.abs(px) * (1.58 / 5.20);
+      }
+      // Solid covered red-brick corridor ceiling (3.62m)
+      if (px >= 5.15 && px <= 9.25 && pz > -11.6 && pz < 12.6) {
+        return 3.62;
+      }
+      return Infinity; // Open sky in courtyard
+    }
+
+    function startDeflation(reason) {
+      if (player.isDeflating) return;
+      player.isDeflating = true;
+      player.targetScale = 1.0;
+      playDeflateSound();
+      if (reason === "ceiling") {
+        show3DBubble("嘶————！！哎哟顶到教室实体顶棚了！漏气了漏气了！！噗嗤嗤嗤……", 4000);
+      } else {
+        show3DBubble("嘶————！！膨胀到极限啦！开始泄气回原形！！噗嗤嗤……", 4000);
+      }
+    }
+
+    function onFeedItem(item) {
+      if (!active || !item) return;
+      const id = String(item.id || "").toLowerCase();
+      const name = String(item.name || "");
+      const isJianbing = name.includes("煎饼") || id.includes("jianbing");
+      const isGenki = name.includes("元气") || id.includes("genki") || id.includes("sparkling") || id.includes("water");
+      if (!isJianbing && !isGenki) return;
+      if (player.isDeflating) return;
+
+      player.targetScale = Math.min(3.5, player.targetScale + 0.38);
+      if (naiwa) naiwa.triggerEmote("react", 1.1);
+      const ratioStr = player.targetScale.toFixed(2);
+      if (isJianbing) {
+        show3DBubble(`嗝——煎饼果子薄脆太香了！奶娃等比例膨胀到 ${ratioStr}×！（小心顶到教室顶棚哦）`, 3600);
+      } else {
+        show3DBubble(`吨吨吨——元气森林气泡上头！奶娃等比例膨胀到 ${ratioStr}×！（再喝就要顶棚泄气啦）`, 3600);
+      }
     }
 
     function getGroundSupport(px, pz, curY) {
@@ -662,6 +748,33 @@
         player.surfaceTag = support.tag;
       }
 
+      // 2b. Proportional Inflation & Solid Classroom Ceiling Collision -> Deflation!
+      if (player.isDeflating) {
+        player.scale = Math.max(1.0, player.scale - dt * 0.92);
+        if (player.scale <= 1.01) {
+          player.scale = 1.0;
+          player.targetScale = 1.0;
+          player.isDeflating = false;
+          show3DBubble("呼……总算泄气回到正常大小了，差点把泥岗教学楼顶棚给顶掀了！", 3800);
+        }
+      } else if (Math.abs(player.targetScale - player.scale) > 0.002) {
+        player.scale += (player.targetScale - player.scale) * Math.min(1, dt * 6.5);
+      }
+
+      // Solid classroom / corridor ceiling collision!
+      const ceilY = getCeilingHeight(player.x, player.z);
+      const bobbyHeight = 1.44 * player.scale;
+      if (ceilY < Infinity && player.y + bobbyHeight >= ceilY - 0.04) {
+        // Bonk head on solid ceiling
+        player.y = Math.max(player.groundY, ceilY - bobbyHeight - 0.04);
+        if (player.vy > 0) player.vy = -0.8;
+        if (player.scale > 1.12 && !player.isDeflating) {
+          startDeflation("ceiling");
+        }
+      } else if (ceilY === Infinity && player.scale >= 3.35 && !player.isDeflating) {
+        startDeflation("limit");
+      }
+
       // 3. Apply position & animate 奶娃 Bobby
       naiwa.root.position.set(player.x, 0, player.z);
       naiwa.root.rotation.y = player.yaw;
@@ -670,7 +783,9 @@
         isSprinting,
         jumpY: player.y,
         groundY: player.groundY,
-        isAirborne: player.y > player.groundY + 0.03
+        isAirborne: player.y > player.groundY + 0.03,
+        scaleFactor: player.scale,
+        isDeflating: player.isDeflating
       });
 
       // Animate target ring pulse
@@ -875,7 +990,8 @@
       set3DMode,
       isActive: () => active,
       triggerLaugh,
-      show3DBubble
+      show3DBubble,
+      onFeedItem
     };
   })();
 })();
