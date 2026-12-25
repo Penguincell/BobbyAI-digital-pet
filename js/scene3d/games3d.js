@@ -664,8 +664,21 @@
       const q = state.bank[state.idx % state.bank.length];
       const title = `🎴 3D 翻牌子躲筛选 · 第 ${state.idx + 1} 题`;
 
-      // Build 4 physical 3D cards hovering cleanly clear of the left sidebar!
-      const xs = [-2.45, -1.55, -0.65, 0.25];
+      // Build 4 physical 3D cards: 2x2 grid on portrait phones, 1x4 row on desktop/landscape!
+      const isPortrait = camera && camera.aspect < 0.85;
+      const cardCoords = isPortrait
+        ? [
+            { x: -1.85, y: 2.38 },
+            { x: -0.85, y: 2.38 },
+            { x: -1.85, y: 1.25 },
+            { x: -0.85, y: 1.25 }
+          ]
+        : [
+            { x: -2.45, y: 1.68 },
+            { x: -1.55, y: 1.68 },
+            { x: -0.65, y: 1.68 },
+            { x: 0.25, y: 1.68 }
+          ];
       const palettes = [
         ["#fefce8", "#fef08a", "#d97706"],
         ["#eff6ff", "#bfdbfe", "#2563eb"],
@@ -679,7 +692,7 @@
         const backTex = createCardBackTexture(isCorrect, q.tip);
 
         const cardGroup = new THREE.Group();
-        cardGroup.position.set(xs[i], 1.68, -2.55);
+        cardGroup.position.set(cardCoords[i].x, cardCoords[i].y, -2.55);
 
         const sideMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.4 });
         const frontMat = new THREE.MeshBasicMaterial({ map: frontTex });
@@ -699,7 +712,7 @@
           mesh: cardMesh,
           flipped: false,
           targetRotY: 0,
-          baseY: 1.68
+          baseY: cardCoords[i].y
         });
       });
 
