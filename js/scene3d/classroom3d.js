@@ -727,6 +727,8 @@
     const monumentTex = createCampusSignTexture("深圳中学 · 泥岗校区", "凤凰木广场 · 深圳小斯坦福", "#8b1e1a", "#fde047");
     const libraryTex = createCampusSignTexture("深圳中学图书馆 · 资源中心", "SHENZHEN MIDDLE SCHOOL LIBRARY", "#162032", "#f8fafc");
     const canteenTex = createCampusSignTexture("泥岗食堂 · 斯善楼连廊 →", "下课铃响，全速冲锋干饭！", "#1b3b30", "#fde68a");
+    const backCultureTex = createCampusSignTexture("高二(1)班 · 深圳中学数学竞赛光荣榜", "天上天下，唯我独尊  ·  《伟伟道来》每日一题  ·  CMO 冲金班", "#1a3529", "#fde68a");
+    const escapeCorridorTex = createCampusSignTexture("🏃 12:15 逃拖堂冲刺通道 →", "趁 Bobby 写板书，全速冲向泥岗食堂！", "#0f3d2e", "#6ee7b7");
     const archGlassTex = createArchGlassTexture();
     const daySkyTex = createSkyDomeTexture("day");
     const sunsetSkyTex = createSkyDomeTexture("sunset");
@@ -753,6 +755,7 @@
     const courtyardPavingMats = [];
     const campusLampMats = [];
     let poolWaterMesh = null;
+    let fanPivot = null;
 
     // Load high-detail Blender 5.3.0 ArchViz Shenzhen Middle School Nigang Classroom GLB!
     if (THREE.GLTFLoader) {
@@ -765,6 +768,7 @@
             if (obj.name === "ClockHourHand") hourPivot = obj;
             else if (obj.name === "ClockMinHand") minPivot = obj;
             else if (obj.name === "ClockSecHand") secPivot = obj;
+            else if (obj.name === "CeilingFanPivot") fanPivot = obj;
 
             if (!obj.isMesh) return;
 
@@ -803,6 +807,15 @@
               obj.material = new THREE.MeshStandardMaterial({ map: libraryTex, roughness: 0.35, emissive: new THREE.Color(0x1e293b), emissiveIntensity: 0.18 });
             } else if (n === "CanteenSign") {
               obj.material = new THREE.MeshStandardMaterial({ map: canteenTex, roughness: 0.42 });
+            } else if (n === "BackCultureBoard") {
+              obj.material = new THREE.MeshStandardMaterial({ map: backCultureTex, roughness: 0.72 });
+            } else if (n === "EscapeCorridorSign") {
+              obj.material = new THREE.MeshStandardMaterial({
+                map: escapeCorridorTex,
+                roughness: 0.3,
+                emissive: new THREE.Color(0x10b981),
+                emissiveIntensity: 0.28
+              });
             } else if (matName === "CourtyardPaving" || n === "GrandCourtyardFloor" || n === "CorridorFloor") {
               const m = new THREE.MeshStandardMaterial({
                 map: pavingTex,
@@ -981,23 +994,24 @@
     addCollider(10.4, 14.8, -9.7, -5.9, 0.36, "planter");
     addCollider(17.4, 21.8, -9.7, -5.9, 0.36, "planter");
 
-    // Jumpable campus benches
+    // Jumpable campus benches & Mahjong Pavilion deck
     addCollider(5.95, 6.45, 0.0, 1.6, 0.48, "bench");
-    addCollider(12.15, 12.65, -0.8, 0.8, 0.48, "bench");
-    addCollider(19.75, 20.25, -0.8, 0.8, 0.48, "bench");
+    addCollider(20.15, 20.65, -0.8, 0.8, 0.48, "bench");
     addCollider(15.4, 17.0, -4.85, -4.35, 0.48, "bench");
+    addCollider(9.6, 13.2, -1.8, 1.8, 0.12, "plaza");
 
     // =====================================================
     // 3D BESPOKE MINI-GAME PROPS & GLOWING STATION BEACONS
     // =====================================================
     const animatedProps = [];
 
-    // 1. 🀄 Outdoor Green-Felt Mahjong Table + 4 Stools + Mini Tiles (x = 11.4, z = 0.0)
+    // 1. 🀄 Outdoor Green-Felt Mahjong Table inside the Timber Pavilion + 4 Stools + Tiles + Tea Cups (x = 11.4, y = 0.12, z = 0.0)
     const mjGroup = new THREE.Group();
-    mjGroup.position.set(11.4, 0, 0.0);
-    const mjWoodMat = new THREE.MeshStandardMaterial({ color: 0x5c3a21, roughness: 0.58 });
+    mjGroup.position.set(11.4, 0.12, 0.0);
+    const mjWoodMat = new THREE.MeshStandardMaterial({ color: 0x5c3a21, roughness: 0.52 });
     const mjFeltMat = new THREE.MeshStandardMaterial({ color: 0x156b43, roughness: 0.88 });
     const mjTileMat = new THREE.MeshStandardMaterial({ color: 0xf8f6f0, roughness: 0.35 });
+    const mjTileBackMat = new THREE.MeshStandardMaterial({ color: 0x15803d, roughness: 0.38 });
     const mjPedestal = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.72, 0.42), mjWoodMat);
     mjPedestal.position.y = 0.36;
     mjPedestal.castShadow = true;
@@ -1011,14 +1025,24 @@
     mjFelt.position.y = 0.785;
     mjFelt.receiveShadow = true;
     mjGroup.add(mjFelt);
-    // Mini mahjong tile walls on 4 sides
+    // Two-tone green-backed ivory mahjong tile walls on 4 sides + dice center
     [
-      [0, -0.34, 0.52, 0.06], [0, 0.34, 0.52, 0.06],
-      [-0.34, 0, 0.06, 0.52], [0.34, 0, 0.06, 0.52]
+      [0, -0.34, 0.54, 0.06], [0, 0.34, 0.54, 0.06],
+      [-0.34, 0, 0.06, 0.54], [0.34, 0, 0.06, 0.54]
     ].forEach(([tx, tz, sx, sz]) => {
-      const wall = new THREE.Mesh(new THREE.BoxGeometry(sx, 0.045, sz), mjTileMat);
-      wall.position.set(tx, 0.815, tz);
+      const wall = new THREE.Mesh(new THREE.BoxGeometry(sx, 0.036, sz), mjTileMat);
+      wall.position.set(tx, 0.812, tz);
       mjGroup.add(wall);
+      const topGreen = new THREE.Mesh(new THREE.BoxGeometry(sx, 0.012, sz), mjTileBackMat);
+      topGreen.position.set(tx, 0.836, tz);
+      mjGroup.add(topGreen);
+    });
+    // Porcelain tea cups on two corners
+    const cupMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.22 });
+    [[-0.46, -0.46], [0.46, 0.46]].forEach(([cx, cz]) => {
+      const cup = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.026, 0.07, 12), cupMat);
+      cup.position.set(cx, 0.82, cz);
+      mjGroup.add(cup);
     });
     // 4 stools around the mahjong table
     [[-0.82, 0], [0.82, 0], [0, -0.82], [0, 0.82]].forEach(([sx, sz]) => {
@@ -1031,7 +1055,7 @@
       mjGroup.add(stoolLeg);
     });
     root.add(mjGroup);
-    addCollider(10.8, 12.0, -0.6, 0.6, 0.79, "mahjong");
+    addCollider(10.8, 12.0, -0.6, 0.6, 0.91, "mahjong");
 
     // 2. 🧧 Floating Spinning Giant 3D Lucky Red Packet above Phoenix Plaza (x = 16.2, y = 1.55, z = 0.6)
     const rpGroup = new THREE.Group();
@@ -1139,6 +1163,10 @@
     const courtyardLight = new THREE.PointLight(0xffdf9e, 0.15, 28);
     courtyardLight.position.set(16.2, 6.5, 0.0);
     scene.add(courtyardLight);
+
+    const pavilionLight = new THREE.PointLight(0xffcf82, 0.48, 10);
+    pavilionLight.position.set(11.4, 2.35, 0.0);
+    scene.add(pavilionLight);
 
     let lastWeather = "sunny";
     let lastNight = false;
@@ -1251,6 +1279,9 @@
     }
 
     function updateProps(timeSec) {
+      if (fanPivot) {
+        fanPivot.rotation.y = timeSec * 4.2;
+      }
       for (const p of animatedProps) {
         if (p.type === "spinFloat") {
           p.obj.rotation.y = timeSec * p.speed;

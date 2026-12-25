@@ -115,12 +115,12 @@
       if (!st) return;
       player.x = st.x;
       player.z = st.z;
-      player.y = 0;
+      player.y = getGroundSupport(st.x, st.z, 3.0).y;
       player.vy = 0;
       player.target = null;
-      camMode = "follow";
+      camMode = "chase";
       if (hudEl) {
-        hudEl.querySelectorAll("[data-cam]").forEach((b) => b.classList.toggle("active", b.dataset.cam === "follow"));
+        hudEl.querySelectorAll("[data-cam]").forEach((b) => b.classList.toggle("active", b.dataset.cam === "chase"));
       }
       if (gameDrawerEl) gameDrawerEl.classList.add("hidden");
       show3DBubble(`已传送到「${st.place}」！按 E 即可开玩【${st.title}】！`, 3800);
@@ -266,8 +266,9 @@
       for (const box of classroom.colliders) {
         if (box.tag === "wall") continue;
         if (px + footR > box.minX && px - footR < box.maxX && pz + footR > box.minZ && pz - footR < box.maxZ) {
-          // Can land on or step up onto this platform if we're at/above its top (within step-up margin)
-          if (curY >= box.topY - 0.16 && box.topY > bestY) {
+          // Can land on or step up onto this platform if we're at/above its top (generous 0.26m step-up for plaza/bridge stairs!)
+          const stepMargin = (box.tag === "plaza" || box.tag === "bridge" || box.tag === "platform") ? 0.26 : 0.16;
+          if (curY >= box.topY - stepMargin && box.topY > bestY) {
             bestY = box.topY;
             bestTag = box.tag || "platform";
           }
@@ -284,8 +285,9 @@
 
       for (let pass = 0; pass < 2; pass++) {
         for (const box of classroom.colliders) {
-          // If Bobby jumped high enough to clear a desk/chair/podium (or low platform step), don't block horizontally!
-          if (box.tag !== "wall" && curY >= box.topY - 0.14) continue;
+          // If Bobby jumped high enough to clear a desk/chair/podium (or walkable plaza/bridge step), don't block horizontally!
+          const clearMargin = (box.tag === "plaza" || box.tag === "bridge" || box.tag === "platform") ? 0.26 : 0.14;
+          if (box.tag !== "wall" && curY >= box.topY - clearMargin) continue;
 
           const minX = box.minX - r;
           const maxX = box.maxX + r;

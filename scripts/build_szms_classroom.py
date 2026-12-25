@@ -74,6 +74,13 @@ m_poster_mat = make_mat("CampusPosterMat", (0.86, 0.84, 0.80), roughness=0.60)
 m_sign_lib = make_mat("SignLibraryMat", (0.12, 0.16, 0.22), roughness=0.35)
 m_sign_monument = make_mat("SignMonumentMat", (0.55, 0.11, 0.08), roughness=0.45)
 m_sign_canteen = make_mat("SignCanteenMat", (0.14, 0.28, 0.22), roughness=0.40)
+m_back_culture = make_mat("BackCultureBoardMat", (0.14, 0.24, 0.18), roughness=0.72)
+m_escape_sign = make_mat("EscapeCorridorSignMat", (0.10, 0.32, 0.22), roughness=0.35, emission=(0.15, 0.55, 0.35), emission_strength=0.6)
+m_lantern_red = make_mat("FestivalLanternRed", (0.86, 0.14, 0.10), roughness=0.35, emission=(0.95, 0.28, 0.12), emission_strength=1.4)
+m_gold_trim = make_mat("GoldBrass", (0.82, 0.64, 0.22), roughness=0.28, metallic=0.82)
+m_terracotta = make_mat("TerracottaPot", (0.64, 0.30, 0.18), roughness=0.82)
+m_bamboo = make_mat("BambooGreen", (0.24, 0.48, 0.18), roughness=0.58)
+m_lotus_pink = make_mat("LotusPink", (0.96, 0.52, 0.66), roughness=0.55)
 m_lamp_glow = make_mat("CampusLampGlow", (1.0, 0.92, 0.74), roughness=0.2, emission=(1.0, 0.88, 0.65), emission_strength=1.5)
 m_chalk_white = make_mat("ChalkWhite", (0.96, 0.96, 0.93), roughness=0.90)
 m_blind_beige = make_mat("WindowBlindBeige", (0.78, 0.74, 0.66), roughness=0.78)
@@ -332,6 +339,30 @@ for side in (-1, 1):
 
 add_box("CentralRidgeBeam", (0.52, 0.34, 11.4), (0.0, 5.18, 0.3), m_walnut_dark, bevel=0.015)
 add_cyl("CeilingSmokeDetector", 0.065, 0.035, (0.0, 4.99, -2.5), m_ac_white, verts=14)
+
+# Animated 4-Blade Classroom Ceiling Fan (spins live in Three.js & drives 3D Chalk Toss wind!)
+add_cyl("CeilingFanRod", 0.022, 0.86, (0.0, 4.58, 0.3), m_metal_dark, verts=10)
+fan_pivot = bpy.data.objects.new("CeilingFanPivot", None)
+fan_pivot.location = (0.0, -0.3, 4.14)
+scene.collection.objects.link(fan_pivot)
+fan_hub = add_cyl("CeilingFanHub", 0.15, 0.10, (0.0, 4.14, 0.3), m_ac_white, verts=18)
+fan_hub.parent = fan_pivot
+fan_hub.location = (0.0, 0.0, 0.0)
+for fi in range(4):
+    ang = fi * (math.pi / 2.0)
+    bx_off = math.cos(ang) * 0.56
+    by_off = math.sin(ang) * 0.56
+    blade = add_box(f"CeilingFanBlade_{fi}", (0.86, 0.018, 0.15), (0.0, 4.14, 0.3), m_ac_white, bevel=0.005)
+    blade.parent = fan_pivot
+    blade.location = (bx_off, by_off, -0.01)
+    blade.rotation_euler = Euler((0.08, 0.0, ang), 'XYZ')
+
+# Front Blackboard Gallery Track Spotlights (illuminates 3D Quiz & Card-Flip Stage!)
+add_box("BoardTrackRail", (7.4, 0.04, 0.05), (-0.15, 3.68, -3.95), m_metal_dark)
+for sx in (-3.2, -1.2, 0.9, 2.9):
+    add_cyl(f"BoardSpot_{sx}", 0.045, 0.16, (sx, 3.58, -3.98), m_metal_dark, rot_three=(0.55, 0, 0), verts=12)
+    add_cyl(f"BoardSpotGlow_{sx}", 0.036, 0.02, (sx, 3.53, -4.04), m_led_glow, rot_three=(0.55, 0, 0), verts=12)
+
 for rz in (-4.7, -1.6, 1.5, 4.7):
     add_sloped_plank(f"RafterL_{rz}", -5.25, 3.44, -0.22, 5.10, 0.18, rz - 0.10, rz + 0.10, m_walnut_dark)
     add_sloped_plank(f"RafterR_{rz}", 0.22, 5.10, 5.25, 3.44, 0.18, rz - 0.10, rz + 0.10, m_walnut_dark)
@@ -408,11 +439,19 @@ add_clock_hand("ClockSecHand", 0.007, 0.23, 0.012, m_flag_mat)
 
 add_box("WallACBox", (0.70, 0.32, 0.11), (4.42, 2.24, -5.14), m_ac_white, bevel=0.012)
 add_box("WallACStripe", (0.62, 0.07, 0.02), (4.42, 2.28, -5.08), m_metal_dark)
+# Classroom PA Speakers flanking front wall
+for spx in (-4.62, 4.42):
+    add_box(f"WallSpeaker_{spx}", (0.24, 0.34, 0.18), (spx, 3.12, -5.10), m_chair_dark, bevel=0.014)
 add_plane_uv("WallPoster", 0.68, 0.96, (4.42, 1.48, -5.185), m_poster_mat, facing="+Z")
-add_box("BackBulletinFrame", (5.8, 1.48, 0.06), (0.0, 1.92, 5.76), m_bronze, bevel=0.01)
-add_box("BackBulletinBoard", (5.62, 1.32, 0.04), (0.0, 1.92, 5.74), m_green_board)
+# Back Wall Shenzhen Middle School Class Culture Wall + Wooden Storage Cabinet
+add_box("BackBulletinFrame", (5.8, 1.52, 0.06), (0.0, 2.02, 5.76), m_bronze, bevel=0.01)
+add_plane_uv("BackCultureBoard", 5.62, 1.36, (0.0, 2.02, 5.71), m_back_culture, facing="-Z")
+add_box("BackCabinetBody", (3.8, 0.96, 0.46), (-0.8, 0.48, 5.52), m_oak, bevel=0.012)
+add_box("BackCabinetTop", (3.9, 0.04, 0.50), (-0.8, 0.98, 5.52), m_walnut_dark, bevel=0.008)
+for cdx in (-2.2, -1.25, -0.35, 0.6):
+    add_box(f"BackCabinetDoor_{cdx}", (0.86, 0.84, 0.025), (cdx, 0.48, 5.28), m_oak, bevel=0.006)
 
-# Left Windows + Blinds
+# Left Windows + Blinds + Potted Window Sill Plants!
 add_box("LeftWindowGlass", (0.03, 2.30, 11.0), (-5.24, 2.08, 0.3), m_glass)
 for wz in (-4.6, -2.65, -0.7, 1.25, 3.2, 5.15):
     add_box(f"WinMullion_{wz}", (0.14, 2.34, 0.09), (-5.24, 2.08, wz), m_metal_dark, bevel=0.008)
@@ -420,6 +459,13 @@ add_box("WinTransomTop", (0.12, 0.08, 11.1), (-5.24, 2.68, 0.3), m_metal_dark)
 add_box("WinTransomMid", (0.10, 0.06, 11.1), (-5.24, 1.62, 0.3), m_metal_dark)
 for b_idx, bz in enumerate((-3.62, -1.68, 0.28, 2.22, 4.18)):
     add_cyl(f"WindowBlind_{b_idx}", 0.042, 1.82, (-5.12, 3.12, bz), m_blind_beige, rot_three=(math.pi / 2, 0, 0), verts=12)
+for p_idx, pz_pot in enumerate((-3.1, -0.3, 2.1, 4.2)):
+    add_cyl(f"SillPot_{p_idx}", 0.075, 0.13, (-5.16, 1.005, pz_pot), m_terracotta, verts=12)
+    bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=2, radius=0.11, location=(-5.16, -pz_pot, 1.12))
+    leaf = bpy.context.active_object
+    leaf.name = f"SillPlant_{p_idx}"
+    leaf.scale = (1.0, 1.0, 0.78)
+    leaf.data.materials.append(m_tree_leaf_hi)
 
 # Right Oak Doorways + Open Door Leaf + Electronic Classboard
 for dz, tag in [(-3.6, "FrontDoor"), (4.25, "BackDoor")]:
@@ -470,21 +516,21 @@ for rz in (-1.45, 0.75, 2.95):
             add_box(f"DeskCapB_{seed}_{side}", (0.052, 0.024, 0.06), (cx + side, 0.012, rz - 0.24), m_rubber_black)
         add_box(f"DeskCrossBar_{seed}", (1.08, 0.032, 0.032), (cx, 0.24, rz - 0.04), m_metal_dark)
 
-        # Packed textbook stack in under-desk cubby + on tabletop!
-        add_box(f"CubbyBooks_{seed}", (0.34, 0.11, 0.28), (cx - 0.26, 0.62, rz + 0.02), real_book_mats[seed % len(real_book_mats)], bevel=0.005)
+        # Packed textbook stack in under-desk cubby + cleanly centered on tabletop (zero overhang!)
+        add_box(f"CubbyBooks_{seed}", (0.34, 0.11, 0.28), (cx - 0.22, 0.62, rz + 0.02), real_book_mats[seed % len(real_book_mats)], bevel=0.005)
         stack_n = 2 + (seed % 3)
-        side_off = -0.36 if (seed % 2 == 0) else 0.36
+        side_off = -0.27 if (seed % 2 == 0) else 0.27
         for b in range(stack_n):
-            add_real_book(f"Book_{seed}_{b}", (cx + side_off, 0.778 + b * 0.035, rz - 0.04), (b - 1) * 0.10, real_book_mats[(seed + b) % len(real_book_mats)])
-        # Pencil case on every desk
-        add_box(f"PencilCase_{seed}", (0.19, 0.042, 0.075), (cx - side_off * 0.65, 0.782, rz - 0.12), bag_mats[seed % len(bag_mats)], rot_three=(0, 0.18 if seed % 2 else -0.14, 0), bevel=0.012)
+            add_real_book(f"Book_{seed}_{b}", (cx + side_off, 0.778 + b * 0.035, rz - 0.03), (b - 1) * 0.07, real_book_mats[(seed + b) % len(real_book_mats)])
+        # Pencil case squarely on desktop
+        add_box(f"PencilCase_{seed}", (0.19, 0.042, 0.075), (cx - side_off * 0.55, 0.782, rz - 0.13), bag_mats[seed % len(bag_mats)], rot_three=(0, 0.14 if seed % 2 else -0.12, 0), bevel=0.012)
         if seed % 3 == 0:
-            add_box(f"NotebookL_{seed}", (0.16, 0.008, 0.22), (cx - side_off * 0.22, 0.768, rz + 0.06), m_pages, rot_three=(0, 0.06, 0))
-            add_box(f"NotebookR_{seed}", (0.16, 0.008, 0.22), (cx - side_off * 0.22 + 0.165, 0.768, rz + 0.07), m_pages, rot_three=(0, 0.06, 0))
+            add_box(f"NotebookL_{seed}", (0.15, 0.008, 0.21), (cx - side_off * 0.35 - 0.08, 0.768, rz + 0.07), m_pages, rot_three=(0, 0.04, 0))
+            add_box(f"NotebookR_{seed}", (0.15, 0.008, 0.21), (cx - side_off * 0.35 + 0.08, 0.768, rz + 0.075), m_pages, rot_three=(0, 0.04, 0))
         if seed % 2 == 1:
-            bx_off = -side_off
-            add_cyl(f"Bottle_{seed}", 0.034, 0.18, (cx + bx_off, 0.85, rz + 0.14), bottle_mats[seed % 3], verts=12)
-            add_cyl(f"BottleCap_{seed}", 0.018, 0.025, (cx + bx_off, 0.955, rz + 0.14), m_chalk_white, verts=10)
+            bx_off = -side_off * 1.15
+            add_cyl(f"Bottle_{seed}", 0.034, 0.18, (cx + bx_off, 0.85, rz + 0.12), bottle_mats[seed % 3], verts=12)
+            add_cyl(f"BottleCap_{seed}", 0.018, 0.025, (cx + bx_off, 0.955, rz + 0.12), m_chalk_white, verts=10)
 
         add_box(f"ChairSeat_{seed}", (0.44, 0.035, 0.41), (cx, 0.44, rz + 0.52), m_chair_dark, bevel=0.01)
         add_box(f"ChairBack_{seed}", (0.44, 0.32, 0.035), (cx, 0.70, rz + 0.715), m_chair_dark, rot_three=(-0.05, 0, 0), bevel=0.01)
@@ -503,7 +549,7 @@ for rz in (-1.45, 0.75, 2.95):
         add_box(f"ChairCrossB_{seed}", (0.38, 0.024, 0.024), (cx, 0.16, rz + 0.70), m_metal_dark)
 
 # =========================================================
-# 5. ZONE 2: OPEN COVERED RED-BRICK CORRIDOR (立心楼风雨连廊, x=5.3..9.0)
+# 5. ZONE 2: OPEN COVERED RED-BRICK CORRIDOR (立心楼风雨连廊 & 12:15 逃拖堂冲刺赛道!)
 # =========================================================
 add_box("CorridorFloor", (4.0, 0.16, 26.0), (7.3, -0.08, 0.5), m_paving, is_courtyard_shell=True)
 add_box("CorridorCeiling", (4.1, 0.24, 24.5), (7.3, 3.74, 0.5), m_walnut_slat)
@@ -511,17 +557,52 @@ add_box("CorridorFascia", (0.24, 0.48, 24.6), (9.22, 3.82, 0.5), m_red_brick)
 for pz in (-10.8, -6.4, -2.0, 2.4, 6.8, 11.2):
     add_box(f"CorridorPillar_{pz}", (0.62, 3.72, 0.62), (9.0, 1.86, pz), m_red_brick, bevel=0.015)
     add_box(f"CorridorPillarBase_{pz}", (0.72, 0.22, 0.72), (9.0, 0.11, pz), m_stone_light)
+    add_box(f"CorridorPillarCap_{pz}", (0.72, 0.14, 0.72), (9.0, 3.56, pz), m_stone_light)
+# Warm hanging corridor lanterns
+for l_idx, lz in enumerate((-8.6, -4.2, 0.2, 4.6, 9.0)):
+    add_cyl(f"CorridorLanternRod_{l_idx}", 0.012, 0.42, (7.3, 3.42, lz), m_metal_dark, verts=8)
+    add_box(f"CampusLampGlow_Cor_{l_idx}", (0.26, 0.22, 0.26), (7.3, 3.12, lz), m_lamp_glow, bevel=0.02)
+# Hanging "12:15 逃拖堂 → 泥岗食堂" directional corridor sign right outside Back Door!
+add_box("EscapeSignFrame", (1.65, 0.48, 0.08), (7.3, 2.86, 4.25), m_metal_dark, bevel=0.01)
+add_plane_uv("EscapeCorridorSign", 1.54, 0.38, (7.3, 2.86, 4.20), m_escape_sign, facing="-Z")
 add_campus_bench("Corridor1", 6.2, 0.8, rot_y=math.pi / 2)
 
 # =========================================================
-# 6. ZONE 3: GRAND SHENZHEN MIDDLE SCHOOL "LITTLE STANFORD" COURTYARD!
+# 6. ZONE 3: GRAND SHENZHEN MIDDLE SCHOOL "LITTLE STANFORD" COURTYARD & DEDICATED MINI-GAME ARENAS!
 # =========================================================
 add_box("GrandCourtyardFloor", (20.0, 0.16, 36.0), (17.5, -0.08, 0.5), m_paving, is_courtyard_shell=True)
 
-# Central Raised Landmark Plaza (凤凰木广场开放阶梯) — baked into CourtyardShell for crisp step shadows!
+# ARENA A: 🀄 庭院竹林麻将亭 (Dedicated Lingnan Timber Pavilion at x=11.4, z=0.0 for 期望值麻将!)
+mx, mz = 11.4, 0.0
+add_box("MahjongPavilionDeck", (3.6, 0.12, 3.6), (mx, 0.06, mz), m_stone_light, bevel=0.012, is_courtyard_shell=True)
+for px_off in (-1.55, 1.55):
+    for pz_off in (-1.55, 1.55):
+        add_box(f"MjPavCol_{px_off}_{pz_off}", (0.14, 2.85, 0.14), (mx + px_off, 1.54, mz + pz_off), m_metal_dark, bevel=0.008)
+        add_box(f"MjPavBase_{px_off}_{pz_off}", (0.24, 0.16, 0.24), (mx + px_off, 0.20, mz + pz_off), m_stone_light)
+# Slatted walnut pergola roof & warm central pavilion lantern
+add_box("MjPavBeamL", (0.16, 0.16, 3.6), (mx - 1.55, 2.98, mz), m_walnut_dark, bevel=0.01)
+add_box("MjPavBeamR", (0.16, 0.16, 3.6), (mx + 1.55, 2.98, mz), m_walnut_dark, bevel=0.01)
+for si in range(9):
+    sz = mz - 1.6 + si * 0.40
+    add_box(f"MjPavSlat_{si}", (3.6, 0.09, 0.12), (mx, 3.10, sz), m_walnut_slat, bevel=0.006)
+add_cyl("MjPavLanternRod", 0.012, 0.45, (mx, 2.82, mz), m_metal_dark, verts=8)
+add_cyl("CampusLampGlow_MjPav", 0.18, 0.28, (mx, 2.48, mz), m_lamp_glow, verts=16)
+# Corner bamboo planter screens around the Mahjong Pavilion
+for b_idx, (bx, bz) in enumerate([(mx - 1.65, mz - 1.2), (mx - 1.65, mz + 1.2)]):
+    add_box(f"MjBambooBox_{b_idx}", (0.34, 0.36, 0.72), (bx, 0.28, bz), m_stone_light, bevel=0.01)
+    for k in (-0.20, 0.0, 0.20):
+        add_cyl(f"MjBambooStalk_{b_idx}_{k}", 0.022, 1.85 + (k * 0.4), (bx, 1.25, bz + k), m_bamboo, verts=8)
+
+# ARENA B: 🧧 凤凰木庆典广场 (Raised Stepped Festival Plaza for 3D 红包雨!)
 add_box("PlazaStep1", (5.8, 0.22, 7.2), (16.2, 0.11, 0.0), m_stone_light, bevel=0.01, is_courtyard_shell=True)
 add_box("PlazaStep2", (4.8, 0.22, 6.2), (16.2, 0.33, 0.0), m_stone_light, bevel=0.01, is_courtyard_shell=True)
 add_box("PlazaTopDeck", (3.8, 0.22, 5.2), (16.2, 0.55, 0.0), m_stone_light, bevel=0.01, is_courtyard_shell=True)
+# Festive Red-Gold Lantern Poles framing Phoenix Plaza!
+for l_idx, (lx, lz) in enumerate([(14.1, -2.5), (18.3, -2.5), (14.1, 2.5), (18.3, 2.5)]):
+    add_cyl(f"FestPole_{l_idx}", 0.032, 2.8, (lx, 1.9, lz), m_bronze, verts=10)
+    add_cyl(f"FestLantern_{l_idx}", 0.16, 0.24, (lx, 3.15, lz), m_lantern_red, verts=14)
+    add_cyl(f"FestCapTop_{l_idx}", 0.12, 0.04, (lx, 3.28, lz), m_gold_trim, verts=12)
+    add_cyl(f"FestCapBot_{l_idx}", 0.11, 0.04, (lx, 3.02, lz), m_gold_trim, verts=12)
 
 # Shenzhen Middle School Landmark Monument Stele on the raised plaza!
 add_box("MonumentBase", (2.4, 0.28, 0.72), (16.2, 0.80, -1.6), m_stone_light, bevel=0.012)
@@ -529,16 +610,23 @@ add_box("MonumentBody", (2.1, 1.35, 0.42), (16.2, 1.60, -1.6), m_red_brick, beve
 add_plane_uv("MonumentSign", 1.92, 1.12, (16.2, 1.62, -1.38), m_sign_monument, facing="+Z")
 add_plane_uv("MonumentSignBack", 1.92, 1.12, (16.2, 1.62, -1.82), m_sign_monument, facing="-Z")
 
-# Bijiashan River Ecological Reflecting Pool & Stone Stepping Bridge (z: +5.2..+8.4)
+# Bijiashan River Ecological Reflecting Pool, Teak-Rail Bridge & Floating Lotus Pads (z: +5.2..+8.4)
 add_box("PoolCurbN", (12.0, 0.26, 0.28), (16.2, 0.13, 5.1), m_stone_light)
 add_box("PoolCurbS", (12.0, 0.26, 0.28), (16.2, 0.13, 8.5), m_stone_light)
 add_box("PoolCurbW", (0.28, 0.26, 3.6), (10.3, 0.13, 6.8), m_stone_light)
 add_box("PoolCurbE", (0.28, 0.26, 3.6), (22.1, 0.13, 6.8), m_stone_light)
 add_box("PoolWater", (11.6, 0.14, 3.2), (16.2, 0.08, 6.8), m_water)
-# Walkable stone bridge over reflecting pool (x: 14.6..17.8)
+for lp_idx, (lpx, lpz, r_pad) in enumerate([(12.2, 6.2, 0.34), (12.8, 7.3, 0.28), (13.6, 6.5, 0.30), (19.0, 6.3, 0.35), (19.8, 7.2, 0.26), (20.6, 6.6, 0.32)]):
+    add_cyl(f"LotusPad_{lp_idx}", r_pad, 0.02, (lpx, 0.16, lpz), m_tree_leaf_hi, verts=14)
+    if lp_idx % 2 == 0:
+        add_cyl(f"LotusBloom_{lp_idx}", 0.09, 0.07, (lpx, 0.20, lpz), m_lotus_pink, verts=10)
+# Walkable stone bridge over reflecting pool with teak handrails & balusters!
 add_box("PoolBridgeDeck", (3.2, 0.22, 4.0), (16.2, 0.22, 6.8), m_stone_light, bevel=0.01)
 for bx in (14.7, 17.7):
-    add_box(f"BridgeRail_{bx}", (0.12, 0.62, 3.8), (bx, 0.62, 6.8), m_metal_dark)
+    add_box(f"BridgeTopRail_{bx}", (0.10, 0.07, 3.85), (bx, 0.96, 6.8), m_bench_wood, bevel=0.01)
+    add_box(f"BridgeMidRail_{bx}", (0.06, 0.04, 3.85), (bx, 0.62, 6.8), m_metal_dark)
+    for bpz in (5.0, 5.9, 6.8, 7.7, 8.6):
+        add_box(f"BridgePost_{bx}_{bpz}", (0.07, 0.68, 0.07), (bx, 0.64, bpz), m_metal_dark)
 
 # Sunken Green Lawn Planters (North courtyard, z: -10.0..-5.8)
 for lx, tag in [(12.6, "N1"), (19.6, "N2")]:
@@ -546,14 +634,13 @@ for lx, tag in [(12.6, "N1"), (19.6, "N2")]:
     add_box(f"PlanterLawn_{tag}", (4.0, 0.36, 3.4), (lx, 0.18, -7.8), m_lawn)
 
 # Subtropical Shenzhen Phoenix Blossom & Banyan Trees!
-add_campus_tree("PhoenixN1", 12.6, -7.8, base_y=0.35, scale=1.15, blossom=True)
-add_campus_tree("BanyanN2", 19.6, -7.8, base_y=0.35, scale=1.25, blossom=False)
-add_campus_tree("PhoenixS1", 12.0, 11.4, base_y=0.0, scale=1.1, blossom=True)
-add_campus_tree("BanyanS2", 20.4, 11.4, base_y=0.0, scale=1.2, blossom=False)
+add_campus_tree("PhoenixN1", 12.6, -7.8, base_y=0.35, scale=1.18, blossom=True)
+add_campus_tree("BanyanN2", 19.6, -7.8, base_y=0.35, scale=1.28, blossom=False)
+add_campus_tree("PhoenixS1", 12.0, 11.4, base_y=0.0, scale=1.15, blossom=True)
+add_campus_tree("BanyanS2", 20.4, 11.4, base_y=0.0, scale=1.22, blossom=False)
 
-# Courtyard Benches & Streetlights (glow warmly at night!)
-add_campus_bench("CourtyardW", 12.4, 0.0, rot_y=math.pi / 2)
-add_campus_bench("CourtyardE", 20.0, 0.0, rot_y=-math.pi / 2)
+# Courtyard Benches & Streetlights
+add_campus_bench("CourtyardE", 20.4, 0.0, rot_y=-math.pi / 2)
 add_campus_bench("CourtyardN", 16.2, -4.6, rot_y=0.0)
 for idx, (lx, lz) in enumerate([(11.2, -4.5), (21.2, -4.5), (11.2, 4.2), (21.2, 4.2), (11.2, 10.5), (21.2, 10.5)]):
     add_campus_lamp(f"CL_{idx}", lx, lz)
@@ -573,9 +660,12 @@ for pz in (-11.0, -6.5, -2.0, 2.5, 7.0, 11.5):
 add_sloped_plank("EastRoofL", 22.8, 13.8, 26.8, 16.4, 0.3, -15.0, 16.0, m_roof_tile)
 add_sloped_plank("EastRoofR", 26.8, 16.4, 30.8, 13.8, 0.3, -15.0, 16.0, m_roof_tile)
 
-# --- NORTH WING: 深圳中学图书馆 · 资源中心 (Deep Architectural Glass Curtain Wall!) ---
+# --- NORTH WING: 深圳中学图书馆 · 资源中心 (2048 书山学海阅览廊 + 大台阶 + 玻璃幕墙!) ---
 add_box("NorthLibMain", (32.0, 13.2, 6.8), (11.0, 6.6, -16.8), m_red_brick)
 add_box("NorthLibGlass", (16.5, 8.8, 0.35), (15.5, 5.2, -13.35), m_curtain_glass)
+# Grand granite entrance steps leading up to the Library
+add_box("LibStep1", (11.6, 0.16, 2.2), (16.2, 0.08, -11.4), m_stone_light, bevel=0.01, is_courtyard_shell=True)
+add_box("LibStep2", (10.6, 0.16, 1.5), (16.2, 0.24, -11.75), m_stone_light, bevel=0.01, is_courtyard_shell=True)
 # Crisp dark aluminum curtain-wall mullion grid across Library facade!
 for mx in range(-6, 7):
     add_box(f"LibMulV_{mx}", (0.09, 8.9, 0.42), (15.5 + mx * 1.32, 5.2, -13.32), m_metal_dark)
@@ -701,17 +791,17 @@ bg.inputs["Strength"].default_value = 0.28
 
 scene.render.engine = 'CYCLES'
 scene.cycles.device = 'CPU'
-scene.cycles.samples = 32
+scene.cycles.samples = 64
 scene.cycles.use_denoising = True
 scene.cycles.max_bounces = 4
 scene.cycles.diffuse_bounces = 3
 scene.render.bake.use_pass_direct = True
 scene.render.bake.use_pass_indirect = True
 scene.render.bake.use_pass_color = False
-scene.render.bake.margin = 8
+scene.render.bake.margin = 10
 
 join_and_bake_shell(shell_objects, "ClassroomShell", LIGHTMAP_PATH, res=2048)
-join_and_bake_shell(courtyard_shell_objects, "CourtyardShell", COURTYARD_LM_PATH, res=1024)
+join_and_bake_shell(courtyard_shell_objects, "CourtyardShell", COURTYARD_LM_PATH, res=2048)
 
 glb_path = os.path.join(OUT_DIR, "szms_classroom.glb")
 bpy.ops.export_scene.gltf(
