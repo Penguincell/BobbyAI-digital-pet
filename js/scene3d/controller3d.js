@@ -709,10 +709,41 @@
       renderer.shadowMap.type = THREE.PCFSoftShadowMap;
       renderer.outputEncoding = THREE.sRGBEncoding || undefined;
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
-      renderer.toneMappingExposure = 0.94;
+      renderer.toneMappingExposure = 1.02;
       hostEl.insertBefore(renderer.domElement, hostEl.firstChild);
 
       scene = new THREE.Scene();
+
+      // Build procedural PMREM Studio/Classroom Environment Map for crisp PBR reflections!
+      try {
+        const pmrem = new THREE.PMREMGenerator(renderer);
+        const envScene = new THREE.Scene();
+        envScene.background = new THREE.Color(0xdce6f2);
+        const topPanel = new THREE.Mesh(
+          new THREE.PlaneGeometry(14, 14),
+          new THREE.MeshBasicMaterial({ color: 0xfff8eb, side: THREE.DoubleSide })
+        );
+        topPanel.position.set(0, 6, 0);
+        topPanel.rotation.x = Math.PI / 2;
+        envScene.add(topPanel);
+        const winPanel = new THREE.Mesh(
+          new THREE.PlaneGeometry(12, 8),
+          new THREE.MeshBasicMaterial({ color: 0xfff2dc, side: THREE.DoubleSide })
+        );
+        winPanel.position.set(-8, 2, 0);
+        winPanel.rotation.y = Math.PI / 2;
+        envScene.add(winPanel);
+        const floorPanel = new THREE.Mesh(
+          new THREE.PlaneGeometry(16, 16),
+          new THREE.MeshBasicMaterial({ color: 0x9c8e7c, side: THREE.DoubleSide })
+        );
+        floorPanel.position.set(0, -4, 0);
+        floorPanel.rotation.x = Math.PI / 2;
+        envScene.add(floorPanel);
+        scene.environment = pmrem.fromScene(envScene, 0.04).texture;
+        pmrem.dispose();
+      } catch (_) {}
+
       camera = new THREE.PerspectiveCamera(52, 16 / 9, 0.1, 80);
 
       classroom = Bobby.buildClassroom3D(scene);
