@@ -860,19 +860,106 @@
     addCollider(15.4, 17.0, -4.85, -4.35, 0.48, "bench");
 
     // =====================================================
-    // INTERACTIVE HOTSPOTS (Classroom + Grand Campus Landmarks!)
+    // 3D BESPOKE MINI-GAME PROPS & GLOWING STATION BEACONS
+    // =====================================================
+    const animatedProps = [];
+
+    // 1. 🀄 Outdoor Green-Felt Mahjong Table + 4 Stools + Mini Tiles (x = 11.4, z = 0.0)
+    const mjGroup = new THREE.Group();
+    mjGroup.position.set(11.4, 0, 0.0);
+    const mjWoodMat = new THREE.MeshStandardMaterial({ color: 0x5c3a21, roughness: 0.58 });
+    const mjFeltMat = new THREE.MeshStandardMaterial({ color: 0x156b43, roughness: 0.88 });
+    const mjTileMat = new THREE.MeshStandardMaterial({ color: 0xf8f6f0, roughness: 0.35 });
+    const mjPedestal = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.72, 0.42), mjWoodMat);
+    mjPedestal.position.y = 0.36;
+    mjPedestal.castShadow = true;
+    mjGroup.add(mjPedestal);
+    const mjFrame = new THREE.Mesh(new THREE.BoxGeometry(1.18, 0.08, 1.18), mjWoodMat);
+    mjFrame.position.y = 0.74;
+    mjFrame.castShadow = true;
+    mjFrame.receiveShadow = true;
+    mjGroup.add(mjFrame);
+    const mjFelt = new THREE.Mesh(new THREE.BoxGeometry(1.02, 0.02, 1.02), mjFeltMat);
+    mjFelt.position.y = 0.785;
+    mjFelt.receiveShadow = true;
+    mjGroup.add(mjFelt);
+    // Mini mahjong tile walls on 4 sides
+    [
+      [0, -0.34, 0.52, 0.06], [0, 0.34, 0.52, 0.06],
+      [-0.34, 0, 0.06, 0.52], [0.34, 0, 0.06, 0.52]
+    ].forEach(([tx, tz, sx, sz]) => {
+      const wall = new THREE.Mesh(new THREE.BoxGeometry(sx, 0.045, sz), mjTileMat);
+      wall.position.set(tx, 0.815, tz);
+      mjGroup.add(wall);
+    });
+    // 4 stools around the mahjong table
+    [[-0.82, 0], [0.82, 0], [0, -0.82], [0, 0.82]].forEach(([sx, sz]) => {
+      const stoolTop = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, 0.05, 16), mjWoodMat);
+      stoolTop.position.set(sx, 0.46, sz);
+      stoolTop.castShadow = true;
+      mjGroup.add(stoolTop);
+      const stoolLeg = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.05, 0.45, 10), new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.5 }));
+      stoolLeg.position.set(sx, 0.225, sz);
+      mjGroup.add(stoolLeg);
+    });
+    root.add(mjGroup);
+    addCollider(10.8, 12.0, -0.6, 0.6, 0.79, "mahjong");
+
+    // 2. 🧧 Floating Spinning Giant 3D Lucky Red Packet above Phoenix Plaza (x = 16.2, y = 1.55, z = 0.6)
+    const rpGroup = new THREE.Group();
+    rpGroup.position.set(16.2, 1.55, 0.6);
+    const rpBody = new THREE.Mesh(
+      new THREE.BoxGeometry(0.46, 0.66, 0.07),
+      new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.35, emissive: 0x7f1d1d, emissiveIntensity: 0.25 })
+    );
+    rpBody.castShadow = true;
+    rpGroup.add(rpBody);
+    const rpSeal = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.11, 0.11, 0.085, 20),
+      new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.25, metalness: 0.75, emissive: 0x854d0e, emissiveIntensity: 0.2 })
+    );
+    rpSeal.rotation.x = Math.PI / 2;
+    rpSeal.position.y = 0.08;
+    rpGroup.add(rpSeal);
+    root.add(rpGroup);
+    animatedProps.push({ type: "spinFloat", obj: rpGroup, baseY: 1.55, speed: 1.8 });
+
+    // 3. Subtle Glowing Floor Beacon Rings at all Mini-Game Stations
+    function addStationBeacon(x, y, z, colorHex) {
+      const ring = new THREE.Mesh(
+        new THREE.RingGeometry(0.32, 0.44, 28),
+        new THREE.MeshBasicMaterial({ color: colorHex, side: THREE.DoubleSide, transparent: true, opacity: 0.72 })
+      );
+      ring.rotation.x = -Math.PI / 2;
+      ring.position.set(x, y + 0.025, z);
+      root.add(ring);
+      animatedProps.push({ type: "pulse", obj: ring, baseScale: 1.0 });
+    }
+    addStationBeacon(1.9, 0.06, -2.85, 0xf59e0b);   // 抛粉笔头 (讲台)
+    addStationBeacon(2.7, 0.06, -4.35, 0xef4444);   // 复数保命 (右黑板)
+    addStationBeacon(-2.1, 0.06, -4.2, 0x6366f1);   // 翻牌子躲筛选 (左白板)
+    addStationBeacon(4.5, 0.0, 4.25, 0x10b981);     // 后门逃拖堂
+    addStationBeacon(11.4, 0.0, 0.0, 0x16a34a);     // 期望值麻将桌
+    addStationBeacon(16.2, 0.66, 0.6, 0xef4444);    // 抢红包广场
+    addStationBeacon(16.2, 0.0, -10.5, 0x3b82f6);   // 图书馆 2048
+
+    // =====================================================
+    // INTERACTIVE HOTSPOTS (All 7 Mini-Games + Classboard + Landmarks!)
     // =====================================================
     interactables.push(
-      { id: "blackboard", label: "按 E 切换黑板板书", x: 0.2, z: -4.25, radius: 1.85 },
-      { id: "podium", label: "按 E 站上讲台抽课堂整活", x: 1.9, z: -2.85, radius: 1.45 },
-      { id: "classboard", label: "按 E 查看泥岗电子班牌", x: 6.2, z: -2.2, radius: 1.55 },
-      { id: "backdoor", label: "按 E 从后门开启「逃拖堂」", x: 4.5, z: 4.25, radius: 1.55 },
-      { id: "corridor", label: "按 E 在立心楼红砖连廊吹风", x: 7.5, z: 0.8, radius: 1.8 },
-      { id: "frontdesk", label: "按 E 查前排同学作业 / 伟伟道来 2048", x: -1.2, z: -2.3, radius: 1.35 },
-      { id: "monument", label: "按 E 在深中凤凰木广场纪念碑打卡", x: 16.2, z: -0.2, radius: 2.5 },
-      { id: "library", label: "按 E 打卡深中 5000㎡ 图书馆资源中心", x: 16.2, z: -10.6, radius: 2.8 },
-      { id: "bridge", label: "按 E 站在笔架山河景观小桥看风景", x: 16.2, z: 6.8, radius: 2.3 },
-      { id: "canteen", label: "按 E 冲向泥岗食堂干饭！", x: 16.5, z: 12.6, radius: 2.8 }
+      { id: "fanpai", label: "按 E 玩「🎴 翻牌子躲筛选」", x: -2.1, z: -4.2, radius: 1.55 },
+      { id: "blackboard", label: "按 E 切换黑板板书", x: 0.2, z: -4.25, radius: 1.4 },
+      { id: "complex", label: "按 E 玩「⚡ 复数题错了就枪毙」", x: 2.7, z: -4.35, radius: 1.45 },
+      { id: "chalktoss", label: "按 E 在讲台玩「🎯 抛粉笔头」", x: 1.9, z: -2.85, radius: 1.45 },
+      { id: "frontdesk", label: "按 E 在学霸桌玩「🧩 伟伟道来 2048」", x: -1.2, z: -2.3, radius: 1.35 },
+      { id: "backdoor", label: "按 E 从后门开启「🏃 12:15 逃拖堂」", x: 4.5, z: 4.25, radius: 1.55 },
+      { id: "classboard", label: "按 E 查看「📋 泥岗电子班牌」", x: 6.2, z: -2.2, radius: 1.55 },
+      { id: "corridor", label: "按 E 在立心楼红砖连廊吹风", x: 7.5, z: 1.8, radius: 1.6 },
+      { id: "mahjong", label: "按 E 上桌玩「🀄 期望值麻将」", x: 11.4, z: 0.0, radius: 1.85 },
+      { id: "redpacket", label: "按 E 在凤凰木广场玩「🧧 抢红包拼手速」", x: 16.2, z: 0.6, radius: 2.2 },
+      { id: "library", label: "按 E 在深中图书馆玩「🧩 伟伟道来 2048」", x: 16.2, z: -10.5, radius: 2.6 },
+      { id: "bridge", label: "按 E 站在笔架山河景观小桥看风景", x: 16.2, z: 6.8, radius: 2.2 },
+      { id: "canteen", label: "按 E 冲向泥岗食堂（逃拖堂终点！）", x: 16.5, z: 12.6, radius: 2.6 }
     );
 
     // =====================================================
@@ -962,6 +1049,18 @@
       secPivot.rotation.z = -(s / 60) * Math.PI * 2;
     }
 
+    function updateProps(timeSec) {
+      for (const p of animatedProps) {
+        if (p.type === "spinFloat") {
+          p.obj.rotation.y = timeSec * p.speed;
+          p.obj.position.y = p.baseY + Math.sin(timeSec * 2.6) * 0.14;
+        } else if (p.type === "pulse") {
+          const s = p.baseScale + Math.sin(timeSec * 3.2) * 0.1;
+          p.obj.scale.set(s, s, 1);
+        }
+      }
+    }
+
     setNightMode(false);
 
     return {
@@ -971,7 +1070,8 @@
       interactables,
       boardCtrl,
       setNightMode,
-      updateClockHands
+      updateClockHands,
+      updateProps
     };
   }
 

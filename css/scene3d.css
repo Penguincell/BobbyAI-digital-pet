@@ -261,6 +261,131 @@ body.view-3d .scene3d-hud {
   color: #334155;
 }
 
+.scene3d-act-btn--games {
+  background: #fffbeb;
+  border-color: rgba(245, 158, 11, 0.55);
+  color: #92400e;
+}
+
+/* 3D 小游戏导览与传送悬浮面板（晴朗瓷白毛玻璃） */
+.scene3d-games-drawer {
+  position: fixed;
+  left: 50%;
+  bottom: 102px;
+  transform: translateX(-50%);
+  z-index: 32;
+  width: min(94vw, 680px);
+  padding: 14px 16px;
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(226, 232, 240, 0.95);
+  box-shadow: 0 18px 44px rgba(15, 23, 42, 0.16);
+  color: #1e293b;
+}
+
+.scene3d-games-drawer.hidden {
+  display: none;
+}
+
+.s3d-gd-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+  font-size: 13.5px;
+}
+
+.s3d-gd-close {
+  border: none;
+  background: #f1f5f9;
+  color: #475569;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.s3d-gd-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+@media (max-width: 640px) {
+  .s3d-gd-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.s3d-gd-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 12px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+}
+
+.s3d-gd-info {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.s3d-gd-icon {
+  font-size: 18px;
+  flex-shrink: 0;
+}
+
+.s3d-gd-title {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.s3d-gd-place {
+  font-size: 11px;
+  color: #64748b;
+}
+
+.s3d-gd-btns {
+  display: inline-flex;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.s3d-gd-tp,
+.s3d-gd-play {
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  color: #334155;
+  font-size: 11.5px;
+  font-weight: 600;
+  padding: 4px 8px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.s3d-gd-play {
+  background: #f59e0b;
+  border-color: #d97706;
+  color: #ffffff;
+}
+
+.s3d-gd-tp:hover {
+  background: #f1f5f9;
+}
+
+.s3d-gd-play:hover {
+  background: #d97706;
+}
+
 /* 手机端虚拟摇杆（桌面端隐藏，触屏/窄屏显示） */
 .scene3d-joystick {
   display: none;

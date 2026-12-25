@@ -70,6 +70,64 @@
     // Click-to-walk ring marker
     let targetRing = null;
     let nearestInteractable = null;
+    let returnTo3DAfterGame = false;
+    let gameDrawerEl = null;
+
+    const GAME_STATIONS = [
+      { id: "chalktoss", icon: "🎯", title: "抛粉笔头", place: "教室讲台", x: 1.9, z: -2.85, needs2D: true },
+      { id: "complex", icon: "⚡", title: "复数题错了就枪毙", place: "右黑板前", x: 2.7, z: -4.2, needs2D: true },
+      { id: "fanpai", icon: "🎴", title: "翻牌子躲筛选", place: "左投影白板", x: -2.1, z: -4.05, needs2D: true },
+      { id: "escape", icon: "🏃", title: "12:15 逃拖堂", place: "教室后门", x: 4.5, z: 4.25, needs2D: true },
+      { id: "mahjong", icon: "🀄", title: "期望值麻将", place: "庭院麻将桌", x: 10.2, z: 0.0, needs2D: false },
+      { id: "redpacket", icon: "🧧", title: "抢红包拼手速", place: "凤凰木广场", x: 16.2, z: 1.6, needs2D: false },
+      { id: "w2048", icon: "🧩", title: "伟伟道来 2048", place: "图书馆 / 前排桌", x: 16.2, z: -10.0, needs2D: false },
+      { id: "classboard", icon: "📋", title: "泥岗电子班牌", place: "前门红砖连廊", x: 6.3, z: -2.2, needs2D: false }
+    ];
+
+    function launchGameById(gameId) {
+      if (gameDrawerEl) gameDrawerEl.classList.add("hidden");
+      if (gameId === "chalktoss" && Bobby.chalktoss && Bobby.chalktoss.openChalkToss) {
+        returnTo3DAfterGame = active;
+        if (active) set3DMode(false);
+        Bobby.chalktoss.openChalkToss();
+      } else if (gameId === "complex" && Bobby.complex && Bobby.complex.openComplex) {
+        returnTo3DAfterGame = active;
+        if (active) set3DMode(false);
+        Bobby.complex.openComplex();
+      } else if (gameId === "fanpai" && Bobby.fanpai && Bobby.fanpai.openFanpai) {
+        returnTo3DAfterGame = active;
+        if (active) set3DMode(false);
+        Bobby.fanpai.openFanpai();
+      } else if ((gameId === "escape" || gameId === "backdoor") && Bobby.escape && Bobby.escape.openEscapeModal) {
+        returnTo3DAfterGame = active;
+        if (active) set3DMode(false);
+        Bobby.escape.openEscapeModal();
+      } else if (gameId === "mahjong") {
+        const mjBtn = document.getElementById("open-mahjong-btn");
+        if (mjBtn) mjBtn.click();
+      } else if (gameId === "redpacket" && Bobby.redpacket && Bobby.redpacket.openRedPacketModal) {
+        Bobby.redpacket.openRedPacketModal();
+      } else if ((gameId === "w2048" || gameId === "frontdesk" || gameId === "library") && Bobby.w2048 && Bobby.w2048.open2048) {
+        Bobby.w2048.open2048();
+      } else if (gameId === "classboard" && Bobby.classboard && Bobby.classboard.openClassboardModal) {
+        Bobby.classboard.openClassboardModal();
+      }
+    }
+
+    function teleportToStation(st) {
+      if (!st) return;
+      player.x = st.x;
+      player.z = st.z;
+      player.y = 0;
+      player.vy = 0;
+      player.target = null;
+      camMode = "follow";
+      if (hudEl) {
+        hudEl.querySelectorAll("[data-cam]").forEach((b) => b.classList.toggle("active", b.dataset.cam === "follow"));
+      }
+      if (gameDrawerEl) gameDrawerEl.classList.add("hidden");
+      show3DBubble(`已传送到「${st.place}」！按 E 即可开玩【${st.title}】！`, 3800);
+    }
 
     // Shared raycaster & vectors
     const raycaster = new THREE.Raycaster();
@@ -303,45 +361,18 @@
         naiwa.triggerEmote("wave", 1.6);
         if (window.BobbySound && window.BobbySound.toggle) window.BobbySound.toggle();
         show3DBubble(`黑板已切换：「${title}」——都记笔记啊！`, 4200);
-      } else if (id === "podium") {
-        naiwa.triggerEmote("react", 1.6);
-        show3DBubble("站回泥岗讲台！点顶部「课堂整活」看看今天整啥活？", 4000);
-        const prankBtn = document.getElementById("prank-toggle-btn");
-        if (prankBtn) prankBtn.click();
-      } else if (id === "classboard") {
-        naiwa.triggerEmote("wave", 1.5);
-        show3DBubble("高二(1)班电子班牌：今天数学竞赛连堂，谁也别想早溜！", 4000);
-        if (Bobby.classboard && typeof Bobby.classboard.open === "function") {
-          Bobby.classboard.open();
-        }
-      } else if (id === "backdoor") {
-        naiwa.triggerEmote("laugh", 1.8);
-        show3DBubble("哟呵，还想从后门溜去泥岗食堂？先把「逃拖堂」通关再说！", 4200);
-        if (Bobby.escape && typeof Bobby.escape.start === "function") {
-          set3DMode(false);
-          Bobby.escape.start();
-        }
+      } else if (id === "chalktoss" || id === "complex" || id === "fanpai" || id === "backdoor" || id === "mahjong" || id === "redpacket" || id === "classboard" || id === "frontdesk" || id === "library") {
+        naiwa.triggerEmote("react", 1.2);
+        launchGameById(id);
       } else if (id === "corridor") {
         naiwa.triggerEmote("wave", 1.8);
-        show3DBubble("深中泥岗红砖连廊风挺凉快啊！……等等，你作业写完了吗就出来吹风？", 4600);
-      } else if (id === "frontdesk") {
-        naiwa.triggerEmote("react", 1.6);
-        show3DBubble("前排这位同学，桌上堆这么多《伟伟道来》，来一把 2048 醒醒脑！", 4200);
-        const btn2048 = document.getElementById("open-w2048-btn");
-        if (btn2048) btn2048.click();
-      } else if (id === "monument") {
-        naiwa.triggerEmote("laugh", 3.6);
-        playNaiwaLaughAudio();
-        show3DBubble("深圳中学泥岗校区 · 凤凰木广场打卡！“小斯坦福”红砖配奶娃，帅呆了！", 4800);
-      } else if (id === "library") {
-        naiwa.triggerEmote("wave", 1.8);
-        show3DBubble("深中 5000㎡ 超大平层图书馆资源中心！快进去刷完《伟伟道来》第 1～11 册！", 4600);
+        show3DBubble("深中泥岗红砖连廊风挺凉快啊！走出柱廊就是凤凰木广场和麻将桌哦！", 4600);
       } else if (id === "bridge") {
         naiwa.triggerEmote("wave", 1.8);
         show3DBubble("笔架山河景观水池小桥，微风一吹，连微积分都顺眼多了！", 4600);
       } else if (id === "canteen") {
         naiwa.triggerEmote("react", 1.8);
-        show3DBubble("泥岗食堂就在斯善楼连廊后面！今天谁拖堂谁请客喝元气森林！", 4600);
+        show3DBubble("泥岗食堂就在斯善楼连廊后面！想真逃出来干饭？去教室后门玩「逃拖堂」吧！", 4600);
       }
     }
 
@@ -431,6 +462,7 @@
             <button type="button" class="scene3d-act-btn" id="s3d-laugh-btn" title="奶娃爆笑，支持空中触发 (F / L)">😂 奶娃笑 (F)</button>
             <button type="button" class="scene3d-act-btn" id="s3d-jump-btn" title="跳跃 / 连按二段跳 (Space)">⬆️ 二段跳</button>
             <button type="button" class="scene3d-act-btn" id="s3d-interact-btn" title="互动 (E)">✋ 互动</button>
+            <button type="button" class="scene3d-act-btn scene3d-act-btn--games" id="s3d-games-btn" title="查看全部 7 款 3D 校园小游戏入口并一键传送或开玩">🎮 小游戏导览</button>
           </div>
         </div>
         <div class="scene3d-hud-hint">
@@ -449,6 +481,51 @@
       hudEl.querySelector("#s3d-laugh-btn").addEventListener("click", triggerLaugh);
       hudEl.querySelector("#s3d-jump-btn").addEventListener("click", triggerJump);
       hudEl.querySelector("#s3d-interact-btn").addEventListener("click", triggerInteraction);
+
+      // Mini-game 3D Station Teleport & Instant Launch Popover
+      gameDrawerEl = document.createElement("div");
+      gameDrawerEl.id = "scene3d-games-drawer";
+      gameDrawerEl.className = "scene3d-games-drawer hidden";
+      gameDrawerEl.innerHTML = `
+        <div class="s3d-gd-head">
+          <strong>🎮 3D 深中泥岗小游戏导览（共 8 处互动点）</strong>
+          <button type="button" class="s3d-gd-close" aria-label="关闭">×</button>
+        </div>
+        <div class="s3d-gd-grid">
+          ${GAME_STATIONS.map((st) => `
+            <div class="s3d-gd-card">
+              <div class="s3d-gd-info">
+                <span class="s3d-gd-icon">${st.icon}</span>
+                <div>
+                  <div class="s3d-gd-title">${st.title}</div>
+                  <div class="s3d-gd-place">📍 ${st.place}</div>
+                </div>
+              </div>
+              <div class="s3d-gd-btns">
+                <button type="button" class="s3d-gd-tp" data-tp="${st.id}">传送</button>
+                <button type="button" class="s3d-gd-play" data-play="${st.id}">开玩</button>
+              </div>
+            </div>
+          `).join("")}
+        </div>
+      `;
+      homeView.appendChild(gameDrawerEl);
+
+      hudEl.querySelector("#s3d-games-btn").addEventListener("click", () => {
+        gameDrawerEl.classList.toggle("hidden");
+      });
+      gameDrawerEl.querySelector(".s3d-gd-close").addEventListener("click", () => {
+        gameDrawerEl.classList.add("hidden");
+      });
+      gameDrawerEl.querySelectorAll("[data-tp]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const st = GAME_STATIONS.find((s) => s.id === btn.dataset.tp);
+          teleportToStation(st);
+        });
+      });
+      gameDrawerEl.querySelectorAll("[data-play]").forEach((btn) => {
+        btn.addEventListener("click", () => launchGameById(btn.dataset.play));
+      });
 
       // 5. Mobile Virtual Joystick
       const joyWrap = document.createElement("div");
@@ -643,6 +720,41 @@
         };
       }
 
+      // Auto-return to 3D mode whenever a 2D-stage mini-game launched from 3D closes!
+      function wrapGameClose(obj, fnName) {
+        if (!obj || typeof obj[fnName] !== "function") return;
+        const orig = obj[fnName];
+        obj[fnName] = function (...args) {
+          const res = orig.apply(this, args);
+          if (returnTo3DAfterGame) {
+            returnTo3DAfterGame = false;
+            setTimeout(() => set3DMode(true), 60);
+          }
+          return res;
+        };
+      }
+      wrapGameClose(Bobby.escape, "closeEscapeModal");
+      wrapGameClose(Bobby.fanpai, "closeFanpai");
+      wrapGameClose(Bobby.complex, "closeComplex");
+      wrapGameClose(Bobby.chalktoss, "closeChalkToss");
+
+      // Also auto-switch to 2D if user clicks a 2D-stage game from the topbar/pranks menu while in 3D!
+      function wrapGameOpen(obj, fnName) {
+        if (!obj || typeof obj[fnName] !== "function") return;
+        const orig = obj[fnName];
+        obj[fnName] = function (...args) {
+          if (active) {
+            returnTo3DAfterGame = true;
+            set3DMode(false);
+          }
+          return orig.apply(this, args);
+        };
+      }
+      wrapGameOpen(Bobby.escape, "openEscapeModal");
+      wrapGameOpen(Bobby.fanpai, "openFanpai");
+      wrapGameOpen(Bobby.complex, "openComplex");
+      wrapGameOpen(Bobby.chalktoss, "openChalkToss");
+
       // Mirror speech bubbles & feeding reactions onto 3D 奶娃 Bobby!
       if (Bobby.interaction && Bobby.interaction.showSpeechBubble) {
         const origShow = Bobby.interaction.showSpeechBubble;
@@ -794,9 +906,10 @@
         targetRing.scale.set(s, s, 1);
       }
 
-      // 4. Update real-time wall clock hands
-      if (classroom && Bobby.clock && Bobby.clock.now) {
-        classroom.updateClockHands(Bobby.clock.now());
+      // 4. Update real-time wall clock hands & animated 3D game props
+      if (classroom) {
+        if (Bobby.clock && Bobby.clock.now) classroom.updateClockHands(Bobby.clock.now());
+        if (classroom.updateProps) classroom.updateProps(performance.now() * 0.001);
       }
 
       // 5. Proximity interactables check
