@@ -30,6 +30,9 @@
       vy: 0,
       groundY: 0,
       surfaceTag: "floor",
+      jumpsUsed: 0,
+      maxJumps: 2,
+      airLaughUntil: 0,
       yaw: 0, // 0 faces +Z (towards classroom desks)
       radius: 0.34,
       walkSpeed: 3.1,
@@ -159,8 +162,18 @@
     }
 
     function triggerJump() {
-      if (player.y <= player.groundY + 0.03) {
-        player.vy = 6.5; // High enough (~1.36m) to effortlessly hop onto desks (0.765m) and podium (1.06m)!
+      const grounded = player.y <= player.groundY + 0.04;
+      if (grounded) {
+        player.jumpsUsed = 1;
+        player.vy = 6.4; // Hop onto chairs/desks/podium
+        if (window.BobbySound && window.BobbySound.pop) {
+          window.BobbySound.pop();
+        }
+      } else if (player.jumpsUsed < player.maxJumps) {
+        // Double jump in mid-air with cute spin burst!
+        player.jumpsUsed = player.maxJumps;
+        player.vy = 6.2;
+        if (naiwa) naiwa.triggerEmote("doublejump", 0.45);
         if (window.BobbySound && window.BobbySound.pop) {
           window.BobbySound.pop();
         }
@@ -169,14 +182,26 @@
 
     function triggerLaugh() {
       if (!naiwa) return;
+      const inAir = player.y > player.groundY + 0.08;
       naiwa.triggerEmote("laugh", 3.6);
       playNaiwaLaughAudio();
-      const lines = [
-        "哈哈哈哈！奶娃 Bobby 笑到满地打滚踢腿！这题你们全军覆没了吧！",
-        "桀桀桀——笑死我了！肚子疼！这波数学题谁来谁破防！",
-        "哈哈哈！深中泥岗第一奶娃讲师笑翻全场，今天不拖堂算我输！"
-      ];
-      show3DBubble(lines[Math.floor(Math.random() * lines.length)], 4200);
+      if (inAir) {
+        // Mid-air 奶娃大笑: brief comic hang-time boost in the air!
+        player.vy = Math.max(player.vy, 2.8);
+        player.airLaughUntil = performance.now() + 1150;
+        const airLines = [
+          "哈哈哈哈！空中奶娃大笑！牛顿引力都管不住我啦！",
+          "桀桀桀——我上天啦！在深中教室半空中笑到踢腿！"
+        ];
+        show3DBubble(airLines[Math.floor(Math.random() * airLines.length)], 4200);
+      } else {
+        const lines = [
+          "哈哈哈哈！奶娃 Bobby 笑到满地打滚踢腿！这题你们全军覆没了吧！",
+          "桀桀桀——笑死我了！肚子疼！这波数学题谁来谁破防！",
+          "哈哈哈！深中泥岗第一奶娃讲师笑翻全场，今天不拖堂算我输！"
+        ];
+        show3DBubble(lines[Math.floor(Math.random() * lines.length)], 4200);
+      }
     }
 
     function triggerInteraction() {
@@ -297,13 +322,13 @@
             <button type="button" class="scene3d-pill" data-cam="podium">讲台特写</button>
           </div>
           <div class="scene3d-action-group">
-            <button type="button" class="scene3d-act-btn" id="s3d-laugh-btn" title="奶娃爆笑 (F)">😂 奶娃笑</button>
-            <button type="button" class="scene3d-act-btn" id="s3d-jump-btn" title="跳跃 (Space)">⬆️ 跳</button>
+            <button type="button" class="scene3d-act-btn" id="s3d-laugh-btn" title="奶娃爆笑，支持空中触发 (F / L)">😂 奶娃笑 (F)</button>
+            <button type="button" class="scene3d-act-btn" id="s3d-jump-btn" title="跳跃 / 连按二段跳 (Space)">⬆️ 二段跳</button>
             <button type="button" class="scene3d-act-btn" id="s3d-interact-btn" title="互动 (E)">✋ 互动</button>
           </div>
         </div>
         <div class="scene3d-hud-hint">
-          <span><kbd>WASD</kbd> / 方向键移动 · <kbd>Shift</kbd> 加速 · <kbd>Space</kbd> 跳跃 · <kbd>E</kbd> 互动 · 拖拽转视角 · 点击地面行走</span>
+          <span><kbd>WASD</kbd> 移动 · <kbd>Shift</kbd> 加速 · <kbd>Space</kbd> 跳/二段跳 · <kbd>F</kbd> 奶娃笑(支持空中) · <kbd>E</kbd> 互动</span>
         </div>
       `;
       homeView.appendChild(hudEl);
@@ -411,11 +436,11 @@
         else if (k === "shift") { keys.shift = true; }
         else if (e.code === "Space") {
           e.preventDefault();
-          triggerJump();
+          if (!e.repeat) triggerJump();
         } else if (k === "e") {
-          triggerInteraction();
-        } else if (k === "f") {
-          triggerLaugh();
+          if (!e.repeat) triggerInteraction();
+        } else if (k === "f" || k === "l") {
+          if (!e.repeat) triggerLaugh();
         }
       });
 
@@ -593,11 +618,14 @@
       player.groundY = support.y;
 
       if (player.y > player.groundY || player.vy > 0) {
-        player.vy -= 15.5 * dt;
+        // Reduced floaty gravity briefly during mid-air 奶娃大笑!
+        const grav = performance.now() < player.airLaughUntil ? 6.2 : 15.5;
+        player.vy -= grav * dt;
         player.y += player.vy * dt;
         if (player.y <= player.groundY) {
           player.y = player.groundY;
           player.vy = 0;
+          player.jumpsUsed = 0;
           player.surfaceTag = support.tag;
           if (support.tag === "podium" && prevSurface !== "podium" && !celebratedPodium) {
             celebratedPodium = true;
@@ -609,6 +637,7 @@
         }
       } else {
         player.y = player.groundY;
+        player.jumpsUsed = 0;
         player.surfaceTag = support.tag;
       }
 

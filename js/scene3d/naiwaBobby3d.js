@@ -161,6 +161,12 @@
             pitchX = -1.46 * (1 - up);
             bounceY += 0.38 * (1 - up) + Math.sin(up * Math.PI) * 0.12;
           }
+        } else if (emote.type === "doublejump") {
+          // Cute 360-degree mid-air spin flip!
+          pitchX = p * Math.PI * 2;
+          squashY = 1 + Math.sin(p * Math.PI) * 0.14;
+          legLRot = 0.45;
+          legRRot = -0.35;
         } else if (emote.type === "wave") {
           rollZ = Math.sin(emote.timer * 10) * 0.09;
           headPitch = -0.06;
