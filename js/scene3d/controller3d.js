@@ -297,8 +297,10 @@
 
       for (let pass = 0; pass < 2; pass++) {
         for (const box of classroom.colliders) {
-          // If Bobby jumped high enough to clear a desk/chair/podium (or walkable plaza/bridge/roof), don't block horizontally!
-          const clearMargin = (box.tag === "plaza" || box.tag === "bridge" || box.tag === "platform" || box.tag === "roof") ? 0.26 : 0.14;
+          // Roofs & overhead canopies are landing surfaces ONLY — never block walking underneath them!
+          if (box.tag === "roof") continue;
+          // If Bobby jumped high enough to clear a desk/chair/podium (or walkable plaza/bridge step), don't block horizontally!
+          const clearMargin = (box.tag === "plaza" || box.tag === "bridge" || box.tag === "platform") ? 0.26 : 0.14;
           if (box.tag !== "wall" && curY >= box.topY - clearMargin) continue;
 
           const minX = box.minX - r;
