@@ -71,6 +71,14 @@
       lastY: 0,
       moved: false
     };
+    // Free-roam WASD Drone Camera state for 「校园航拍」
+    const drone = {
+      x: 15.6,
+      y: 9.2,
+      z: 13.8,
+      yaw: 0,      // 0 looks toward -Z (North Library & Porthole Bridge)
+      pitch: 0.28  // positive tilts downward toward courtyard
+    };
     const camPosCurrent = new THREE.Vector3(0.5, 3.2, 2.2);
     const camLookCurrent = new THREE.Vector3(0.2, 1.1, -2.8);
 
@@ -601,6 +609,9 @@
         btn.addEventListener("click", () => {
           camMode = btn.dataset.cam;
           hudEl.querySelectorAll("[data-cam]").forEach((b) => b.classList.toggle("active", b === btn));
+          if (camMode === "drone") {
+            show3DBubble("🚁 自由航拍已开启！用 WASD 移动机位、Space/C 升降高度、鼠标拖拽或 Q/R 任意 360° 环视全校！", 4200);
+          }
         });
       });
       hudEl.querySelector("#s3d-fly-btn").addEventListener("click", toggleFlightMode);
@@ -899,9 +910,14 @@
         if (Math.abs(dx) + Math.abs(dy) > 3) orbit.moved = true;
         orbit.lastX = e.clientX;
         orbit.lastY = e.clientY;
-        orbit.yaw -= dx * 0.0068;
-        orbit.pitch = Math.max(0.08, Math.min(1.05, orbit.pitch + dy * 0.0058));
-        orbit.manualCooldown = 1.3;
+        if (camMode === "drone") {
+          drone.yaw -= dx * 0.0068;
+          drone.pitch = Math.max(-0.45, Math.min(1.22, drone.pitch + dy * 0.0058));
+        } else {
+          orbit.yaw -= dx * 0.0068;
+          orbit.pitch = Math.max(0.08, Math.min(1.15, orbit.pitch + dy * 0.0058));
+          orbit.manualCooldown = 1.3;
+        }
       });
 
       function endCanvasPointer(e) {
@@ -1025,10 +1041,39 @@
     function stepSimulation(dt) {
       const activeGameName = games3d ? games3d.getActiveGame() : null;
       const inGame3D = Boolean(activeGameName);
-      const lockPlayerMove = inGame3D && activeGameName !== "redpacket";
+      const isDroneFreeCam = !inGame3D && camMode === "drone";
+      const lockPlayerMove = (inGame3D && activeGameName !== "redpacket") || isDroneFreeCam;
       document.body.classList.toggle("in-3d-game", inGame3D);
       document.body.classList.toggle("in-3d-redpacket", activeGameName === "redpacket");
       if (classroom && classroom.setBadgesVisible) classroom.setBadgesVisible(!inGame3D);
+
+      // 0. Free-roam WASD Drone Camera control when in 「校园航拍」!
+      if (isDroneFreeCam) {
+        let dInX = 0;
+        let dInZ = 0;
+        if (keys.w) dInZ -= 1;
+        if (keys.s) dInZ += 1;
+        if (keys.a) dInX -= 1;
+        if (keys.d) dInX += 1;
+        if (joy.active) { dInX += joy.x; dInZ += joy.y; }
+        if (keys.q) drone.yaw += dt * 1.8;
+        if (keys.r) drone.yaw -= dt * 1.8;
+        const dSpd = keys.shift ? 18.0 : 11.0;
+        if (Math.hypot(dInX, dInZ) > 0.05) {
+          const len = Math.hypot(dInX, dInZ);
+          dInX /= len;
+          dInZ /= len;
+          const sY = Math.sin(drone.yaw);
+          const cY = Math.cos(drone.yaw);
+          drone.x += (dInX * cY + dInZ * sY) * dSpd * dt;
+          drone.z += (-dInX * sY + dInZ * cY) * dSpd * dt;
+        }
+        if (keys.space) drone.y += 8.5 * dt;
+        if (keys.c) drone.y -= 8.5 * dt;
+        drone.x = Math.max(-32, Math.min(38, drone.x));
+        drone.z = Math.max(-28, Math.min(30, drone.z));
+        drone.y = Math.max(2.2, Math.min(32, drone.y));
+      }
 
       // 1. Determine movement input vector relative to camera yaw
       let inX = 0;
@@ -1244,28 +1289,36 @@
         desiredPos.set(player.x + 1.4, 2.05 + player.y * 0.5, player.z + 2.8);
         desiredLook.set(player.x, 1.15 + player.y * 0.6, player.z - 0.8);
       } else if (camMode === "drone") {
-        // Grand Shenzhen Middle School Nigang architectural postcard view (frames stepped gables, porthole bridge, sky & fireworks!)
-        desiredPos.set(15.6, 8.6, 13.8);
-        desiredLook.set(16.2, 5.4, -11.0);
+        // Free-roam WASD + Space/C + Mouse-drag Drone Camera!
+        desiredPos.set(drone.x, drone.y, drone.z);
+        const lookDist = 14.0;
+        const hLen = Math.cos(drone.pitch) * lookDist;
+        desiredLook.set(
+          drone.x - Math.sin(drone.yaw) * hLen,
+          drone.y - Math.sin(drone.pitch) * lookDist,
+          drone.z - Math.cos(drone.yaw) * hLen
+        );
       } else {
-        // Sakura School Simulator third-person chase camera behind 奶娃 Bobby!
-        const horiz = Math.cos(orbit.pitch) * orbit.dist;
-        const vert = Math.sin(orbit.pitch) * orbit.dist + 1.18 + player.y * 0.65;
+        // Sakura School Simulator third-person chase camera — smoothly switches to high-altitude angled bird's-eye view when flying!
+        const flyBlend = player.flying ? Math.max(0, Math.min(1, (player.y - 1.2) / 3.0)) : 0;
+        const effDist = orbit.dist + flyBlend * Math.max(0, 7.8 - orbit.dist);
+        const effPitch = orbit.pitch + flyBlend * Math.max(0, 0.62 - orbit.pitch);
+        const horiz = Math.cos(effPitch) * effDist;
+        const vert = Math.sin(effPitch) * effDist + 1.18 + player.y;
         const indoorsCam = player.x < 5.0 && player.y < 4.2 && !player.flying;
         desiredPos.set(
           player.x + Math.sin(orbit.yaw) * horiz,
-          indoorsCam ? Math.min(4.35, Math.max(0.95, vert)) : Math.min(26.0, Math.max(0.95, vert)),
+          indoorsCam ? Math.min(4.35, Math.max(0.95, vert)) : Math.min(34.0, Math.max(0.95, vert)),
           player.z + Math.cos(orbit.yaw) * horiz
         );
-        // Smooth indoor wall clamp only when actually indoors below the roof!
         if (indoorsCam) {
           desiredPos.x = Math.max(-4.75, Math.min(4.85, desiredPos.x));
           desiredPos.z = Math.max(-4.65, Math.min(5.25, desiredPos.z));
         }
         desiredLook.set(
-          player.x - Math.sin(orbit.yaw) * 0.6,
-          1.15 + player.y * 0.75,
-          player.z - Math.cos(orbit.yaw) * 0.6
+          player.x - Math.sin(orbit.yaw) * (0.6 + flyBlend * 1.4),
+          player.y + 1.05 - flyBlend * 0.45,
+          player.z - Math.cos(orbit.yaw) * (0.6 + flyBlend * 1.4)
         );
       }
 
@@ -1287,7 +1340,7 @@
           const railOpen = document.body.classList.contains("s3d-rail-open");
           const minX = (w > 920 && railOpen) ? 395 : 165;
           const maxX = Math.max(minX, w - 175);
-          const minY = h <= 480 ? 84 : 108;
+          const minY = h <= 480 ? 84 : 138;
           const maxY = h <= 480 ? Math.max(minY, h - 108) : Math.max(minY, h - 175);
           bubbleEl.style.left = `${Math.max(minX, Math.min(maxX, sx))}px`;
           bubbleEl.style.top = `${Math.max(minY, Math.min(maxY, sy - 16))}px`;
