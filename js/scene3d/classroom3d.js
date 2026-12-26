@@ -261,21 +261,23 @@
       ctx.fillStyle = grad;
       ctx.fillRect(0, 0, 1024, 512);
     } else {
-      grad.addColorStop(0, "#3b82c4");
-      grad.addColorStop(0.38, "#7ab8e8");
-      grad.addColorStop(0.68, "#cbe4f7");
-      grad.addColorStop(0.88, "#f7e6cf");
-      grad.addColorStop(1, "#e8d5bc");
+      // Vibrant Shenzhen Azure Blue Sky + Fluffy Cumulus Clouds (matched to Photos 1, 2, 7!)
+      grad.addColorStop(0, "#1d5fb3");
+      grad.addColorStop(0.32, "#468cd8");
+      grad.addColorStop(0.64, "#9acbf2");
+      grad.addColorStop(0.86, "#e6f2fa");
+      grad.addColorStop(1, "#e0e8ef");
       ctx.fillStyle = grad;
       ctx.fillRect(0, 0, 1024, 512);
-      for (let i = 0; i < 22; i++) {
-        const cx = (i * 149 + 60) % 1024;
-        const cy = 110 + (i * 37) % 140;
-        const rx = 55 + (i % 4) * 28;
-        const ry = 18 + (i % 3) * 10;
-        const cg = ctx.createRadialGradient(cx, cy, 4, cx, cy, rx);
-        cg.addColorStop(0, "rgba(255, 253, 248, 0.55)");
-        cg.addColorStop(1, "rgba(255, 253, 248, 0)");
+      for (let i = 0; i < 34; i++) {
+        const cx = (i * 137 + 45) % 1024;
+        const cy = 92 + (i * 31) % 165;
+        const rx = 58 + (i % 5) * 32;
+        const ry = 22 + (i % 4) * 12;
+        const cg = ctx.createRadialGradient(cx, cy - ry * 0.2, 6, cx, cy, rx);
+        cg.addColorStop(0, "rgba(255, 255, 255, 0.92)");
+        cg.addColorStop(0.55, "rgba(241, 245, 249, 0.62)");
+        cg.addColorStop(1, "rgba(226, 232, 240, 0)");
         ctx.fillStyle = cg;
         ctx.beginPath();
         ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
@@ -341,46 +343,105 @@
     return tex;
   }
 
+  function createGateClockTexture() {
+    const c = document.createElement("canvas");
+    c.width = 512;
+    c.height = 512;
+    const ctx = c.getContext("2d");
+    ctx.clearRect(0, 0, 512, 512);
+    // Luminous stained-glass blue-white clock face (faithful to Photo 6!)
+    const g = ctx.createRadialGradient(256, 256, 30, 256, 256, 240);
+    g.addColorStop(0, "#f0f9ff");
+    g.addColorStop(0.65, "#bae6fd");
+    g.addColorStop(1, "#7dd3fc");
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.arc(256, 256, 240, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = "#1e3a5f";
+    ctx.lineWidth = 10;
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(256, 256, 178, 0, Math.PI * 2);
+    ctx.lineWidth = 5;
+    ctx.stroke();
+    // Stained-glass radial lead lines
+    for (let i = 0; i < 12; i++) {
+      const a = (i / 12) * Math.PI * 2;
+      ctx.beginPath();
+      ctx.moveTo(256 + Math.cos(a) * 40, 256 + Math.sin(a) * 40);
+      ctx.lineTo(256 + Math.cos(a) * 240, 256 + Math.sin(a) * 240);
+      ctx.lineWidth = 3;
+      ctx.stroke();
+    }
+    const romans = ["XII", "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI"];
+    ctx.fillStyle = "#0f172a";
+    ctx.font = "bold 32px serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    romans.forEach((rm, i) => {
+      const a = (i / 12) * Math.PI * 2 - Math.PI / 2;
+      ctx.fillText(rm, 256 + Math.cos(a) * 208, 256 + Math.sin(a) * 208);
+    });
+    // Classic clock hands
+    ctx.strokeStyle = "#0f172a";
+    ctx.lineWidth = 12;
+    ctx.lineCap = "round";
+    ctx.beginPath();
+    ctx.moveTo(256, 256);
+    ctx.lineTo(185, 228);
+    ctx.stroke();
+    ctx.lineWidth = 8;
+    ctx.beginPath();
+    ctx.moveTo(256, 256);
+    ctx.lineTo(368, 298);
+    ctx.stroke();
+    const tex = new THREE.CanvasTexture(c);
+    tex.encoding = THREE.sRGBEncoding;
+    tex.flipY = false;
+    return tex;
+  }
+
   function createRedBrickTexture() {
     const c = document.createElement("canvas");
     c.width = 1024;
     c.height = 1024;
     const ctx = c.getContext("2d");
-    // Realistic recessed warm-grey cement mortar (NO stark white cartoon lines!)
-    ctx.fillStyle = "#6c635b";
+    // Authentic Shenzhen Middle School sun-warmed pale-grey mortar (Photos 1, 2, 7!)
+    ctx.fillStyle = "#a89d92";
     ctx.fillRect(0, 0, 1024, 1024);
 
-    const rows = 20;
-    const cols = 8;
+    const rows = 32;
+    const cols = 14;
     const rh = 1024 / rows;
     const cw = 1024 / cols;
-    // Authentic Shenzhen Middle School Nigang deep terracotta / burnt-umber masonry palette
-    const palette = ["#8a3829", "#7d3124", "#96402f", "#732d21", "#853628", "#913d2c", "#6b281d"];
+    // Exact sun-drenched warm clay terracotta palette matched to real SZMS photos!
+    const palette = ["#b57352", "#a86646", "#bf7d5b", "#9e5e40", "#b06e4d", "#c48463", "#97593c"];
     for (let r = 0; r < rows; r++) {
       const off = (r % 2) * (cw * 0.5);
       for (let col = -1; col <= cols; col++) {
-        const bx = col * cw + off + 3;
-        const by = r * rh + 3;
-        const bw = cw - 6;
-        const bh = rh - 6;
+        const bx = col * cw + off + 2;
+        const by = r * rh + 2;
+        const bw = cw - 4;
+        const bh = rh - 4;
         ctx.fillStyle = palette[(r * 7 + col * 5 + 21) % palette.length];
         ctx.fillRect(bx, by, bw, bh);
-        // Subtle top-edge highlight & bottom-edge shadow per brick for tactile depth
-        ctx.fillStyle = "rgba(255,220,190,0.06)";
-        ctx.fillRect(bx, by, bw, 4);
-        ctx.fillStyle = "rgba(25,10,6,0.14)";
-        ctx.fillRect(bx, by + bh - 4, bw, 4);
+        ctx.fillStyle = "rgba(255,235,215,0.08)";
+        ctx.fillRect(bx, by, bw, 3);
+        ctx.fillStyle = "rgba(45,22,12,0.12)";
+        ctx.fillRect(bx, by + bh - 3, bw, 3);
       }
     }
-    // Fine terracotta clay grain & subtle weathering
     for (let i = 0; i < 8000; i++) {
-      ctx.fillStyle = i % 2 === 0 ? "rgba(20,8,5,0.09)" : "rgba(235,195,165,0.06)";
+      ctx.fillStyle = i % 2 === 0 ? "rgba(35,16,8,0.07)" : "rgba(245,218,195,0.07)";
       ctx.fillRect((i * 211 + 17) % 1024, (i * 139 + 29) % 1024, 3, 2);
     }
     const tex = new THREE.CanvasTexture(c);
     tex.wrapS = THREE.RepeatWrapping;
     tex.wrapT = THREE.RepeatWrapping;
-    tex.repeat.set(8, 5);
+    tex.center.set(0.5, 0.5);
+    tex.rotation = Math.PI / 2;
+    tex.repeat.set(4, 4);
     tex.anisotropy = 8;
     tex.encoding = THREE.sRGBEncoding;
     return tex;
@@ -779,7 +840,8 @@
     const posterTex = createCampusPosterTexture();
     const monumentTex = createCampusSignTexture("深圳中学 · 泥岗校区", "凤凰木广场 · 深圳小斯坦福", "#8b1e1a", "#fde047");
     const libraryTex = createCampusSignTexture("深圳中学图书馆 · 资源中心", "SHENZHEN MIDDLE SCHOOL LIBRARY", "#162032", "#f8fafc");
-    const canteenTex = createCampusSignTexture("泥岗食堂 · 斯善楼连廊 →", "下课铃响，全速冲锋干饭！", "#1b3b30", "#fde68a");
+    const canteenTex = createCampusSignTexture("SHENZHEN MIDDLE SCHOOL", "深圳中学 · 泥岗校区正门 / 斯善楼食堂", "#d8d3c8", "#3f3a34");
+    const gateClockTex = createGateClockTexture();
     const backCultureTex = createCampusSignTexture("高二(1)班 · 深圳中学数学竞赛光荣榜", "天上天下，唯我独尊  ·  《伟伟道来》每日一题  ·  CMO 冲金班", "#1a3529", "#fde68a");
     const escapeCorridorTex = createCampusSignTexture("🏃 12:15 逃拖堂冲刺通道 →", "趁 Bobby 写板书，全速冲向泥岗食堂！", "#0f3d2e", "#6ee7b7");
     const archGlassTex = createArchGlassTexture();
@@ -796,13 +858,14 @@
     skyDome.position.set(10, 0, 0);
     root.add(skyDome);
 
-    // Load 2K Indoor + 1K Outdoor Cycles Raytraced GI + AO Lightmaps (UV2)!
+    // Load dual-2K 64-sample Cycles Raytraced GI + AO Lightmaps (UV2) with cache-busting!
+    const ASSET_VER = "szms_v5";
     const texLoader = new THREE.TextureLoader();
-    const lightmapTex = texLoader.load("assets/models/szms_lightmap.webp");
+    const lightmapTex = texLoader.load(`assets/models/szms_lightmap.webp?v=${ASSET_VER}`);
     lightmapTex.flipY = false;
     lightmapTex.encoding = THREE.sRGBEncoding;
 
-    const courtyardLmTex = texLoader.load("assets/models/szms_courtyard_lm.webp");
+    const courtyardLmTex = texLoader.load(`assets/models/szms_courtyard_lm.webp?v=${ASSET_VER}`);
     courtyardLmTex.flipY = false;
     courtyardLmTex.encoding = THREE.sRGBEncoding;
 
@@ -816,7 +879,7 @@
     if (THREE.GLTFLoader) {
       const loader = new THREE.GLTFLoader();
       loader.load(
-        "assets/models/szms_classroom.glb",
+        `assets/models/szms_classroom.glb?v=${ASSET_VER}`,
         (gltf) => {
           const model = gltf.scene;
           model.traverse((obj) => {
@@ -861,7 +924,17 @@
             } else if (n === "LibrarySign") {
               obj.material = new THREE.MeshStandardMaterial({ map: libraryTex, roughness: 0.35, emissive: new THREE.Color(0x1e293b), emissiveIntensity: 0.18 });
             } else if (n === "CanteenSign") {
-              obj.material = new THREE.MeshStandardMaterial({ map: canteenTex, roughness: 0.42 });
+              obj.material = new THREE.MeshStandardMaterial({ map: canteenTex, roughness: 0.65 });
+            } else if (n === "GateClockFace") {
+              obj.material = new THREE.MeshStandardMaterial({
+                map: gateClockTex,
+                transparent: true,
+                alphaTest: 0.25,
+                emissive: new THREE.Color(0xbae6fd),
+                emissiveMap: gateClockTex,
+                emissiveIntensity: 0.85,
+                roughness: 0.22
+              });
             } else if (n === "BackCultureBoard") {
               obj.material = new THREE.MeshStandardMaterial({ map: backCultureTex, roughness: 0.72 });
             } else if (n === "EscapeCorridorSign") {
@@ -946,13 +1019,13 @@
                 roughness: 0.46,
                 envMapIntensity: 0.42
               });
-            } else if (matName === "NigangRedBrick" || n === "NigangOppBuilding" || n.startsWith("CorridorPillar") || n.startsWith("EastWingMain") || n.startsWith("NorthLibMain") || n.startsWith("SouthWing") || n === "SouthSkybridge" || n.startsWith("ClassroomExt") || n === "MonumentBody" || n.startsWith("EastCol") || n.startsWith("NorthLibCol") || n === "CorridorFascia") {
+            } else if (matName === "NigangRedBrick" || n === "NigangOppBuilding" || n.startsWith("CorridorPillar") || n.startsWith("EastWingMain") || n.startsWith("EastGableStep") || n.startsWith("NorthLibMain") || n.startsWith("PortholeBridgeBody") || n.startsWith("SouthWing") || n === "GateAtticBrick" || n.startsWith("ClassroomExt") || n === "MonumentBody" || n.startsWith("EastCol") || n.startsWith("NorthLibCol") || n === "CorridorFascia") {
               obj.material = new THREE.MeshStandardMaterial({
                 map: brickTex,
                 bumpMap: brickTex,
-                bumpScale: 0.036,
-                color: 0xe6d2c8,
-                roughness: 0.88,
+                bumpScale: 0.032,
+                color: 0xf4e8df,
+                roughness: 0.84,
                 metalness: 0.02
               });
             } else if (n.startsWith("TreeCrown") || n.startsWith("SillPlant")) {
@@ -1061,11 +1134,20 @@
     addCollider(10.4, 14.8, -9.7, -5.9, 0.36, "planter");
     addCollider(17.4, 21.8, -9.7, -5.9, 0.36, "planter");
 
-    // Jumpable campus benches & Mahjong Pavilion deck
+    // Jumpable campus benches, Mahjong Pavilion deck & HIGH-FREEDOM FLYABLE ROOFTOPS!
     addCollider(5.95, 6.45, 0.0, 1.6, 0.48, "bench");
     addCollider(20.15, 20.65, -0.8, 0.8, 0.48, "bench");
     addCollider(15.4, 17.0, -4.85, -4.35, 0.48, "bench");
     addCollider(9.6, 13.2, -1.8, 1.8, 0.12, "plaza");
+    // Library grand entrance steps (auto step-up!)
+    addCollider(10.4, 22.0, -12.5, -10.3, 0.16, "plaza");
+    addCollider(10.9, 21.5, -12.5, -11.0, 0.32, "plaza");
+    // Walkable rooftops & canopies (reachable via Free Flight / Jetpack!)
+    addCollider(9.6, 13.2, -1.8, 1.8, 3.16, "roof");       // Mahjong Pavilion timber pergola roof
+    addCollider(5.3, 9.3, -11.5, 12.5, 3.88, "roof");      // Red-brick corridor roof
+    addCollider(10.2, 22.2, -14.0, -10.8, 4.45, "roof");   // Library glass canopy roof
+    addCollider(-5.5, 5.5, -5.5, 6.1, 7.15, "roof");       // Classroom building outer roof
+    addCollider(11.2, 21.8, 14.9, 19.5, 8.92, "roof");     // South Canteen skybridge deck
 
     // =====================================================
     // 3D BESPOKE MINI-GAME PROPS & GLOWING STATION BEACONS
@@ -1243,6 +1325,11 @@
       lastWeather = weather || "sunny";
       lastNight = Boolean(isNight);
 
+      const isNightNow = lastWeather === "night" || (lastNight && lastWeather !== "sunny" && lastWeather !== "petals" && lastWeather !== "snow" && lastWeather !== "sunset");
+      const lmScale = isNightNow ? 0.42 : (lastWeather === "rain" ? 0.78 : 1.22);
+      shellMats.forEach((m) => { if (m.lightMap) m.lightMapIntensity = lmScale; });
+      courtyardPavingMats.forEach((m) => { if (m.lightMap) m.lightMapIntensity = lmScale; });
+
       const isWet = lastWeather === "rain";
       courtyardPavingMats.forEach((m) => {
         m.roughness = isWet ? 0.16 : 0.68;
@@ -1268,7 +1355,7 @@
         oppWinMats.forEach((m) => { m.emissiveIntensity = 0.30; });
         ledLampMats.forEach((m) => { m.emissiveIntensity = 0.95; });
         campusLampMats.forEach((m) => { m.emissiveIntensity = 1.4; });
-      } else if (lastNight) {
+      } else if (lastWeather === "night" || (lastNight && lastWeather !== "sunny" && lastWeather !== "petals" && lastWeather !== "snow")) {
         skyDomeMat.map = nightSkyTex;
         skyDomeMat.needsUpdate = true;
         scene.background = new THREE.Color(0x0b1324);

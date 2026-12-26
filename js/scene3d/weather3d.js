@@ -201,6 +201,12 @@
       if (typeof mode === "string") currentWeather = mode;
       if (typeof nightFlag === "boolean") isNight = nightFlag;
 
+      if (currentWeather === "night") {
+        isNight = true;
+      } else if (currentWeather === "sunny" || currentWeather === "sunset" || currentWeather === "petals" || currentWeather === "snow") {
+        isNight = false;
+      }
+
       rainLines.visible = currentWeather === "rain";
       const showSunbeams = currentWeather === "sunset" || (!isNight && currentWeather === "sunny");
       sunbeamGroup.visible = showSunbeams;

@@ -11,6 +11,7 @@
     let naiwa = null;
     let weather3d = null;
     let games3d = null;
+    let sandbox3d = null;
     let rafId = null;
     let lastTime = 0;
 
@@ -38,6 +39,8 @@
       scale: 1.0,
       targetScale: 1.0,
       isDeflating: false,
+      flying: false,
+      skating: false,
       yaw: 0, // 0 faces +Z (towards classroom desks)
       radius: 0.34,
       walkSpeed: 3.1,
@@ -49,7 +52,7 @@
 
     const keys = {
       w: false, a: false, s: false, d: false,
-      q: false, r: false,
+      q: false, r: false, c: false, space: false,
       shift: false
     };
 
@@ -215,7 +218,9 @@
       } catch (_) {}
     }
 
-    function getCeilingHeight(px, pz) {
+    function getCeilingHeight(px, pz, curY = 0) {
+      // If free-flying or already above the roof, open sky!
+      if (player.flying || curY >= 4.4) return Infinity;
       // Solid pitched walnut classroom roof (5.12m at ridge x=0, sloping down to ~3.54m at walls)
       if (px < 5.15 && pz > -5.25 && pz < 5.85) {
         return 5.12 - Math.abs(px) * (1.58 / 5.20);
@@ -279,14 +284,21 @@
 
     function resolveCollisions(nx, nz, curY = 0) {
       if (!classroom) return { x: nx, z: nz };
+      // When free-flying high above buildings, soar freely across the entire Shenzhen Middle School campus!
+      if (player.flying && curY >= 4.2) {
+        return {
+          x: Math.max(-24.0, Math.min(28.0, nx)),
+          z: Math.max(-18.5, Math.min(20.0, nz))
+        };
+      }
       const r = player.radius;
       let rx = nx;
       let rz = nz;
 
       for (let pass = 0; pass < 2; pass++) {
         for (const box of classroom.colliders) {
-          // If Bobby jumped high enough to clear a desk/chair/podium (or walkable plaza/bridge step), don't block horizontally!
-          const clearMargin = (box.tag === "plaza" || box.tag === "bridge" || box.tag === "platform") ? 0.26 : 0.14;
+          // If Bobby jumped high enough to clear a desk/chair/podium (or walkable plaza/bridge/roof), don't block horizontally!
+          const clearMargin = (box.tag === "plaza" || box.tag === "bridge" || box.tag === "platform" || box.tag === "roof") ? 0.26 : 0.14;
           if (box.tag !== "wall" && curY >= box.topY - clearMargin) continue;
 
           const minX = box.minX - r;
@@ -311,21 +323,60 @@
     }
 
     function triggerJump() {
+      if (player.flying) {
+        player.vy = 5.4;
+        return;
+      }
       const grounded = player.y <= player.groundY + 0.04;
       if (grounded) {
         player.jumpsUsed = 1;
-        player.vy = 6.4; // Hop onto chairs/desks/podium
+        player.vy = player.skating ? 7.4 : 6.4; // Extra-high ollie jump on skateboard!
         if (window.BobbySound && window.BobbySound.pop) {
           window.BobbySound.pop();
         }
       } else if (player.jumpsUsed < player.maxJumps) {
         // Double jump in mid-air with cute spin burst!
         player.jumpsUsed = player.maxJumps;
-        player.vy = 6.2;
+        player.vy = 6.4;
         if (naiwa) naiwa.triggerEmote("doublejump", 0.45);
         if (window.BobbySound && window.BobbySound.pop) {
           window.BobbySound.pop();
         }
+      }
+    }
+
+    function toggleFlightMode() {
+      player.flying = !player.flying;
+      if (player.flying) {
+        player.skating = false;
+        player.vy = 3.2;
+        show3DBubble("🪽 自由飞行已开启！按住 Space 爬升、C 降落，飞上教室屋顶/麻将亭/图书馆找隐藏金书页吧！", 4200);
+      } else {
+        show3DBubble("🪽 已关闭飞行模式，回归地面漫游！", 2400);
+      }
+      const fBtn = document.getElementById("s3d-fly-btn");
+      const sBtn = document.getElementById("s3d-skate-btn");
+      if (fBtn) fBtn.classList.toggle("active", player.flying);
+      if (sBtn) sBtn.classList.toggle("active", player.skating);
+    }
+
+    function toggleSkateMode() {
+      player.skating = !player.skating;
+      if (player.skating) {
+        player.flying = false;
+        show3DBubble("🛹 深中校园霓虹滑板已召唤！极速穿行红砖连廊，按 Space 起飞豚跳！", 3600);
+      } else {
+        show3DBubble("🛹 已收起滑板！", 2000);
+      }
+      const fBtn = document.getElementById("s3d-fly-btn");
+      const sBtn = document.getElementById("s3d-skate-btn");
+      if (fBtn) fBtn.classList.toggle("active", player.flying);
+      if (sBtn) sBtn.classList.toggle("active", player.skating);
+    }
+
+    function triggerFirework() {
+      if (sandbox3d) {
+        sandbox3d.launchFirework();
       }
     }
 
@@ -503,7 +554,10 @@
               <button type="button" class="scene3d-pill" data-cam="drone">校园航拍</button>
             </div>
             <div class="scene3d-action-group">
-              <button type="button" class="scene3d-act-btn" id="s3d-laugh-btn" title="奶娃爆笑，支持空中触发 (F / L)">😂 奶娃笑 (F)</button>
+              <button type="button" class="scene3d-act-btn" id="s3d-fly-btn" title="自由飞行/喷气背包，飞上屋顶与天桥 (V)">🪽 飞行</button>
+              <button type="button" class="scene3d-act-btn" id="s3d-skate-btn" title="召唤校园霓虹滑板极速滑行 (G)">🛹 滑板</button>
+              <button type="button" class="scene3d-act-btn" id="s3d-fw-btn" title="在校园上空发射 3D 烟花 (X)">🎆 烟花</button>
+              <button type="button" class="scene3d-act-btn" id="s3d-laugh-btn" title="奶娃爆笑，支持空中触发 (F / L)">😂 奶娃笑</button>
               <button type="button" class="scene3d-act-btn" id="s3d-jump-btn" title="跳跃 / 连按二段跳 (Space)">⬆️ 二段跳</button>
               <button type="button" class="scene3d-act-btn" id="s3d-interact-btn" title="互动 (E)">✋ 互动</button>
               <button type="button" class="scene3d-act-btn scene3d-act-btn--games" id="s3d-games-btn" title="查看全部 3D 校园小游戏入口并一键传送或开玩">🎮 小游戏</button>
@@ -511,9 +565,11 @@
             </div>
           </div>
           <div class="scene3d-hud-row scene3d-weather-row">
+            <span id="s3d-pages-badge" class="scene3d-loc-badge" title="探索教室、连廊、麻将亭顶、图书馆雨棚与屋顶收集 8 页《伟伟道来》金书页！">📖 彩蛋 0/8</span>
             <div class="scene3d-weather-group" role="group" aria-label="3D 校园天气切换">
               <button type="button" class="scene3d-w-btn active" data-weather="sunny">☀️ 晴朗</button>
               <button type="button" class="scene3d-w-btn" data-weather="sunset">🌅 夕阳</button>
+              <button type="button" class="scene3d-w-btn" data-weather="night">🌙 晚自习</button>
               <button type="button" class="scene3d-w-btn" data-weather="rain">🌧️ 暴雨</button>
               <button type="button" class="scene3d-w-btn" data-weather="petals">🌸 凤凰花雨</button>
               <button type="button" class="scene3d-w-btn" data-weather="snow">❄️ 飘雪</button>
@@ -525,7 +581,7 @@
               <button type="button" class="scene3d-w-btn" data-emote="bow" title="快捷键 4">🙇 鞠躬</button>
               <button type="button" class="scene3d-w-btn" data-emote="nap" title="快捷键 5">😴 打盹</button>
             </div>
-            <span class="scene3d-hud-hint"><kbd>WASD</kbd> 移动 · <kbd>1-5</kbd> 动作 · <kbd>F</kbd> 奶娃笑 · <kbd>H</kbd> 收起</span>
+            <span class="scene3d-hud-hint"><kbd>V</kbd> 飞行 · <kbd>G</kbd> 滑板 · <kbd>X</kbd> 烟花 · <kbd>1-5</kbd> 动作 · <kbd>H</kbd> 收起</span>
           </div>
         </div>
       `;
@@ -545,6 +601,9 @@
           hudEl.querySelectorAll("[data-cam]").forEach((b) => b.classList.toggle("active", b === btn));
         });
       });
+      hudEl.querySelector("#s3d-fly-btn").addEventListener("click", toggleFlightMode);
+      hudEl.querySelector("#s3d-skate-btn").addEventListener("click", toggleSkateMode);
+      hudEl.querySelector("#s3d-fw-btn").addEventListener("click", triggerFirework);
       hudEl.querySelector("#s3d-laugh-btn").addEventListener("click", triggerLaugh);
       hudEl.querySelector("#s3d-jump-btn").addEventListener("click", triggerJump);
       hudEl.querySelector("#s3d-interact-btn").addEventListener("click", triggerInteraction);
@@ -561,6 +620,7 @@
           const wLines = {
             sunny: "☀️ 深圳晴朗好天气，阳光照在泥岗红砖墙上太舒服了！",
             sunset: "🌅 泥岗校区夕阳西下，放学后的红砖连廊最美了！",
+            night: "🌙 深中晚自习时间！漫天繁星配庭院暖灯，放场烟花（按 X）绝美！",
             rain: "🌧️ 深圳暴雨说下就下！快躲回立心楼风雨连廊，还好深中连廊不用打伞！",
             petals: "🌸 深中毕业季凤凰花雨！满庭院都是飘落的凤凰花瓣！",
             snow: "❄️ 深圳竟然下雪了？！活久见！今天数学作业减半！"
@@ -732,14 +792,22 @@
         else if (k === "d" || e.key === "ArrowRight") { keys.d = true; player.target = null; }
         else if (k === "q") { keys.q = true; }
         else if (k === "r") { keys.r = true; }
+        else if (k === "c") { keys.c = true; }
         else if (k === "shift") { keys.shift = true; }
         else if (e.code === "Space") {
           e.preventDefault();
+          keys.space = true;
           if (!e.repeat) triggerJump();
         } else if (k === "e") {
           if (!e.repeat) triggerInteraction();
         } else if (k === "f" || k === "l") {
           if (!e.repeat) triggerLaugh();
+        } else if (k === "v") {
+          if (!e.repeat) toggleFlightMode();
+        } else if (k === "g") {
+          if (!e.repeat) toggleSkateMode();
+        } else if (k === "x") {
+          if (!e.repeat) triggerFirework();
         } else if (k === "h") {
           if (!e.repeat) document.body.classList.toggle("s3d-hud-collapsed");
         } else if (k === "b") {
@@ -769,11 +837,13 @@
         else if (k === "d" || e.key === "ArrowRight") keys.d = false;
         else if (k === "q") keys.q = false;
         else if (k === "r") keys.r = false;
+        else if (k === "c") keys.c = false;
+        else if (e.code === "Space") keys.space = false;
         else if (k === "shift") keys.shift = false;
       });
 
       window.addEventListener("blur", () => {
-        keys.w = keys.a = keys.s = keys.d = keys.q = keys.r = keys.shift = false;
+        keys.w = keys.a = keys.s = keys.d = keys.q = keys.r = keys.c = keys.space = keys.shift = false;
       });
 
       // Multi-touch safe pointer tracking: 1-finger drag orbits camera (independent of joystick), 2-finger pinch zooms!
@@ -852,6 +922,7 @@
       }, { passive: false });
 
       window.addEventListener("resize", handleResize);
+      window.addEventListener("orientationchange", () => setTimeout(handleResize, 120));
     }
 
     function handleCanvasClick(e) {
@@ -993,7 +1064,8 @@
         const worldX = inX * cosY + inZ * sinY;
         const worldZ = -inX * sinY + inZ * cosY;
 
-        const maxSpd = isSprinting ? player.sprintSpeed : player.walkSpeed;
+        const baseSpd = player.flying ? (isSprinting ? 10.5 : 7.2) : (player.skating ? (isSprinting ? 8.8 : 6.8) : (isSprinting ? player.sprintSpeed : player.walkSpeed));
+        const maxSpd = baseSpd;
         moveX = worldX * maxSpd * dt;
         moveZ = worldZ * maxSpd * dt;
         speed = maxSpd;
@@ -1034,12 +1106,19 @@
         player.yaw += diff * Math.min(1, dt * 12);
       }
 
-      // 2. 3D Platforming & Jump Physics (can hop onto chairs, desks, and teacher's podium!)
+      // 2. 3D Platforming, Free Flight & Jump Physics
       const support = getGroundSupport(player.x, player.z, player.y);
       const prevSurface = player.surfaceTag;
       player.groundY = support.y;
 
-      if (player.y > player.groundY || player.vy > 0) {
+      if (player.flying) {
+        if (keys.space) player.vy = 5.8;
+        else if (keys.c) player.vy = -5.5;
+        else player.vy *= Math.pow(0.08, dt);
+        player.y = Math.max(player.groundY, Math.min(22.0, player.y + player.vy * dt));
+        player.jumpsUsed = 0;
+        player.surfaceTag = player.y <= player.groundY + 0.04 ? support.tag : "air";
+      } else if (player.y > player.groundY || player.vy > 0) {
         // Reduced floaty gravity briefly during mid-air 奶娃大笑!
         const grav = performance.now() < player.airLaughUntil ? 6.2 : 15.5;
         player.vy -= grav * dt;
@@ -1076,8 +1155,8 @@
         player.scale += (player.targetScale - player.scale) * Math.min(1, dt * 6.5);
       }
 
-      // Solid classroom / corridor ceiling collision!
-      const ceilY = getCeilingHeight(player.x, player.z);
+      // Solid classroom / corridor ceiling collision (only when indoors below roof!)
+      const ceilY = getCeilingHeight(player.x, player.z, player.y);
       const bobbyHeight = 1.44 * player.scale;
       if (ceilY < Infinity && player.y + bobbyHeight >= ceilY - 0.04) {
         // Bonk head on solid ceiling
@@ -1115,6 +1194,7 @@
         if (classroom.updateProps) classroom.updateProps(performance.now() * 0.001);
       }
       if (weather3d) weather3d.update(dt);
+      if (sandbox3d) sandbox3d.update(dt);
       const gameCamOverride = games3d ? games3d.update(dt) : null;
 
       // 5. Proximity interactables check
@@ -1162,20 +1242,21 @@
         desiredPos.set(player.x + 1.4, 2.05 + player.y * 0.5, player.z + 2.8);
         desiredLook.set(player.x, 1.15 + player.y * 0.6, player.z - 0.8);
       } else if (camMode === "drone") {
-        // Grand Shenzhen Middle School Nigang "Little Stanford" bird's-eye drone view (unobstructed)!
-        desiredPos.set(15.2, 10.8, 12.6);
-        desiredLook.set(15.2, 1.4, -2.5);
+        // Grand Shenzhen Middle School Nigang architectural postcard view (frames stepped gables, porthole bridge, sky & fireworks!)
+        desiredPos.set(15.6, 8.6, 13.8);
+        desiredLook.set(16.2, 5.4, -11.0);
       } else {
         // Sakura School Simulator third-person chase camera behind 奶娃 Bobby!
         const horiz = Math.cos(orbit.pitch) * orbit.dist;
         const vert = Math.sin(orbit.pitch) * orbit.dist + 1.18 + player.y * 0.65;
+        const indoorsCam = player.x < 5.0 && player.y < 4.2 && !player.flying;
         desiredPos.set(
           player.x + Math.sin(orbit.yaw) * horiz,
-          player.x > 8.8 ? Math.min(12.0, Math.max(0.95, vert)) : Math.min(4.35, Math.max(0.95, vert)),
+          indoorsCam ? Math.min(4.35, Math.max(0.95, vert)) : Math.min(26.0, Math.max(0.95, vert)),
           player.z + Math.cos(orbit.yaw) * horiz
         );
-        // Smooth indoor wall clamp so camera never clips outside the classroom walls!
-        if (player.x < 5.0) {
+        // Smooth indoor wall clamp only when actually indoors below the roof!
+        if (indoorsCam) {
           desiredPos.x = Math.max(-4.75, Math.min(4.85, desiredPos.x));
           desiredPos.z = Math.max(-4.65, Math.min(5.25, desiredPos.z));
         }
@@ -1311,6 +1392,14 @@
 
       if (Bobby.createWeather3D) {
         weather3d = Bobby.createWeather3D(scene, classroom);
+      }
+      if (Bobby.createSandbox3D) {
+        sandbox3d = Bobby.createSandbox3D({
+          scene,
+          naiwa,
+          player,
+          show3DBubble
+        });
       }
       if (Bobby.createGames3D) {
         games3d = Bobby.createGames3D({

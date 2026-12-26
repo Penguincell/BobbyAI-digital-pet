@@ -57,8 +57,12 @@ m_classboard_mat = make_mat("ClassboardScreenMat", (0.05, 0.12, 0.24), roughness
 m_led_housing = make_mat("LedHousing", (0.86, 0.87, 0.89), roughness=0.36)
 m_led_glow = make_mat("LedDiffuser", (1.0, 0.98, 0.93), roughness=0.18, emission=(1.0, 0.96, 0.88), emission_strength=2.2)
 m_glass = make_mat("WindowGlass", (0.76, 0.87, 0.96), roughness=0.05, metallic=0.08, alpha=0.20)
-m_red_brick = make_mat("NigangRedBrick", (0.44, 0.14, 0.09), roughness=0.86)
-m_stone_light = make_mat("CampusStone", (0.58, 0.56, 0.52), roughness=0.78)
+m_red_brick = make_mat("NigangRedBrick", (0.58, 0.30, 0.19), roughness=0.84)
+m_limestone = make_mat("SZMSLimestone", (0.84, 0.81, 0.75), roughness=0.72)
+m_banner_red = make_mat("SZMSBannerRed", (0.68, 0.09, 0.08), roughness=0.68)
+m_gate_clock = make_mat("GateClockMat", (0.78, 0.90, 1.0), roughness=0.18, emission=(0.65, 0.85, 1.0), emission_strength=1.2)
+m_gate_motto = make_mat("GateMottoMat", (0.88, 0.86, 0.80), roughness=0.55)
+m_stone_light = make_mat("CampusStone", (0.70, 0.68, 0.64), roughness=0.74)
 m_paving = make_mat("CourtyardPaving", (0.48, 0.46, 0.43), roughness=0.72)
 m_lawn = make_mat("CampusLawn", (0.10, 0.28, 0.08), roughness=0.90)
 m_water = make_mat("CampusWater", (0.08, 0.28, 0.36), roughness=0.06, metallic=0.18, alpha=0.86)
@@ -210,32 +214,31 @@ def add_real_book(name, loc_three, rot_y, cover_mat):
     cov.rotation_euler = Euler((0, 0, rot_y), 'XYZ')
 
 def add_campus_tree(tag, tx, tz, base_y=0.0, scale=1.0, blossom=False):
-    """Build a lush, multi-branch organic subtropical tree (NO low-poly geometric balls!)."""
-    # Tapered organic main trunk + 3 spreading branches
-    add_cyl(f"TreeTrunk_{tag}", 0.20 * scale, 2.5 * scale, (tx, base_y + 1.25 * scale, tz), m_tree_trunk, verts=12)
-    for bi, (dx, dz, ang_x, ang_z) in enumerate([(-0.45, 0.35, 0.45, 0.42), (0.48, -0.30, -0.42, -0.44), (0.05, 0.48, 0.48, -0.15)]):
+    """Build an airy, graceful Shenzhen Middle School Phoenix/Delonix umbrella tree (faithful to real photos!)."""
+    add_cyl(f"TreeTrunk_{tag}", 0.15 * scale, 2.8 * scale, (tx, base_y + 1.4 * scale, tz), m_tree_trunk, verts=12)
+    for bi, (dx, dz, ang_x, ang_z) in enumerate([(-0.55, 0.40, 0.50, 0.45), (0.58, -0.35, -0.45, -0.48), (0.08, 0.55, 0.52, -0.18), (-0.35, -0.52, -0.48, 0.35)]):
         add_cyl(
             f"TreeBranch_{tag}_{bi}",
-            0.095 * scale,
-            1.45 * scale,
-            (tx + dx * scale, base_y + 2.35 * scale, tz + dz * scale),
+            0.072 * scale,
+            1.65 * scale,
+            (tx + dx * scale, base_y + 2.65 * scale, tz + dz * scale),
             m_tree_trunk,
             rot_three=(ang_x, 0, ang_z),
             verts=8,
         )
     leaf_dark = m_phoenix_leaf if blossom else m_tree_leaf
     leaf_hi = m_phoenix_hi if blossom else m_tree_leaf_hi
-    # 9 organic smooth-shaded foliage clusters with varied sizes & tones!
+    # Natural wide umbrella canopy made of soft, rounded, non-spiky foliage puffs!
     clusters = [
-        ( 0.00, 3.25,  0.00, 1.35, leaf_dark),
-        (-1.05, 2.85,  0.55, 1.05, leaf_hi),
-        ( 1.05, 2.90, -0.50, 1.10, leaf_dark),
-        (-0.55, 2.95, -0.95, 0.98, leaf_hi),
-        ( 0.65, 2.95,  0.90, 1.02, leaf_hi),
-        ( 0.00, 3.95,  0.15, 1.05, leaf_hi),
-        (-0.80, 3.55, -0.25, 0.90, leaf_dark),
-        ( 0.85, 3.55,  0.30, 0.88, leaf_hi),
-        ( 0.15, 2.65,  0.10, 1.08, leaf_dark),
+        ( 0.00, 3.65,  0.00, 1.38, leaf_dark),
+        (-1.25, 3.30,  0.55, 1.08, leaf_hi),
+        ( 1.25, 3.35, -0.55, 1.12, leaf_dark),
+        (-0.65, 3.40, -1.10, 1.02, leaf_hi),
+        ( 0.72, 3.40,  1.05, 1.05, leaf_hi),
+        ( 0.00, 4.25,  0.10, 1.10, leaf_hi),
+        (-0.95, 3.85, -0.30, 0.96, leaf_dark),
+        ( 0.98, 3.85,  0.35, 0.94, leaf_hi),
+        ( 0.15, 3.15,  0.10, 1.02, leaf_dark),
     ]
     for j, (ox, oy, oz, rad, mat) in enumerate(clusters):
         bpy.ops.mesh.primitive_ico_sphere_add(
@@ -245,12 +248,12 @@ def add_campus_tree(tag, tx, tz, base_y=0.0, scale=1.0, blossom=False):
         )
         crown = bpy.context.active_object
         crown.name = f"TreeCrown_{tag}_{j}"
-        # Subtle organic squash & gentle displacement so it feels like lush natural canopy
-        crown.scale = (1.12, 1.08, 0.72)
+        # Gentle organic umbrella dome (NO harsh spiky vertex stretching!)
+        crown.scale = (1.18, 1.14, 0.56)
         bpy.ops.object.transform_apply(scale=True)
         for v in crown.data.vertices:
-            n = math.sin(v.co.x * 5.3 + j) * math.cos(v.co.y * 5.7 - j) * math.sin(v.co.z * 6.1)
-            v.co *= (1.0 + 0.12 * n)
+            n = math.sin(v.co.x * 3.1 + j) * math.cos(v.co.y * 3.3 - j)
+            v.co *= (1.0 + 0.05 * n)
         for p in crown.data.polygons:
             p.use_smooth = True
         crown.data.materials.append(mat)
@@ -642,47 +645,94 @@ add_campus_tree("BanyanS2", 20.4, 11.4, base_y=0.0, scale=1.22, blossom=False)
 # Courtyard Benches & Streetlights
 add_campus_bench("CourtyardE", 20.4, 0.0, rot_y=-math.pi / 2)
 add_campus_bench("CourtyardN", 16.2, -4.6, rot_y=0.0)
+# SZMS Iconic Crimson Banner Lamp-Posts lining the Courtyard (faithful to real photos 2 & 3!)
 for idx, (lx, lz) in enumerate([(11.2, -4.5), (21.2, -4.5), (11.2, 4.2), (21.2, 4.2), (11.2, 10.5), (21.2, 10.5)]):
     add_campus_lamp(f"CL_{idx}", lx, lz)
+    for side_b in (-0.34, 0.34):
+        add_box(f"BannerArm_{idx}_{side_b}", (0.34, 0.03, 0.03), (lx + side_b * 0.5, 2.65, lz), m_metal_dark)
+        add_box(f"SZMSBanner_{idx}_{side_b}", (0.28, 0.72, 0.025), (lx + side_b, 2.28, lz), m_banner_red)
 
-# --- EAST WING: 成德楼 (3-Story Red-Brick "Little Stanford" Building, x = 25.0) ---
+# --- EAST WING: 成德楼 (Authentic SZMS Stepped-Gable Red-Brick Facade + Limestone Stringcourses + Arched Colonnade!) ---
 add_box("EastWingMain", (6.5, 13.8, 30.0), (26.8, 6.9, 0.5), m_red_brick)
-for fy in (4.2, 8.4, 12.6):
-    add_box(f"EastWingTrim_{fy}", (6.9, 0.34, 30.4), (26.7, fy, 0.5), m_stone_light)
+# Crisp pale-limestone stringcourses & stepped-gable coping bands (Photos 1, 2, 7!)
+for fy in (4.15, 8.35, 12.45):
+    add_box(f"EastWingTrim_{fy}", (6.95, 0.28, 30.4), (26.7, fy, 0.5), m_limestone)
+# 3 Iconic Stepped Collegiate Gables + Dark Slate Mansard Turret Roofs along East Wing!
+for gz in (-8.5, 0.5, 9.5):
+    add_box(f"EastGableStep1_{gz}", (1.2, 1.8, 6.4), (23.6, 14.2, gz), m_red_brick)
+    add_box(f"EastGableCap1_{gz}", (1.35, 0.22, 6.6), (23.6, 15.15, gz), m_limestone)
+    add_box(f"EastGableStep2_{gz}", (1.2, 1.3, 3.6), (23.6, 15.6, gz), m_red_brick)
+    add_box(f"EastGableCap2_{gz}", (1.35, 0.22, 3.8), (23.6, 16.3, gz), m_limestone)
+    # Dark slate mansard turret peeking behind stepped gable (Photo 1 & 7!)
+    add_box(f"EastTurret_{gz}", (2.6, 1.6, 2.6), (25.2, 16.1, gz), m_roof_tile, bevel=0.25)
+
 for pz in (-11.0, -6.5, -2.0, 2.5, 7.0, 11.5):
     add_box(f"EastCol_{pz}", (0.72, 4.2, 0.72), (23.2, 2.1, pz), m_red_brick)
+    add_box(f"EastColBase_{pz}", (0.82, 0.35, 0.82), (23.2, 0.175, pz), m_limestone)
+    # Limestone semi-circular arch spandrel connecting ground-floor arcade (Photos 2 & 3!)
+    if pz < 11.0:
+        add_box(f"EastArchTrim_{pz}", (0.55, 0.24, 3.9), (23.2, 3.72, pz + 2.25), m_limestone)
     for fl in (1, 2):
-        # Deep recessed dark architectural glass window with aluminum frame & mullions!
         wy = 2.1 + fl * 4.2
         add_box(f"EastWinFrame_{fl}_{pz}", (0.34, 2.24, 2.94), (23.48, wy, pz), m_metal_dark)
         add_box(f"EastWin_{fl}_{pz}", (0.24, 2.08, 2.78), (23.52, wy, pz), m_curtain_glass)
+        add_box(f"EastWinSill_{fl}_{pz}", (0.44, 0.14, 3.04), (23.44, wy - 1.15, pz), m_limestone)
         add_box(f"EastWinMul_{fl}_{pz}", (0.36, 2.12, 0.07), (23.46, wy, pz), m_metal_dark)
 add_sloped_plank("EastRoofL", 22.8, 13.8, 26.8, 16.4, 0.3, -15.0, 16.0, m_roof_tile)
 add_sloped_plank("EastRoofR", 26.8, 16.4, 30.8, 13.8, 0.3, -15.0, 16.0, m_roof_tile)
 
-# --- NORTH WING: 深圳中学图书馆 · 资源中心 (2048 书山学海阅览廊 + 大台阶 + 玻璃幕墙!) ---
+# --- NORTH WING: 深圳中学图书馆 & 标志性圆形舷窗空中连廊 (Photo 4!) ---
 add_box("NorthLibMain", (32.0, 13.2, 6.8), (11.0, 6.6, -16.8), m_red_brick)
+add_box("NorthLibLimestoneCornice", (32.4, 0.34, 7.1), (11.0, 13.1, -16.8), m_limestone)
 add_box("NorthLibGlass", (16.5, 8.8, 0.35), (15.5, 5.2, -13.35), m_curtain_glass)
+# Iconic Circular-Porthole Terracotta Skybridge spanning above the North Plaza (Photo 4!)
+add_box("PortholeBridgeBody", (16.8, 2.8, 1.4), (16.2, 9.8, -12.6), m_red_brick)
+add_box("PortholeBridgeTop", (17.0, 0.22, 1.55), (16.2, 11.25, -12.6), m_limestone)
+add_box("PortholeBridgeBot", (17.0, 0.22, 1.55), (16.2, 8.35, -12.6), m_limestone)
+for phx in (11.4, 14.6, 17.8, 21.0):
+    bpy.ops.mesh.primitive_torus_add(major_radius=0.88, minor_radius=0.11, location=(phx, 11.88, 9.8), rotation=(math.pi / 2, 0, 0))
+    ring_obj = bpy.context.active_object
+    ring_obj.name = f"PortholeRing_{phx}"
+    ring_obj.data.materials.append(m_limestone)
+    add_cyl(f"PortholeGlass_{phx}", 0.78, 0.16, (phx, 9.8, -11.92), m_curtain_glass, rot_three=(math.pi / 2, 0, 0), verts=20)
+
 # Grand granite entrance steps leading up to the Library
-add_box("LibStep1", (11.6, 0.16, 2.2), (16.2, 0.08, -11.4), m_stone_light, bevel=0.01, is_courtyard_shell=True)
-add_box("LibStep2", (10.6, 0.16, 1.5), (16.2, 0.24, -11.75), m_stone_light, bevel=0.01, is_courtyard_shell=True)
+add_box("LibStep1", (11.6, 0.16, 2.2), (16.2, 0.08, -11.4), m_limestone, bevel=0.01, is_courtyard_shell=True)
+add_box("LibStep2", (10.6, 0.16, 1.5), (16.2, 0.24, -11.75), m_limestone, bevel=0.01, is_courtyard_shell=True)
 # Crisp dark aluminum curtain-wall mullion grid across Library facade!
 for mx in range(-6, 7):
     add_box(f"LibMulV_{mx}", (0.09, 8.9, 0.42), (15.5 + mx * 1.32, 5.2, -13.32), m_metal_dark)
 for my in (2.2, 4.6, 7.0, 9.4):
     add_box(f"LibMulH_{my}", (16.6, 0.11, 0.42), (15.5, my, -13.32), m_metal_dark)
-add_box("NorthLibCanopy", (12.0, 0.45, 3.2), (16.2, 4.2, -12.4), m_stone_light, bevel=0.02)
+add_box("NorthLibCanopy", (12.0, 0.45, 3.2), (16.2, 4.2, -12.4), m_limestone, bevel=0.02)
 for lx in (11.0, 21.4):
     add_box(f"NorthLibCol_{lx}", (0.65, 4.1, 0.65), (lx, 2.05, -11.2), m_red_brick)
 add_plane_uv("LibrarySign", 6.8, 1.05, (16.2, 4.85, -11.9), m_sign_lib, facing="+Z")
 add_sloped_plank("NorthLibRoof", -5.5, 13.2, 27.5, 13.2, 0.4, -20.5, -13.0, m_roof_tile)
 
-# --- SOUTH WING: 斯善楼 & 泥岗食堂连廊拱门 (z = +16.2) ---
-add_box("SouthWingL", (11.5, 12.6, 5.8), (10.5, 6.3, 17.5), m_red_brick)
-add_box("SouthWingR", (11.5, 12.6, 5.8), (22.5, 6.3, 17.5), m_red_brick)
-add_box("SouthSkybridge", (10.5, 4.2, 4.6), (16.5, 6.8, 17.2), m_red_brick)
-add_box("SouthSkybridgeGlass", (8.4, 2.4, 4.8), (16.5, 6.8, 17.2), m_curtain_glass)
-add_plane_uv("CanteenSign", 4.6, 0.88, (16.5, 4.4, 14.8), m_sign_canteen, facing="-Z")
+# --- SOUTH WING: 标志性「SHENZHEN MIDDLE SCHOOL」拱顶钟楼大门 & 斯善楼 (Photos 2, 3, 6!) ---
+add_box("SouthWingL", (8.2, 12.6, 5.8), (8.4, 6.3, 17.5), m_red_brick)
+add_box("SouthWingR", (8.2, 12.6, 5.8), (24.2, 6.3, 17.5), m_red_brick)
+# Grand Limestone Portal Piers & Lintel inscribed with SHENZHEN MIDDLE SCHOOL!
+add_box("GatePierL", (2.4, 4.8, 4.8), (12.4, 2.4, 16.5), m_limestone, bevel=0.02)
+add_box("GatePierR", (2.4, 4.8, 4.8), (20.2, 2.4, 16.5), m_limestone, bevel=0.02)
+add_box("GateLintel", (10.6, 1.45, 5.0), (16.3, 5.35, 16.5), m_limestone, bevel=0.02)
+# Warm ceiling downlights inside the grand gateway passage (Photo 6!)
+for glx in (14.5, 16.3, 18.1):
+    add_cyl(f"CampusLampGlow_Gate_{glx}", 0.16, 0.06, (glx, 4.58, 16.5), m_lamp_glow, verts=12)
+# Upper Red-Brick Clock Tower Attic + Iconic Curved Limestone Arch Pediment!
+add_box("GateAtticBrick", (10.2, 3.2, 4.2), (16.3, 7.65, 16.5), m_red_brick)
+add_box("GateCorniceL", (3.6, 0.36, 4.6), (13.0, 9.35, 16.5), m_limestone)
+add_box("GateCorniceR", (3.6, 0.36, 4.6), (19.6, 9.35, 16.5), m_limestone)
+# Curved arch crown crowning the circular clock / school-motto medallion!
+bpy.ops.mesh.primitive_cylinder_add(vertices=28, radius=2.15, depth=4.4, location=(16.3, -16.5, 9.25), rotation=(math.pi / 2, 0, 0))
+crown_arch = bpy.context.active_object
+crown_arch.name = "GateArchCrown"
+crown_arch.data.materials.append(m_limestone)
+# Circular Glowing Roman-Numeral Clock (facing outward) & Circular School Motto Medallion (facing courtyard!)
+add_cyl("GateClockBezel", 1.28, 0.24, (16.3, 7.95, 14.32), m_limestone, rot_three=(math.pi / 2, 0, 0), verts=28)
+add_plane_uv("GateClockFace", 2.25, 2.25, (16.3, 7.95, 14.18), m_gate_clock, facing="-Z")
+add_plane_uv("CanteenSign", 6.8, 1.05, (16.3, 5.35, 13.95), m_sign_canteen, facing="-Z")
 
 # =========================================================
 # 7. ZONE 4: WEST COURTYARD & 勤志楼 (Outside Left Classroom Windows!)
